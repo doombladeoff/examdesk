@@ -1,0 +1,140 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  GoogleAuthProvider,
+  getRedirectResult,
+  signInWithRedirect,
+  signOut,
+} from "firebase/auth";
+import { clientAuth } from "@/lib/firebase-client";
+
+type Status = "checking" | "idle" | "redirecting" | "finishing";
+
+const SESSION_ERRORS: Record<string, string> = {
+  forbidden: "У этого аккаунта нет доступа к консоли.",
+  recent_login_required: "Вход устарел. Попробуйте ещё раз.",
+  invalid_token: "Не удалось подтвердить вход. Попробуйте ещё раз.",
+};
+
+const FIREBASE_ERRORS: Record<string, string> = {
+  "auth/unauthorized-domain":
+    "Этот домен не добавлен в Firebase → Authentication → Settings → Authorized domains.",
+  "auth/operation-not-allowed":
+    "Вход через Google не включён в Firebase → Authentication → Sign-in method.",
+  "auth/invalid-api-key":
+    "Неверный NEXT_PUBLIC_FIREBASE_API_KEY. Проверьте .env.local.",
+  "auth/auth-domain-config-required":
+    "Не задан NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN. Проверьте .env.local.",
+  "auth/network-request-failed": "Нет связи с Firebase. Проверьте сеть.",
+};
+
+export function LoginButton({ next }: { next: string }) {
+  const [status, setStatus] = useState<Status>("checking");
+  const [error, setError] = useState<string | null>(null);
+  const handled = useRef(false);
+
+  // После возврата от Google завершаем вход: обмениваем результат на session cookie
+  useEffect(() => {
+    if (handled.current) return; // защита от двойного запуска в React StrictMode
+    handled.current = true;
+
+    (async () => {
+      try {
+        const result = await getRedirectResult(clientAuth);
+
+        if (!result) {
+          setStatus("idle"); // обычный заход на страницу, редиректа не было
+          return;
+        }
+
+        setStatus("finishing");
+        const idToken = await result.user.getIdToken();
+
+        const response = await fetch("/api/auth/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken }),
+        });
+
+        // Состояние Firebase на клиенте больше не нужно: сессия живёт в cookie
+        await signOut(clientAuth);
+
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          setError(
+            SESSION_ERRORS[data.error] ??
+              "Не удалось войти. Попробуйте ещё раз.",
+          );
+          setStatus("idle");
+          return;
+        }
+
+        // Полная навигация, чтобы запрос прошёл через proxy и SSR с новой cookie
+        window.location.assign(next);
+      } catch (e) {
+        const code = (e as { code?: string }).code ?? "unknown";
+        console.error("Firebase redirect error:", e);
+        setError(FIREBASE_ERRORS[code] ?? `Не удалось войти (${code}).`);
+        setStatus("idle");
+      }
+    })();
+  }, [next]);
+
+  async function handleClick() {
+    setStatus("redirecting");
+    setError(null);
+
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      await signInWithRedirect(clientAuth, provider); // уводит со страницы
+    } catch (e) {
+      const code = (e as { code?: string }).code ?? "unknown";
+      console.error("Firebase sign-in error:", e);
+      setError(FIREBASE_ERRORS[code] ?? `Не удалось войти (${code}).`);
+      setStatus("idle");
+    }
+  }
+
+  const label =
+    status === "redirecting"
+      ? "Переходим в Google…"
+      : status === "finishing"
+        ? "Завершаем вход…"
+        : "Войти через Google";
+
+  return (
+    <>
+      <button
+        className="google-btn"
+        onClick={handleClick}
+        disabled={status !== "idle"}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="#4285F4"
+            d="M22.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h5.9a5.04 5.04 0 0 1-2.19 3.31v2.75h3.54c2.07-1.91 3.25-4.72 3.25-8.3z"
+          />
+          <path
+            fill="#34A853"
+            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.54-2.75c-.98.66-2.24 1.06-3.74 1.06-2.87 0-5.3-1.94-6.17-4.55H2.18v2.84A11 11 0 0 0 12 23z"
+          />
+          <path
+            fill="#FBBC05"
+            d="M5.83 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.65-2.84z"
+          />
+          <path
+            fill="#EA4335"
+            d="M12 5.35c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.65 2.84C6.7 7.29 9.13 5.35 12 5.35z"
+          />
+        </svg>
+        {label}
+      </button>
+
+      <p className="form-error" role="alert" aria-live="polite">
+        {error}
+      </p>
+    </>
+  );
+}
