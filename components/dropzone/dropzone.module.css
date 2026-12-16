@@ -1,0 +1,350 @@
+.main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+    font-family: system-ui, sans-serif;
+    color: var(--text);
+}
+.head {
+    margin-bottom: 20px;
+}
+.title {
+    font-size: 1.5rem;
+    font-weight: 650;
+    margin: 0 0 6px;
+}
+.subtitle {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* Сводка */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+}
+.statValue {
+    font-size: 1.6rem;
+    font-weight: 650;
+    line-height: 1;
+}
+.statLabel {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+.okText {
+    color: var(--accent);
+}
+.warnText {
+    color: var(--warn);
+}
+.errText {
+    color: var(--error);
+}
+
+/* Карточки */
+.card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.drop {
+    border: 2px dashed var(--border-strong);
+    border-radius: 8px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        border-color 0.15s;
+}
+.drop p {
+    margin: 0;
+}
+.drop:hover,
+.drop:focus-visible,
+.dragging {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    outline: none;
+}
+.dropDisabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.dropDisabled:hover {
+    background: none;
+    border-color: var(--border-strong);
+}
+
+.error {
+    color: var(--error);
+    margin: 12px 0 0;
+    font-size: 0.9rem;
+}
+
+/* Панель действий */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+.search {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background: var(--bg);
+    color: var(--text);
+}
+.search:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: var(--on-accent);
+    border: 0;
+    border-radius: 6px;
+    padding: 9px 16px;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+.button:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+.button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+.ghost {
+    background: none;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+.ghost:hover:not(:disabled) {
+    background: var(--accent-soft);
+}
+.ghost:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation-duration: 2s;
+    }
+}
+
+/* Прогресс */
+.progressWrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+}
+.track {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--surface);
+    overflow: hidden;
+}
+.fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.2s;
+}
+.percent {
+    font-size: 0.85rem;
+    color: var(--muted);
+    min-width: 3ch;
+    text-align: right;
+}
+
+/* Таблица */
+.tableWrap {
+    margin-top: 14px;
+    max-height: 480px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+.table th,
+.table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+.table th {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    font-weight: 600;
+    z-index: 1;
+}
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.table tbody tr:hover {
+    background: var(--accent-soft);
+}
+.empty {
+    text-align: center;
+    color: var(--muted);
+}
+.foot {
+    margin: 10px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+/* Статусы */
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    border: 1px solid currentColor;
+}
+.st_pending,
+.st_skipped {
+    color: var(--muted);
+}
+.st_ok {
+    color: var(--accent);
+}
+.st_missing {
+    color: var(--warn);
+}
+.st_error {
+    color: var(--error);
+}
+
+@media (max-width: 720px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 2px dashed var(--border-strong);
+    border-radius: 12px;
+    padding: 36px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.dropIcon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 18px;
+    margin-bottom: 4px;
+}
+
+.uploadIcon {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    color: var(--on-accent);
+    background: var(--accent);
+    border: 3px solid var(--panel);
+    border-radius: 50%;
+}
+
+.dropTitle {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 650;
+    color: var(--text);
+}
+
+.dropDescription {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+
+.dropFormat {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.drop:hover,
+.drop:focus-visible,
+.dragging {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    outline: none;
+}
+
+.dropDisabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

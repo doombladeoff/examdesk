@@ -1,4 +1,4 @@
-import { adminDb } from "@/lib/firebase-admin";
+import { adminDb } from "@/lib/firebase/firebase-admin";
 
 export async function isAdmin(uid: string): Promise<boolean> {
   try {

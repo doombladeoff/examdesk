@@ -1,0 +1,26 @@
+.admin {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+    padding-top: 2rem;
+}
+
+/* minmax(0, 1fr) и min-width: 0 не дают широкой таблице растягивать страницу */
+.content {
+    min-width: 0;
+}
+
+.content h1 {
+    margin: 0 0 0.25rem;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+}
+
+@media (max-width: 48rem) {
+    .admin {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        padding-top: 1.25rem;
+    }
+}

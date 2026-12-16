@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { safeNextPath } from "@/lib/paths";
 import { LoginButton } from "./login-button";
+import styles from "./login.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function LoginPage({ searchParams }: Props) {
   if (session) redirect(target);
 
   return (
-    <main className="login">
+    <main className={styles.login}>
       <h1>Вход</h1>
       <p>Войдите аккаунтом Google, чтобы продолжить.</p>
 

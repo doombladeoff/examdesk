@@ -1,5 +1,6 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
 const app = getApps().length
   ? getApp()
@@ -11,3 +12,4 @@ const app = getApps().length
     });
 
 export const clientAuth = getAuth(app);
+export const db = getFirestore(app);

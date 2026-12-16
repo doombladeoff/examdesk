@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminAuth } from "@/lib/firebase-admin";
+import { adminAuth } from "@/lib/firebase/firebase-admin";
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,10 @@ export async function POST(request: Request) {
 
     // Принимаем только свежий вход (не старше 5 минут)
     if (Date.now() / 1000 - decoded.auth_time > 5 * 60) {
-      return NextResponse.json({ error: "recent_login_required" }, { status: 401 });
+      return NextResponse.json(
+        { error: "recent_login_required" },
+        { status: 401 },
+      );
     }
 
     const sessionCookie = await auth.createSessionCookie(idToken, {

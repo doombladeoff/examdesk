@@ -2,24 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { FileSpreadsheet, Users, type LucideIcon } from "lucide-react";
+import styles from "./admin-nav.module.css";
 
-const items = [
-  { href: "/admin/answers", label: "Ответы" },
-  { href: "/admin/students", label: "Студенты" },
+const items: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/admin/answers", label: "Ответы", icon: FileSpreadsheet },
+  { href: "/admin/students", label: "Студенты", icon: Users },
 ];
 
 export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="side-nav" aria-label="Разделы админ-панели">
-      {items.map((item) => (
+    <nav className={styles.nav} aria-label="Разделы админ-панели">
+      <p className={styles.title}>Админ-панель</p>
+      {items.map(({ href, label, icon: IconComponent }) => (
         <Link
-          key={item.href}
-          href={item.href}
-          aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+          key={href}
+          href={href}
+          className={styles.link}
+          aria-current={pathname.startsWith(href) ? "page" : undefined}
         >
-          {item.label}
+          <IconComponent className={styles.icon} aria-hidden />
+          <span>{label}</span>
         </Link>
       ))}
     </nav>

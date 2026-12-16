@@ -1,0 +1,83 @@
+.login {
+    box-sizing: border-box;
+    min-height: 100svh;
+    width: 100%;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: clamp(1.5rem, 5vw, 4rem);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.login h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(3.5rem, 12vw, 8rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-weight: 700;
+    text-align: center;
+}
+
+.login > p:not(.notice) {
+    width: 100%;
+    max-width: 34ch;
+    margin: 0 0 2rem;
+
+    font-size: clamp(1rem, 2vw, 1.125rem);
+    line-height: 1.6;
+    color: var(--muted);
+    text-align: center;
+}
+
+.googlebtn {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.875rem;
+
+    width: 100%;
+    max-width: 26rem;
+    min-height: 3.75rem;
+    padding: 0.875rem 1.5rem;
+
+    border: 0;
+    border-radius: 0.5rem;
+
+    background: var(--ink);
+    color: var(--bg);
+
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        opacity 0.2s ease;
+}
+
+.googlebtn:hover:not(:disabled) {
+    background: var(--ink-hover);
+}
+
+.googlebtn:disabled {
+    opacity: 0.65;
+    cursor: progress;
+}
+
+.googlebtn svg {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+    box-sizing: border-box;
+
+    border-radius: 50%;
+    background: #fff;
+}

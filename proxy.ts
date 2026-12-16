@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { adminAuth } from "@/lib/firebase-admin";
+import { adminAuth } from "@/lib/firebase/firebase-admin";
 import { safeNextPath } from "@/lib/paths";
 import { SESSION_COOKIE } from "@/lib/constants";
 

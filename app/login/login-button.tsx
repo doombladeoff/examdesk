@@ -7,7 +7,8 @@ import {
   signInWithRedirect,
   signOut,
 } from "firebase/auth";
-import { clientAuth } from "@/lib/firebase-client";
+import { clientAuth } from "@/lib/firebase/firebase-client";
+import styles from "./login.module.css";
 
 type Status = "checking" | "idle" | "redirecting" | "finishing";
 
@@ -107,7 +108,7 @@ export function LoginButton({ next }: { next: string }) {
   return (
     <>
       <button
-        className="google-btn"
+        className={styles.googlebtn}
         onClick={handleClick}
         disabled={status !== "idle"}
       >

@@ -1,90 +1,95 @@
 "use server";
 
-import { createHash } from "node:crypto";
-import { FieldValue } from "firebase-admin/firestore";
-import { adminDb } from "@/lib/firebase-admin";
-import { requireAdmin } from "@/lib/auth";
-import { MAX_TICKETS } from "./constants";
+import { getSession } from "@/lib/session";
+import { getIsAdmin } from "@/lib/auth";
+import { adminDb } from "@/lib/firebase/firebase-admin";
 
-export type AddTicketsResult =
-  | { ok: true; added: number; existing: number }
-  | { ok: false; error: string; fieldErrors?: Record<number, string> };
+export type TicketTask = { n: number; url: string };
 
-export async function addTickets(urls: string[]): Promise<AddTicketsResult> {
-  const session = await requireAdmin(); // серверное действие это публичный POST, проверяем доступ внутри
+export type TicketStatus = {
+  state: "ok" | "missing" | "error";
+  count?: number;
+  msg?: string;
+};
 
-  if (!Array.isArray(urls) || urls.length < 1 || urls.length > MAX_TICKETS) {
-    return { ok: false, error: `Количество билетов: от 1 до ${MAX_TICKETS}.` };
+export type TicketsResult =
+  | { ok: true; statuses: Record<number, TicketStatus> }
+  | { ok: false; reason: "unauthorized" | "bad_request" };
+
+const CONCURRENCY = 5;
+const MAX_TASKS = 200;
+
+function isValidUrl(value: string) {
+  try {
+    const u = new URL(value);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export async function saveTicketUrls(
+  tasks: TicketTask[],
+): Promise<TicketsResult> {
+  // Проверка прав на каждый вызов: экшен можно дернуть напрямую по HTTP
+  const session = await getSession();
+  if (!session || !(await getIsAdmin(session.uid))) {
+    return { ok: false, reason: "unauthorized" };
   }
 
-  const fieldErrors: Record<number, string> = {};
-  const unique = new Map<string, number>(); // ссылка → индекс первого поля
-
-  urls.forEach((raw, i) => {
-    if (typeof raw !== "string") {
-      fieldErrors[i] = "Некорректное значение.";
-      return;
-    }
-
-    const value = raw.trim();
-    if (!value) {
-      fieldErrors[i] = "Введите ссылку.";
-      return;
-    }
-    if (value.length > 2048) {
-      fieldErrors[i] = "Ссылка длиннее 2048 символов.";
-      return;
-    }
-
-    let url: URL;
-    try {
-      url = new URL(value);
-    } catch {
-      fieldErrors[i] = "Некорректная ссылка.";
-      return;
-    }
-
-    // Только http(s): ссылки потом могут выводиться в href
-    if (url.protocol !== "https:" && url.protocol !== "http:") {
-      fieldErrors[i] = "Ссылка должна начинаться с http:// или https://.";
-      return;
-    }
-
-    const href = url.toString();
-    if (unique.has(href)) {
-      fieldErrors[i] = `Повторяет поле ${unique.get(href)! + 1}.`;
-      return;
-    }
-    unique.set(href, i);
-  });
-
-  if (Object.keys(fieldErrors).length > 0) {
-    return { ok: false, error: "Исправьте отмеченные поля.", fieldErrors };
+  if (
+    !Array.isArray(tasks) ||
+    tasks.length > MAX_TASKS ||
+    tasks.some(
+      (t) =>
+        !Number.isInteger(t?.n) ||
+        t.n < 1 ||
+        typeof t.url !== "string" ||
+        !isValidUrl(t.url.trim()),
+    )
+  ) {
+    return { ok: false, reason: "bad_request" };
   }
 
   const db = adminDb();
-  const collection = db.collection("tickets");
+  const statuses: Record<number, TicketStatus> = {};
+  let cursor = 0;
 
-  // ID документа = хеш ссылки, поэтому одна и та же ссылка не создаст дубль
-  const items = [...unique.keys()].map((url) => ({
-    url,
-    ref: collection.doc(createHash("sha256").update(url).digest("hex")),
-  }));
+  const worker = async () => {
+    while (true) {
+      const idx = cursor++;
+      if (idx >= tasks.length) return;
+      const { n, url } = tasks[idx];
 
-  const snaps = await db.getAll(...items.map((item) => item.ref));
-  const fresh = items.filter((_, i) => !snaps[i].exists);
+      try {
+        const snap = await db
+          .collection("users")
+          .where("ticketNumber", "==", n)
+          .get();
 
-  if (fresh.length > 0) {
-    const batch = db.batch();
-    for (const { url, ref } of fresh) {
-      batch.set(ref, {
-        url,
-        createdAt: FieldValue.serverTimestamp(),
-        createdBy: session.uid,
-      });
+        if (snap.empty) {
+          statuses[n] = { state: "missing" };
+          continue;
+        }
+
+        await Promise.all(
+          snap.docs.map((d) => d.ref.update({ ticketUrl: url.trim() })),
+        );
+        statuses[n] = { state: "ok", count: snap.size };
+      } catch (err) {
+        console.error("Ошибка записи ticketUrl для билета", n, err);
+        statuses[n] = {
+          state: "error",
+          msg:
+            (err as { code?: string | number }).code?.toString() ?? "unknown",
+        };
+      }
     }
-    await batch.commit();
-  }
+  };
 
-  return { ok: true, added: fresh.length, existing: items.length - fresh.length };
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, tasks.length) }, worker),
+  );
+
+  return { ok: true, statuses };
 }
