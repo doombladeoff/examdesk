@@ -1,44 +1,35 @@
 import type { Metadata } from "next";
-import { Onest } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
-import ThemeProvider from "@/components/theme-provider";
-import { getSession } from "@/lib/session";
-import { getIsAdmin } from "@/lib/auth";
-import { DashboardNav } from "./dashboard-nav";
-import styles from "./home.module.css";
-import { SiteHeader } from "@/components/header";
-const onest = Onest({
-  subsets: ["latin", "cyrillic"],
-  variable: "--font-onest",
-  display: "swap",
-});
+import { DashboardNavServer } from "@/components/layout/dashboard-nav/dashboard-nav-server";
+import { DashboardNavSkeleton } from "@/components/layout/dashboard-nav/dashboard-nav-skeleton";
+import { Header } from "@/components/layout/header";
+import MotionProvider from "@/components/layout/providers/motion-provider";
+import ThemeProvider from "@/components/layout/providers/theme-provider";
 
 export const metadata: Metadata = {
-  title: "ExamDesk",
+  title: { default: "ExamDesk", template: "%s · ExamDesk" },
   robots: { index: false, follow: false },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
-
-  const isAdmin = session ? await getIsAdmin(session.uid) : false;
-
   return (
     <html lang="uk" suppressHydrationWarning>
-      <body className={onest.variable}>
+      <body>
         <ThemeProvider>
-          <main className="shell">
-            <SiteHeader />
-
-            <div className={styles.dashboard}>
-              <DashboardNav isAdmin={isAdmin} />
-              {children}
-            </div>
-          </main>
+          <MotionProvider>
+            <Header />
+            <main className="page dashboard">
+              <Suspense fallback={<DashboardNavSkeleton />}>
+                <DashboardNavServer />
+              </Suspense>
+              <div className="content">{children}</div>
+            </main>
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>

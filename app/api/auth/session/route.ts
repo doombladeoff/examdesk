@@ -1,10 +1,8 @@
-import { NextResponse } from "next/server";
-import { adminAuth } from "@/lib/firebase/firebase-admin";
+import { after, NextResponse } from "next/server";
+import { FieldValue } from "firebase-admin/firestore";
+import { adminAuth, adminDb } from "@/lib/firebase/firebase-admin";
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/constants";
 
-export const dynamic = "force-dynamic";
-
-// Обмен Firebase ID token на httpOnly session cookie (для любого аккаунта)
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const idToken = body?.idToken;
@@ -18,13 +16,31 @@ export async function POST(request: Request) {
   try {
     const decoded = await auth.verifyIdToken(idToken, true);
 
-    // Принимаем только свежий вход (не старше 5 минут)
     if (Date.now() / 1000 - decoded.auth_time > 5 * 60) {
       return NextResponse.json(
         { error: "recent_login_required" },
         { status: 401 },
       );
     }
+
+    // Создаём или обновляем /users/{uid}
+    after(async () => {
+      try {
+        await adminDb()
+          .collection("users")
+          .doc(decoded.uid)
+          .set(
+            {
+              email: decoded.email ?? "",
+              name: decoded.name ?? "",
+              lastLoginAt: FieldValue.serverTimestamp(),
+            },
+            { merge: true },
+          );
+      } catch (error) {
+        console.error("User save error:", error);
+      }
+    });
 
     const sessionCookie = await auth.createSessionCookie(idToken, {
       expiresIn: SESSION_MAX_AGE_SECONDS * 1000,
@@ -39,7 +55,8 @@ export async function POST(request: Request) {
       maxAge: SESSION_MAX_AGE_SECONDS,
     });
     return response;
-  } catch {
+  } catch (error) {
+    console.error("Session error:", error);
     return NextResponse.json({ error: "invalid_token" }, { status: 401 });
   }
 }

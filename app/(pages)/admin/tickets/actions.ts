@@ -1,0 +1,79 @@
+"use server";
+
+import { getVerifiedSession } from "@/lib/session";
+import { adminDb } from "@/lib/firebase/firebase-admin";
+import { isValidUrl } from "@/utils/url";
+import type {
+  TicketStatus,
+  TicketTask,
+  TicketsResult,
+} from "@/types/ticket";
+
+const CONCURRENCY = 5;
+const MAX_TASKS = 200;
+
+export async function saveTicketUrls(
+  tasks: TicketTask[],
+): Promise<TicketsResult> {
+  // Проверка прав на каждый вызов: экшен можно дернуть напрямую по HTTP
+  const session = await getVerifiedSession();
+  if (!session || !session.uid) {
+    return { ok: false, reason: "unauthorized" };
+  }
+
+  if (
+    !Array.isArray(tasks) ||
+    tasks.length > MAX_TASKS ||
+    tasks.some(
+      (t) =>
+        !Number.isInteger(t?.n) ||
+        t.n < 1 ||
+        typeof t.url !== "string" ||
+        !isValidUrl(t.url.trim()),
+    )
+  ) {
+    return { ok: false, reason: "bad_request" };
+  }
+
+  const db = adminDb();
+  const statuses: Record<number, TicketStatus> = {};
+  let cursor = 0;
+
+  const worker = async () => {
+    while (true) {
+      const idx = cursor++;
+      if (idx >= tasks.length) return;
+      const { n, url } = tasks[idx];
+
+      try {
+        const snap = await db
+          .collection("users")
+          .where("ticketNumber", "==", n)
+          .get();
+
+        if (snap.empty) {
+          statuses[n] = { state: "missing" };
+          continue;
+        }
+
+        await Promise.all(
+          snap.docs.map((d) => d.ref.update({ ticketUrl: url.trim() })),
+        );
+        statuses[n] = { state: "ok", count: snap.size };
+      } catch (err) {
+        console.error("Ошибка записи ticketUrl для билета", n, err);
+        statuses[n] = {
+          state: "error",
+          msg:
+            (err as { code?: string | number }).code?.toString() ?? "unknown",
+        };
+      }
+    }
+  };
+
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, tasks.length) }, worker),
+  );
+
+  return { ok: true, statuses };
+}

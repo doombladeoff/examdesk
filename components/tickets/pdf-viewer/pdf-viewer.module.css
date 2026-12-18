@@ -1,0 +1,35 @@
+.viewer {
+    max-height: 80vh;
+    padding: 1rem;
+    overflow: auto;
+    overscroll-behavior: contain; /* скролл не переходит на всю страницу */
+    scrollbar-gutter: stable;
+    border-radius: var(--radius-lg);
+    background: var(--tint);
+}
+
+.viewer.full {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    max-height: none;
+    border-radius: 0;
+    background: var(--bg);
+}
+
+.page {
+    width: fit-content;
+    margin: 0 auto 1rem;
+}
+
+.page:last-child {
+    margin-bottom: 0;
+}
+
+.toggle {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    width: fit-content;
+    margin: 0 0 0.75rem auto;
+}

@@ -1,0 +1,17 @@
+.text {
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Подтверждение необратимого действия: заливка красным */
+.confirm {
+    border-color: transparent;
+    background: var(--danger);
+    color: #fff;
+}
+
+@media (hover: hover) {
+    .confirm:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--danger) 85%, #000);
+    }
+}

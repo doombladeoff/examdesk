@@ -1,0 +1,137 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { setStudentTicketUrl } from "@/app/(pages)/admin/students/[id]/actions";
+import { Dialog, DialogActions } from "@/components/ui/dialog";
+import { FormError } from "@/components/ui/form-error";
+import { cn } from "@/utils/cn";
+import { isValidUrl } from "@/utils/url";
+import { ACTION_ERRORS } from "./action-errors";
+import styles from "./add-ticket-link.module.css";
+
+type Props = {
+  uid: string;
+  email: string;
+  /** Подпись кнопки, которая открывает окно. */
+  label?: string;
+  /** Класс для кнопки-триггера. */
+  className?: string;
+};
+
+export function AddTicketLink({
+  uid,
+  email,
+  label = "Добавить ссылку",
+  className,
+}: Props) {
+  const [open, setOpen] = useState(false);
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  const show = () => {
+    setError("");
+    setOpen(true);
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = url.trim();
+
+    if (!isValidUrl(value)) {
+      setError("Введите ссылку, которая начинается с http:// или https://");
+      return;
+    }
+    setError("");
+
+    startTransition(async () => {
+      const result = await setStudentTicketUrl({ uid, email, url: value });
+      if (!result.ok) {
+        setError(ACTION_ERRORS[result.reason]);
+        return;
+      }
+      setUrl("");
+      setOpen(false);
+    });
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        className={cn("btn btn-secondary", className)}
+        onClick={show}
+      >
+        {label}
+      </button>
+
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        pending={pending}
+        title="Ссылка на билет"
+        description="Ссылка сохранится студенту, которого определяют uid и email."
+      >
+        <form className={styles.form} onSubmit={submit} noValidate>
+          <div className={styles.fields}>
+            <label className="field">
+              UID
+              <input
+                className={cn("input", styles.readonly, styles.mono)}
+                value={uid}
+                readOnly
+              />
+            </label>
+
+            <label className="field">
+              Email
+              <input
+                className={cn("input", styles.readonly)}
+                value={email}
+                readOnly
+              />
+            </label>
+
+            <label className="field">
+              Ссылка на билет
+              <input
+                data-autofocus
+                className="input"
+                type="url"
+                inputMode="url"
+                placeholder="https://..."
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                aria-invalid={!!error}
+                disabled={pending}
+                required
+              />
+            </label>
+          </div>
+
+          <FormError>{error}</FormError>
+
+          <DialogActions>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setOpen(false)}
+              disabled={pending}
+            >
+              Отмена
+            </button>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={pending}
+              aria-busy={pending}
+            >
+              {pending && <span className="spinner" aria-hidden />}
+              Сохранить
+            </button>
+          </DialogActions>
+        </form>
+      </Dialog>
+    </>
+  );
+}

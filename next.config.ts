@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
       dynamic: 30, // секунд: повторный переход на уже открытый раздел идёт без запроса
     },
   },
+  images: {
+    qualities: [50, 75],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+        pathname: "/**",
+      },
+    ],
+  },
   async rewrites() {
     const project = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
     return [

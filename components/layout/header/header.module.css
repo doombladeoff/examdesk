@@ -1,0 +1,116 @@
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    height: var(--header-h);
+    padding-inline: calc(
+        max(0px, (100% - var(--page-max)) / 2) + clamp(1.25rem, 5vw, 2.5rem)
+    );
+    border-bottom: 1px solid var(--line);
+    /* Материал как у панелей Apple: полупрозрачный фон + размытие с насыщением */
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* Без прозрачности, если система просит её убрать */
+@media (prefers-reduced-transparency: reduce) {
+    .header {
+        background: var(--bg);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* ---------- Логотип ---------- */
+
+.logoIcon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: var(--radius-md);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.logo {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.625rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition: transform 0.2s var(--ease);
+}
+
+@media (hover: hover) {
+    .logoIcon:hover .logo {
+        transform: scale(1.05);
+    }
+}
+
+.logo svg {
+    width: 1.375rem;
+    height: 1.375rem;
+}
+
+.name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+}
+
+.accent {
+    color: var(--accent);
+}
+
+/* ---------- Правая часть ---------- */
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.nav form {
+    display: flex;
+    margin: 0;
+}
+
+.authButton {
+    font-size: 0.875rem;
+}
+
+@media (max-width: 36rem) {
+    .nav {
+        gap: 0.625rem;
+    }
+
+    .authButton {
+        width: 2.5rem;
+        padding: 0;
+    }
+
+    /* текст скрыт визуально, но доступен скринридерам */
+    .authLabel {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo {
+        transition: none;
+    }
+}

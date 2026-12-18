@@ -1,0 +1,185 @@
+.nav {
+    position: sticky;
+    top: calc(var(--header-h) + 1rem);
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 0.5rem;
+    width: 18rem;
+    padding: 1.5rem 1rem 1.5rem 0;
+    border-right: 1px solid var(--line);
+}
+
+/* ---------- Профиль ---------- */
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    box-shadow: var(--shadow-sm);
+}
+
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    overflow: hidden;
+    border-radius: 50%;
+    corner-shape: round;
+    color: var(--muted);
+    background: var(--surface);
+}
+
+.avatarImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profileInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.name {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+.email {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Ссылки ---------- */
+
+.navContent {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.title {
+    margin: 0.25rem 0.75rem 0.5rem;
+}
+
+.link {
+    position: relative;
+    isolation: isolate; /* индикатор лежит под текстом, но над фоном меню */
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem; /* минимальная зона касания 44pt */
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+        background-color 0.15s,
+        color 0.15s;
+}
+
+@media (hover: hover) {
+    .link:hover {
+        background: var(--tint);
+        color: var(--ink);
+    }
+}
+
+.link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.active,
+.active:hover {
+    background: transparent; /* фон рисует .indicator */
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* Один и тот же элемент «переезжает» между ссылками (layoutId) */
+.indicator {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: var(--accent-soft);
+}
+
+.icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+}
+
+.active .icon {
+    stroke-width: 2.25;
+}
+
+@media (max-width: 48rem) {
+    .nav {
+        position: static;
+        align-self: stretch;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.75rem 0;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .profile {
+        flex-shrink: 0;
+        max-width: 14rem;
+        padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+        margin-bottom: 0;
+    }
+
+    .avatar {
+        width: 2.625rem;
+        height: 2.625rem;
+    }
+
+    .navContent {
+        flex-direction: row;
+        gap: 0.25rem;
+    }
+
+    .title {
+        display: none;
+    }
+
+    .link {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+}

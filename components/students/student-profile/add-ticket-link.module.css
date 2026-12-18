@@ -1,0 +1,20 @@
+.form {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.fields {
+    display: grid;
+    gap: 0.875rem;
+}
+
+/* uid и email только для просмотра: видно, кому уйдёт ссылка */
+.readonly {
+    background: var(--surface);
+    color: var(--muted);
+}
+
+.mono {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+}

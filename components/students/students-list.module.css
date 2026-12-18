@@ -1,0 +1,258 @@
+/* ---------- Панель: сводка и поиск ---------- */
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    corner-shape: round;
+    background: var(--tint);
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.chip svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.chip b {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Поиск ---------- */
+
+.search {
+    position: relative;
+    flex: 1 1 18rem;
+    max-width: 24rem;
+}
+
+.searchIcon {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.searchInput {
+    padding: 0.5rem 2.25rem 0.5rem 2.5rem;
+    border-radius: 999px;
+    corner-shape: round;
+}
+
+/* убираем родной крестик браузера, у нас свой */
+.searchInput::-webkit-search-cancel-button {
+    display: none;
+}
+
+.clear {
+    position: absolute;
+    top: 50%;
+    right: 0.375rem;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    corner-shape: round;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+@media (hover: hover) {
+    .clear:hover {
+        background: var(--tint);
+        color: var(--ink);
+    }
+}
+
+.clear svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* ---------- Результаты ---------- */
+
+/* Одинаковая минимальная высота у таблицы и пустого состояния: карточка не прыгает */
+.results {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 24rem;
+}
+
+.wrap {
+    overflow-x: auto;
+}
+
+.table {
+    min-width: 46rem;
+    table-layout: fixed; /* ширина колонок не зависит от содержимого */
+}
+
+.colName {
+    width: 32%;
+}
+
+.colEmail {
+    width: 28%;
+}
+
+.colGroup {
+    width: 14%;
+}
+
+.colLogin {
+    width: 20%;
+}
+
+.colGo {
+    width: 3.5rem;
+}
+
+.table th,
+.table td {
+    padding-inline: 1.25rem;
+}
+
+.table td {
+    overflow: hidden;
+}
+
+.th {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.th svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* ---------- Строка: вся строка кликабельна через ссылку в имени ---------- */
+
+.row {
+    position: relative;
+}
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    corner-shape: round;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.rowLink {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* растягиваем ссылку на всю строку */
+.rowLink::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.rowLink:focus-visible {
+    outline: none;
+}
+
+.rowLink:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.go {
+    color: var(--muted);
+}
+
+.go svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    vertical-align: middle;
+}
+
+/* ---------- Ячейки ---------- */
+
+.email {
+    display: block;
+    overflow: hidden;
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.never {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--muted);
+}
+
+.never svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+@media (max-width: 36rem) {
+    .search {
+        max-width: none;
+    }
+}

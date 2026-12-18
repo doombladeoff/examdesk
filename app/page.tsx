@@ -1,88 +1,73 @@
-import { SiteHeader } from "@/components/header";
+import { Suspense } from "react";
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
+import { RouteError } from "@/components/layout/route-error";
+import { StudentProfile } from "@/components/students/student-profile";
+import { StudentProfileSkeleton } from "@/components/students/student-profile/student-profile-skeleton";
 import { getSession } from "@/lib/session";
-import { getUserTicket } from "@/lib/user-ticket";
+import { getOwnStudent } from "@/lib/students";
+import { getUserPhoto } from "@/lib/user-photo";
 import styles from "./home.module.css";
-import TicketCard from "@/components/ticket-card";
-import { DashboardNav } from "./dashboard-nav";
-import { getIsAdmin } from "@/lib/auth";
-
-export const dynamic = "force-dynamic";
 
 type Props = {
   searchParams: Promise<{ error?: string }>;
 };
 
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join("");
+export default function Home({ searchParams }: Props) {
+  return (
+    <Suspense fallback={<StudentProfileSkeleton admin={false} />}>
+      <HomeContent searchParams={searchParams} />
+    </Suspense>
+  );
 }
 
-export default async function Home({ searchParams }: Props) {
+async function HomeContent({ searchParams }: Props) {
   const { error } = await searchParams;
   const session = await getSession();
-  const isAdmin = session ? await getIsAdmin(session.uid) : false;
-  console.warn("admin", isAdmin);
 
-  const ticket = session
-    ? await getUserTicket(session.uid, session.email)
-    : null;
-  const displayName = session ? (session.name ?? session.email ?? "") : null;
+  if (!session) {
+    return (
+      <div className={styles.signin}>
+        <p className={styles.message}>
+          Войдите, чтобы получить доступ к личному кабинету.
+        </p>
+        <GoogleAuthButton next="/" />
+      </div>
+    );
+  }
 
   return (
-    <div style={{ flex: 1 }}>
-      {!session ? (
-        <>
-          <main className={styles.page}>
-            <p className={styles.email}>
-              Войдите, чтобы получить доступ к личному кабинету.
-            </p>
-          </main>
-        </>
-      ) : (
-        <div className={styles.page}>
-          {error === "forbidden" && (
-            <p className="notice" role="alert">
-              У вашего аккаунта нет доступа к админ-панели.
-            </p>
-          )}
-
-          <section className={styles.profile}>
-            {session.picture ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                className={styles.avatar}
-                src={session.picture}
-                alt=""
-                width={88}
-                height={88}
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <span className={styles.avatar} aria-hidden>
-                {initials(displayName) || "?"}
-              </span>
-            )}
-
-            <div>
-              <h1 className={styles.name}>{displayName}</h1>
-              {session.email && session.name && (
-                <p className={styles.email}>{session.email}</p>
-              )}
-            </div>
-          </section>
-
-          <TicketCard
-            loading={false}
-            choice={ticket?.choice}
-            ticketNumber={ticket?.ticketNumber}
-            ticketUrl={ticket?.ticketUrl}
-          />
-        </div>
-      )}
-    </div>
+    <>
+      <RouteError code={error} />
+      {/* Данные грузятся отдельно: ошибка и каркас видны сразу */}
+      <Suspense fallback={<StudentProfileSkeleton admin={false} />}>
+        <Profile
+          uid={session.uid}
+          email={session.email}
+          name={session.name}
+          picture={session.picture}
+        />
+      </Suspense>
+    </>
   );
+}
+
+/** Личный кабинет: свои данные, только просмотр, без функций администратора. */
+async function Profile({
+  uid,
+  email,
+  name,
+  picture,
+}: {
+  uid: string;
+  email?: string;
+  name?: string;
+  picture?: string;
+}) {
+  const [student, photo] = await Promise.all([
+    getOwnStudent(uid, email, name),
+    // Фото из токена есть сразу; запрос в Auth нужен, только если его нет
+    picture ?? getUserPhoto(uid),
+  ]);
+
+  return <StudentProfile student={student} photo={photo} mode="student" />;
 }
