@@ -1,8 +1,6 @@
 import { cert, getApp, getApps, initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
 
-function adminApp() {
+export function adminApp() {
   if (getApps().length) return getApp();
 
   return initializeApp({
@@ -12,12 +10,4 @@ function adminApp() {
       privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
     }),
   });
-}
-
-export function adminAuth() {
-  return getAuth(adminApp());
-}
-
-export function adminDb() {
-  return getFirestore(adminApp());
 }

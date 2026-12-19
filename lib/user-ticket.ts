@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { adminDb } from "@/lib/firebase/firebase-admin";
+import { adminDb } from "@/lib/firebase/admin-db";
 
 export type UserTicket = {
   choice?: string;
@@ -30,7 +30,6 @@ export const getUserTicket = cache(
         choice: typeof data.choice === "string" ? data.choice : undefined,
         ticketNumber:
           typeof data.ticketNumber === "number" ? data.ticketNumber : null,
-        // ПРЕДПОЛОЖЕНИЕ: ссылка хранится в поле ticketUrl. Поправьте под вашу схему
         ticketUrl:
           typeof data.ticketUrl === "string" ? data.ticketUrl : undefined,
       };

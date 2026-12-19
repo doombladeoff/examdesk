@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { Link2, ListPlus, Send, Ticket } from "lucide-react";
+import { ListPlus, Send, Ticket } from "lucide-react";
 import * as m from "motion/react-m";
-import { saveTicketUrls } from "@/app/(pages)/admin/tickets/actions";
+import { saveTicketUrls } from "@/app/(pages)/admin/assign-tickets/actions";
 import { Collapse } from "@/components/ui/collapse";
 import { FormError } from "@/components/ui/form-error";
 import { Progress } from "@/components/ui/progress";
@@ -97,19 +97,6 @@ export function TicketLinksForm() {
   );
   return (
     <section className={cn("card", styles.root)}>
-      <div>
-        <h2 className={styles.heading}>
-          <span className={styles.headingIcon} aria-hidden>
-            <Link2 />
-          </span>
-          Ссылки на билеты
-        </h2>
-        <p className={cn("lead", styles.subtitle)}>
-          Укажите, сколько всего билетов, и вставьте ссылку для каждого.
-          Студентам с таким номером билета будет добавлено поле ticketUrl.
-        </p>
-      </div>
-
       <form className={styles.create} onSubmit={createFields}>
         <label className={cn("field", styles.count)}>
           Количество билетов

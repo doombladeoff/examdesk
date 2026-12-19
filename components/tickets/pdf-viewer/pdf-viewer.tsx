@@ -10,8 +10,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   import.meta.url,
 ).toString();
 
-export default function PdfViewer({ ticketNumber }: { ticketNumber: number }) {
-  const [pages, setPages] = useState(0);
+export default function PdfViewer({ src }: { src: string }) {
   const [full, setFull] = useState(false);
   const [width, setWidth] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
@@ -44,8 +43,7 @@ export default function PdfViewer({ ticketNumber }: { ticketNumber: number }) {
       </button>
 
       <Document
-        file="/api/ticket-pdf"
-        onLoadSuccess={({ numPages }) => setPages(numPages)}
+        file={src}
         loading="Загрузка билета…"
         error="Не удалось открыть PDF."
       >

@@ -1,0 +1,40 @@
+.root {
+    display: grid;
+    gap: 2.5rem;
+}
+
+.step {
+    display: grid;
+    gap: 1rem;
+}
+
+.head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+/* Круглая плитка с номером шага */
+.number {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.9375rem;
+    font-weight: 650;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 2rem; /* по высоте плитки с номером */
+}
+
+.description {
+    margin: 0.125rem 0 0;
+}

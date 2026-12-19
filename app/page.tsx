@@ -1,12 +1,10 @@
 import { Suspense } from "react";
-import { GoogleAuthButton } from "@/components/auth/google-auth-button";
-import { LogoMark } from "@/components/ui/logo-mark";
 import { RouteError } from "@/components/layout/route-error";
 import { StudentProfile } from "@/components/students/student-profile";
 import { StudentProfileSkeleton } from "@/components/students/student-profile/student-profile-skeleton";
 import { getSession } from "@/lib/session";
 import { getOwnStudent } from "@/lib/students";
-import styles from "./home.module.css";
+import { redirect } from "next/navigation";
 
 type Props = {
   searchParams: Promise<{ error?: string }>;
@@ -23,18 +21,7 @@ export default function Home({ searchParams }: Props) {
 async function HomeContent({ searchParams }: Props) {
   const { error } = await searchParams;
   const session = await getSession();
-
-  if (!session) {
-    return (
-      <div className={styles.signin}>
-        <LogoMark size="lg" />
-        <p className={styles.message}>
-          Войдите, чтобы получить доступ к личному кабинету.
-        </p>
-        <GoogleAuthButton next="/" />
-      </div>
-    );
-  }
+  if (!session) redirect("/login");
 
   return (
     <>

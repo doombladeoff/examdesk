@@ -38,7 +38,7 @@ export function StudentTicket({ student, admin }: Props) {
           </div>
           {admin && (
             <div className={styles.actions}>
-              <Link href="/admin/answers" className="btn btn-secondary">
+              <Link href="/admin/assign-tickets" className="btn btn-secondary">
                 <Upload size={16} aria-hidden />
                 Загрузить ответы
               </Link>

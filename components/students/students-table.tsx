@@ -8,7 +8,10 @@ import { StudentsList } from "./students-list";
  * страница ждёт самый медленный из двух запросов, а не сумму.
  */
 export async function StudentsTable() {
-  // Данные читаются только при запросе, а не при сборке
+  // Данные читаются только при запросе, а не при сборке. Без этого getStudentList
+  // стартует уже во время пререндера (Promise.all запускает оба вызова сразу,
+  // а cookies() внутри requireAdmin объявляет страницу динамической позже),
+  // и каждый деплой читает всю коллекцию users.
   await connection();
 
   const [, students] = await Promise.all([requireAdmin(), getStudentList()]);

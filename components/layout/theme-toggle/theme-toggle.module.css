@@ -2,6 +2,7 @@
     --size: 2rem;
     --space: 3px;
 
+    position: relative; /* от него считается положение индикатора */
     display: flex;
     gap: var(--space);
     padding: var(--space);
@@ -25,8 +26,14 @@
     background: transparent;
     color: var(--muted);
     cursor: pointer;
-    transition: color 0.25s;
+    transition:
+        color 0.25s,
+        scale 0.3s var(--ease-spring-snappy);
     -webkit-tap-highlight-color: transparent;
+}
+
+.button:active:not(:disabled) {
+    scale: 0.9;
 }
 
 @media (hover: hover) {
@@ -49,23 +56,50 @@
     outline-offset: 2px;
 }
 
-/* Один индикатор «переезжает» между кнопками (layoutId) */
+/*
+ * Один индикатор скользит между кнопками: позиция = индекс (--i) * шаг.
+ * Кнопки одного размера, поэтому измерять ничего не нужно.
+ */
 .indicator {
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    corner-shape: inherit;
+    top: var(--space);
+    left: var(--space);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 999px;
+    corner-shape: round;
     background: var(--accent-soft);
+    translate: calc(var(--i, 0) * (var(--size) + var(--space))) 0;
+    opacity: 0; /* пока тема неизвестна (до гидратации), плашки нет */
+    pointer-events: none;
+}
+
+.toggle[data-ready] .indicator {
+    opacity: 1;
+}
+
+.toggle[data-animate] .indicator {
+    transition: translate 0.3s var(--ease-spring-snappy);
 }
 
 .icon {
     display: grid;
     place-items: center;
+    scale: 0.9;
+}
+
+.active .icon {
+    scale: 1.1;
+}
+
+.toggle[data-animate] .icon {
+    transition: scale 0.3s var(--ease-spring-snappy);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .button {
+    .button,
+    .toggle[data-animate] .indicator,
+    .toggle[data-animate] .icon {
         transition: none;
     }
 }

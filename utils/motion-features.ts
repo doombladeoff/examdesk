@@ -1,5 +1,6 @@
 // Подгружается лениво (см. MotionProvider), чтобы не раздувать первый бандл.
-// domMax нужен для layoutId (индикаторы меню и переключателя темы).
-import { domMax } from "motion/react";
+// domAnimation: animate/exit/variants/whileTap. Анимации layout (layoutId) не нужны:
+// индикаторы меню и переключателя темы сделаны на CSS (см. dashboard-nav, theme-toggle).
+import { domAnimation } from "motion/react";
 
-export default domMax;
+export default domAnimation;

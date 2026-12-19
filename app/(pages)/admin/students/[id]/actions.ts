@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
-import { adminDb } from "@/lib/firebase/firebase-admin";
+import { adminDb } from "@/lib/firebase/admin-db";
 import { getVerifiedSession } from "@/lib/session";
 import { isValidUrl } from "@/utils/url";
 

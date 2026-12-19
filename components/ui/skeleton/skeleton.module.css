@@ -16,7 +16,7 @@
 /* ---------- Шапка: навигация и аккаунт ---------- */
 
 .navCapsule {
-    width: 24rem;
+    width: 20rem; /* три пункта меню: Профиль, Назначение, Студенты */
     height: 2.75rem;
     border-radius: 999px;
     corner-shape: round;

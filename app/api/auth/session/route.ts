@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
-import { adminAuth, adminDb } from "@/lib/firebase/firebase-admin";
+import { adminAuth } from "@/lib/firebase/admin-auth";
+import { adminDb } from "@/lib/firebase/admin-db";
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/constants";
 
 export async function POST(request: Request) {

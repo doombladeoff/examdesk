@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { adminAuth } from "@/lib/firebase/firebase-admin";
+import { adminAuth } from "@/lib/firebase/admin-auth";
 import { safeNextPath } from "@/lib/session";
 import { SESSION_COOKIE } from "@/lib/constants";
 
@@ -7,6 +7,7 @@ const log = (decision: string, details: Record<string, unknown>) =>
   console.log(`[proxy] ${decision}`, JSON.stringify(details));
 
 export async function proxy(request: NextRequest) {
+  const started = Date.now();
   const { pathname, searchParams } = request.nextUrl;
   const cookie = request.cookies.get(SESSION_COOKIE)?.value;
   const isLogin = pathname === "/login";
@@ -23,29 +24,38 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // общие поля для каждого лога
+  const base = {
+    path: pathname,
+    method: request.method,
+    hasCookie: !!cookie,
+    revokedChecked: isLogin,
+    verifyMs: Date.now() - started,
+  };
+
   if (isLogin) {
     if (!user) {
-      log("pass /login", { hasCookie: !!cookie, verifyError });
+      log("pass /login", { ...base, verifyError });
       return NextResponse.next();
     }
 
     const next = safeNextPath(searchParams.get("next") ?? undefined, "/");
-    log("redirect /login -> next", { uid: user.uid, next });
+    log("redirect /login -> next", { ...base, uid: user.uid, next });
     return NextResponse.redirect(new URL(next, request.url));
   }
 
   if (!user) {
     const reason = !cookie ? "no_cookie" : `invalid_cookie:${verifyError}`;
-    log("redirect -> /login", { path: pathname, reason });
+    log("redirect -> /login", { ...base, reason });
 
     const url = new URL("/login", request.url);
-    url.searchParams.set("next", pathname);
+    if (pathname !== "/") url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
 
-  if (user.admin !== true) {
+  if (pathname.startsWith("/admin") && user.admin !== true) {
     log("redirect -> /?error=forbidden", {
-      path: pathname,
+      ...base,
       uid: user.uid,
       admin: user.admin ?? null,
       reason: "not_admin",
@@ -53,10 +63,10 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/?error=forbidden", request.url));
   }
 
-  log("allow", { path: pathname, uid: user.uid });
+  log("allow", { ...base, uid: user.uid, admin: user.admin === true });
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/login"],
+  matcher: ["/", "/admin/:path*", "/login"],
 };

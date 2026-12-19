@@ -17,7 +17,7 @@ export function Header() {
   return (
     <header className={styles.header}>
       <div className={cn("container", styles.inner)}>
-        <Link href="/" className={styles.brand} aria-label="ExamDesk, на главную">
+        <Link href="/" className={styles.brand} aria-label="ExamDesk">
           <LogoMark />
           <span className={styles.name}>
             Exam<span className={styles.accent}>Desk</span>

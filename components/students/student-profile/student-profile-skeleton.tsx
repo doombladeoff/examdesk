@@ -23,8 +23,6 @@ export function StudentProfileSkeleton({
           <Skeleton className={sk.heroText} />
           <div className={styles.chips}>
             <Skeleton className={sk.heroChip} />
-            <Skeleton className={sk.heroChip} />
-            <Skeleton className={sk.heroChip} />
           </div>
         </div>
       </section>
@@ -33,7 +31,7 @@ export function StudentProfileSkeleton({
         <section className={styles.panel}>
           <Skeleton className={sk.ticketLabel} />
           <div className={styles.list}>
-            {Array.from({ length: admin ? 4 : 3 }, (_, i) => (
+            {Array.from({ length: admin ? 3 : 2 }, (_, i) => (
               <div key={i} className={styles.row}>
                 <Skeleton className={sk.rowLabel} />
                 <Skeleton className={sk.rowValue} />

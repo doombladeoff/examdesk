@@ -4,6 +4,7 @@
  */
 
 .nav {
+    position: relative; /* от него считается положение индикатора */
     display: flex;
     align-items: center;
     gap: 0.125rem;
@@ -29,7 +30,13 @@
     text-decoration: none;
     white-space: nowrap;
     -webkit-tap-highlight-color: transparent;
-    transition: color 0.15s;
+    transition:
+        color 0.15s,
+        scale 0.3s var(--ease-spring-snappy);
+}
+
+.link:active {
+    scale: 0.96;
 }
 
 @media (hover: hover) {
@@ -48,17 +55,63 @@
     color: var(--ink);
 }
 
-/* Один и тот же элемент «переезжает» между ссылками (layoutId) */
-.indicator {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    corner-shape: inherit;
+/*
+ * Плашка выбранного пункта. До гидратации (и без JS) её рисует сама активная
+ * ссылка, после появляется один общий индикатор, который скользит между ссылками
+ * (--x и --w выставляет компонент). Вид у них одинаковый, подмена незаметна.
+ */
+.indicator,
+.active::before {
+    border-radius: 999px;
+    corner-shape: round;
     background: var(--panel);
     box-shadow:
         0 1px 3px rgba(0, 0, 0, 0.12),
         0 0 0 1px var(--line);
+}
+
+.active::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+}
+
+.nav[data-ready] .active::before {
+    content: none;
+}
+
+.indicator {
+    position: absolute;
+    inset-block: 0.25rem; /* по высоте внутренней области панели */
+    left: 0;
+    width: var(--w, 0);
+    translate: var(--x, 0) 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.nav[data-ready] .indicator {
+    opacity: 1;
+}
+
+.nav[data-animate] .indicator {
+    transition:
+        translate 0.45s var(--ease-spring),
+        width 0.45s var(--ease-spring),
+        scale 0.3s var(--ease-spring-snappy);
+}
+
+/* Нажатие на активный пункт сжимает и плашку, как и саму ссылку */
+.nav:has(.active:active) .indicator {
+    scale: 0.96;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .link,
+    .nav[data-animate] .indicator {
+        transition: none;
+    }
 }
 
 .icon {
@@ -105,7 +158,8 @@
         height: 1.5rem;
     }
 
-    .indicator {
+    .indicator,
+    .active::before {
         display: none;
     }
 

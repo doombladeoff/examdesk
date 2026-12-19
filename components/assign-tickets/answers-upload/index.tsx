@@ -12,7 +12,7 @@ import {
   Upload,
   UserX,
 } from "lucide-react";
-import { writeAnswersChunk } from "@/app/(pages)/admin/answers/actions";
+import { writeAnswersChunk } from "@/app/(pages)/admin/assign-tickets/actions";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { FormError } from "@/components/ui/form-error";
 import { Progress } from "@/components/ui/progress";

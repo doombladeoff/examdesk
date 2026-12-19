@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { adminAuth } from "@/lib/firebase/firebase-admin";
+import { adminAuth } from "@/lib/firebase/admin-auth";
 
 type AuthInfo = {
   photo: string | null;

@@ -2,7 +2,6 @@ import {
   CalendarCheck,
   Clock,
   Fingerprint,
-  ListChecks,
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -16,9 +15,9 @@ type Props = {
   admin: boolean;
 };
 
-/** Данные, которых нет в шапке: активность, выбор из таблицы, идентификатор. */
+/** Данные, которых нет в шапке и в панели билета: активность и идентификатор. */
 export function StudentDetails({ student, admin }: Props) {
-  const { id, lastLoginAt, createdAt, choice } = student;
+  const { id, lastLoginAt, createdAt } = student;
 
   return (
     <section className={styles.panel}>
@@ -38,10 +37,6 @@ export function StudentDetails({ student, admin }: Props) {
             <Moment iso={createdAt} />
           </Row>
         )}
-
-        <Row icon={ListChecks} label="Выбор в таблице">
-          {choice || "—"}
-        </Row>
 
         {admin && (
           <Row icon={Fingerprint} label="Идентификатор">

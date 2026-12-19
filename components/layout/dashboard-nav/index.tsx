@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import * as m from "motion/react-m";
-import { Link2, Ticket, User, Users, type LucideIcon } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
+import { Ticket, User, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/utils/cn";
-import { spring } from "@/utils/motion";
 import styles from "./dashboard-nav.module.css";
 
 type Props = {
@@ -22,15 +21,9 @@ type NavItem = {
 const items: NavItem[] = [
   { href: "/", label: "Профиль", icon: User },
   {
-    href: "/admin/answers",
-    label: "Ответы",
+    href: "/admin/assign-tickets",
+    label: "Назначение",
     icon: Ticket,
-    adminOnly: true,
-  },
-  {
-    href: "/admin/tickets",
-    label: "Билеты",
-    icon: Link2,
     adminOnly: true,
   },
   {
@@ -41,8 +34,6 @@ const items: NavItem[] = [
   },
 ];
 
-const MotionLink = m.create(Link);
-
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -50,38 +41,69 @@ function isActive(pathname: string, href: string) {
 
 export function DashboardNav({ isAdmin }: Props) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
   const visibleItems = items.filter((item) => !item.adminOnly || isAdmin);
+
+  /*
+   * Скользящий индикатор делает CSS (translate и width с пружинным easing),
+   * а здесь только измеряется активная ссылка. Данные пишутся прямо в DOM, без
+   * состояния React: перерисовок нет, а в разметке с сервера у активной ссылки
+   * уже есть такая же плашка (см. CSS), поэтому до гидратации ничего не мигает.
+   */
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+
+    const place = () => {
+      const link = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!link) {
+        delete nav.dataset.ready;
+        return;
+      }
+      // getBoundingClientRect, а не offsetLeft/offsetWidth: те округляются до целых пикселей
+      const navBox = nav.getBoundingClientRect();
+      const box = link.getBoundingClientRect();
+      nav.style.setProperty("--x", `${box.left - navBox.left - nav.clientLeft}px`);
+      nav.style.setProperty("--w", `${box.width}px`);
+      nav.dataset.ready = "";
+    };
+
+    place();
+    // Переход включаем кадром позже: первая постановка индикатора без «заезда» слева
+    const frame = requestAnimationFrame(() => {
+      nav.dataset.animate = "";
+    });
+    const observer = new ResizeObserver(place);
+    observer.observe(nav);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [pathname, isAdmin]);
 
   if (!isAdmin) return null;
 
   return (
-    <nav className={styles.nav} aria-label="Разделы" data-nav>
+    <nav ref={navRef} className={styles.nav} aria-label="Разделы" data-nav>
+      <span className={styles.indicator} aria-hidden />
       {visibleItems.map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
 
         return (
-          <MotionLink
+          <Link
             key={href}
             href={href}
             onClick={(e) => {
               if (active) e.preventDefault();
             }}
-            whileTap={{ scale: 0.96 }}
             className={cn(styles.link, active && styles.active)}
             aria-current={active ? "page" : undefined}
             draggable={false}
           >
-            {active && (
-              <m.span
-                layoutId="dashboard-nav-indicator"
-                className={styles.indicator}
-                transition={spring.default}
-                aria-hidden
-              />
-            )}
             <Icon className={styles.icon} aria-hidden />
             <span>{label}</span>
-          </MotionLink>
+          </Link>
         );
       })}
     </nav>

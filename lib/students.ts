@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { DocumentData } from "firebase-admin/firestore";
-import { adminDb } from "@/lib/firebase/firebase-admin";
+import { adminDb } from "@/lib/firebase/admin-db";
 import { toDate } from "@/utils/date";
 import type { Student, StudentListItem } from "@/types/student";
 

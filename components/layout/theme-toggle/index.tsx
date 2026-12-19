@@ -1,12 +1,14 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import { useTheme } from "next-themes";
-import { LayoutGroup } from "motion/react";
-import * as m from "motion/react-m";
 import { Sun, Moon } from "lucide-react";
 import { cn } from "@/utils/cn";
-import { spring } from "@/utils/motion";
 import styles from "./theme-toggle.module.css";
 
 const subscribe = () => () => {};
@@ -23,49 +25,55 @@ export default function ThemeToggle() {
     () => true,
     () => false,
   );
+  const index = mounted
+    ? options.findIndex((o) => o.value === resolvedTheme)
+    : -1;
+
+  /*
+   * Положение индикатора обновляется кадром позже, чем тема. Причина:
+   * disableTransitionOnChange (ThemeProvider) на один тик отключает все CSS-переходы,
+   * и переход, запущенный в этот момент, не стартовал бы, индикатор прыгал бы.
+   * animate включается только когда индикатор уже стоял: при загрузке страницы
+   * он сразу встаёт под нужную тему, а не «заезжает» слева.
+   */
+  const [visual, setVisual] = useState({ index: -1, animate: false });
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      setVisual((v) => ({ index, animate: v.index >= 0 })),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [index]);
 
   return (
-    <LayoutGroup id="theme-toggle">
-      <div
-        className={styles.toggle}
-        role="group"
-        aria-label="Выбор темы оформления"
-      >
-        {options.map(({ value, label, Icon }) => {
-          const active = mounted && resolvedTheme === value;
+    <div
+      className={styles.toggle}
+      role="group"
+      aria-label="Выбор темы оформления"
+      data-animate={visual.animate ? "" : undefined}
+      data-ready={visual.index >= 0 ? "" : undefined}
+      style={{ "--i": Math.max(visual.index, 0) } as CSSProperties}
+    >
+      <span className={styles.indicator} aria-hidden />
+      {options.map(({ value, label, Icon }, i) => {
+        const active = i === index;
 
-          return (
-            <m.button
-              key={value}
-              type="button"
-              className={cn(styles.button, active && styles.active)}
-              onClick={() => setTheme(value)}
-              whileTap={{ scale: 0.9 }}
-              transition={spring.snappy}
-              aria-label={label}
-              aria-pressed={active}
-              title={label}
-              disabled={!mounted}
-            >
-              {active && (
-                <m.span
-                  layoutId="theme-indicator"
-                  className={styles.indicator}
-                  transition={spring.snappy}
-                  aria-hidden
-                />
-              )}
-              <m.span
-                className={styles.icon}
-                animate={{ scale: active ? 1.1 : 0.9 }}
-                transition={spring.snappy}
-              >
-                <Icon size={18} aria-hidden />
-              </m.span>
-            </m.button>
-          );
-        })}
-      </div>
-    </LayoutGroup>
+        return (
+          <button
+            key={value}
+            type="button"
+            className={cn(styles.button, i === visual.index && styles.active)}
+            onClick={() => setTheme(value)}
+            aria-label={label}
+            aria-pressed={active}
+            title={label}
+            disabled={!mounted}
+          >
+            <span className={styles.icon}>
+              <Icon size={18} aria-hidden />
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }

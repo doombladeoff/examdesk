@@ -1,7 +1,3 @@
-/*
- * Порядок слоёв. Стили вне слоёв (CSS-модули) всегда сильнее слоёв,
- * поэтому модуль может переопределить .btn или .card без !important.
- */
 @layer reset, base, components, utilities;
 
 :root {
@@ -13,6 +9,61 @@
     --content-max: 72rem;
     --content-pad: clamp(1.5rem, 3vw, 2.5rem);
     --main-height: calc(100dvh - var(--header-h));
+
+    --ease-spring: cubic-bezier(0.16, 0.84, 0.3, 1);
+    --ease-spring: linear(
+        0,
+        0.05,
+        0.159,
+        0.288,
+        0.415,
+        0.53,
+        0.628,
+        0.71,
+        0.776,
+        0.828,
+        0.869,
+        0.901,
+        0.926,
+        0.944,
+        0.959,
+        0.969,
+        0.977,
+        0.983,
+        0.988,
+        0.991,
+        0.993,
+        0.995,
+        0.996,
+        0.997,
+        0.998,
+        0.999,
+        1
+    );
+    --ease-spring-snappy: cubic-bezier(0.16, 0.84, 0.3, 1);
+    --ease-spring-snappy: linear(
+        0,
+        0.079,
+        0.236,
+        0.403,
+        0.551,
+        0.671,
+        0.764,
+        0.833,
+        0.883,
+        0.919,
+        0.944,
+        0.962,
+        0.974,
+        0.983,
+        0.988,
+        0.992,
+        0.995,
+        0.997,
+        0.998,
+        0.998,
+        1
+    );
 
     /* Backgrounds */
     --bg: #f5f5f7;
@@ -526,10 +577,6 @@
 /* ---------- Utilities ---------- */
 
 @layer utilities {
-    /*
-     * Появление через CSS: работает на SSR-HTML без ожидания JS-гидратации.
-     * Только opacity, без сдвигов. Каскад: style={{ "--i": index }}.
-     */
     .fade-in {
         animation: fade-in 0.4s ease-out backwards;
         animation-delay: calc(var(--i, 0) * 50ms);

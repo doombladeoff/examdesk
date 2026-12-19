@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, GraduationCap, Mail, Ticket } from "lucide-react";
+import { ChevronLeft, GraduationCap, Mail } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import type { Student } from "@/types/student";
 import styles from "./student-profile.module.css";
@@ -11,13 +11,12 @@ type Props = {
 };
 
 /**
- * Шапка профиля: кто это (имя, почта, группа) и есть ли билет.
- * Остальное (входы, выбор, идентификатор) показывает панель «Данные»,
- * поэтому здесь и там ничего не повторяется.
+ * Шапка профиля: кто это (имя, почта, группа). Билет показывает только
+ * панель «Билет», входы и идентификатор: панель «Данные»,
+ * поэтому нигде ничего не повторяется.
  */
 export function StudentHero({ student, admin }: Props) {
-  const { name, email, group, photo, ticketNumber, choice } = student;
-  const hasTicket = ticketNumber != null || !!choice;
+  const { name, email, group, photo } = student;
 
   return (
     <>
@@ -41,25 +40,17 @@ export function StudentHero({ student, admin }: Props) {
             </p>
           )}
 
-          <ul
-            className={styles.chips}
-            aria-label={admin ? "Группа и билет студента" : "Ваша группа и билет"}
-          >
-            {group && (
+          {group && (
+            <ul
+              className={styles.chips}
+              aria-label={admin ? "Группа студента" : "Ваша группа"}
+            >
               <li className="badge badge-ok">
                 <GraduationCap aria-hidden />
                 {group}
               </li>
-            )}
-            <li className={hasTicket ? "badge badge-ok" : "badge badge-warn"}>
-              <Ticket aria-hidden />
-              {ticketNumber != null
-                ? `Билет № ${ticketNumber}`
-                : hasTicket
-                  ? "Билет назначен"
-                  : "Без билета"}
-            </li>
-          </ul>
+            </ul>
+          )}
         </div>
       </section>
     </>

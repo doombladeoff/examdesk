@@ -35,3 +35,14 @@ export function parseTicketLink(raw: unknown): TicketLink | null {
 
   return { href: url.toString(), embed: null };
 }
+
+const DRIVE_FILE_EMBED = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/;
+
+/**
+ * Id файла Google Drive, если по ссылке возможен предпросмотр PDF
+ * (его отдаёт /api/ticket-pdf), иначе null. Одна проверка для страницы
+ * и для маршрута: страница не подгружает просмотрщик там, где маршрут ответил бы 404.
+ */
+export function getDriveFileId(raw: unknown): string | null {
+  return parseTicketLink(raw)?.embed?.match(DRIVE_FILE_EMBED)?.[1] ?? null;
+}

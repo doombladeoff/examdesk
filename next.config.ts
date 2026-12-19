@@ -18,6 +18,21 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Страницы «Ответы» и «Билеты» объединены в «Назначение билетов»
+  async redirects() {
+    return [
+      {
+        source: "/admin/answers",
+        destination: "/admin/assign-tickets",
+        permanent: true,
+      },
+      {
+        source: "/admin/tickets",
+        destination: "/admin/assign-tickets",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     const project = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
     return [
