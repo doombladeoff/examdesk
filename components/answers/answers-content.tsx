@@ -1,7 +1,7 @@
 import { AnswersUpload } from "@/components/answers/answers-upload";
-import { requireAdmin } from "@/lib/auth";
+// import { requireAdmin } from "@/lib/auth";
 
 export async function AnswersContent() {
-  await requireAdmin();
+  // await requireAdmin();
   return <AnswersUpload />;
 }
