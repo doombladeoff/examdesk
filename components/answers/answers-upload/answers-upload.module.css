@@ -17,6 +17,34 @@
     gap: 0.25rem;
 }
 
+.statIcon {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.625rem;
+    background: var(--tint);
+    color: var(--muted);
+}
+
+.statIcon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.statIcon.ok {
+    background: var(--accent-soft);
+}
+
+.statIcon.warn {
+    background: color-mix(in srgb, var(--warn) 14%, transparent);
+}
+
+.statIcon.err {
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
 .statValue {
     font-size: 1.75rem;
     font-weight: 650;

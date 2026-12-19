@@ -2,11 +2,21 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import * as m from "motion/react-m";
-import { FileSpreadsheet, Upload } from "lucide-react";
+import {
+  CircleCheck,
+  Database,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  TriangleAlert,
+  Upload,
+  UserX,
+} from "lucide-react";
 import { writeAnswersChunk } from "@/app/(pages)/admin/answers/actions";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { FormError } from "@/components/ui/form-error";
 import { Progress } from "@/components/ui/progress";
+import { SearchInput } from "@/components/ui/search-input";
 import type { Answer, Status } from "@/types/answer";
 import { cn } from "@/utils/cn";
 import { parseAnswerRows } from "@/utils/answers";
@@ -141,21 +151,39 @@ export function AnswersUpload() {
   }, [answers, search]);
 
   const statItems = [
-    { label: "Записей в файле", value: answers.length, tone: "" },
-    { label: "Обновлено в базе", value: stats.ok, tone: styles.ok },
-    { label: "Не найдено по почте", value: stats.missing, tone: styles.warn },
-    { label: "Ошибки записи", value: stats.error, tone: styles.err },
+    { label: "Записей в файле", value: answers.length, tone: "", icon: FileText },
+    {
+      label: "Обновлено в базе",
+      value: stats.ok,
+      tone: styles.ok,
+      icon: CircleCheck,
+    },
+    {
+      label: "Не найдено по почте",
+      value: stats.missing,
+      tone: styles.warn,
+      icon: UserX,
+    },
+    {
+      label: "Ошибки записи",
+      value: stats.error,
+      tone: styles.err,
+      icon: TriangleAlert,
+    },
   ];
 
   return (
     <div className={styles.root}>
       <div className={styles.stats}>
-        {statItems.map(({ label, value, tone }, index) => (
+        {statItems.map(({ label, value, tone, icon: Icon }, index) => (
           <div
             key={label}
             className={cn("card fade-in", styles.stat)}
             style={stagger(index)}
           >
+            <span className={cn(styles.statIcon, tone)} aria-hidden>
+              <Icon />
+            </span>
             <span className={cn(styles.statValue, tone)}>
               <AnimatedNumber value={value} />
             </span>
@@ -225,13 +253,12 @@ export function AnswersUpload() {
       {answers.length > 0 && (
         <m.section className="card" {...fadeIn}>
           <div className={styles.toolbar}>
-            <input
-              className={cn("input", styles.search)}
-              type="search"
+            <SearchInput
+              className={styles.search}
               placeholder="Поиск по почте"
-              aria-label="Поиск по почте"
+              label="Поиск по почте"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={setSearch}
             />
             <button
               type="button"
@@ -239,6 +266,7 @@ export function AnswersUpload() {
               onClick={handleDownload}
               disabled={running}
             >
+              <Download size={16} aria-hidden />
               Скачать JSON
             </button>
             <button
@@ -248,7 +276,11 @@ export function AnswersUpload() {
               disabled={running}
               aria-busy={running}
             >
-              {running && <span className="spinner" aria-hidden />}
+              {running ? (
+                <span className="spinner" aria-hidden />
+              ) : (
+                <Database size={16} aria-hidden />
+              )}
               {running
                 ? `Записываю ${progress.done} из ${progress.total}`
                 : "Добавить в базу"}

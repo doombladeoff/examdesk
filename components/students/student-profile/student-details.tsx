@@ -1,6 +1,12 @@
+import {
+  CalendarCheck,
+  Clock,
+  Fingerprint,
+  ListChecks,
+  type LucideIcon,
+} from "lucide-react";
+import type { ReactNode } from "react";
 import type { Student } from "@/types/student";
-import { cn } from "@/utils/cn";
-import { stagger } from "@/utils/css";
 import { formatDateTime, formatRelative } from "@/utils/date";
 import styles from "./student-profile.module.css";
 
@@ -10,57 +16,71 @@ type Props = {
   admin: boolean;
 };
 
+/** Данные, которых нет в шапке: активность, выбор из таблицы, идентификатор. */
 export function StudentDetails({ student, admin }: Props) {
-  const { id, email, group, lastLoginAt } = student;
+  const { id, lastLoginAt, createdAt, choice } = student;
 
   return (
-    <section className={cn(styles.panel, "fade-in")} style={stagger(1)}>
+    <section className={styles.panel}>
       <h2 className="eyebrow">Данные</h2>
 
       <dl className={styles.list}>
-        <div className={styles.row}>
-          <dt>Email</dt>
-          <dd>
-            {email ? (
-              <a className={styles.link} href={`mailto:${email}`}>
-                {email}
-              </a>
-            ) : (
-              "—"
-            )}
-          </dd>
-        </div>
+        <Row icon={Clock} label="Последний вход">
+          {lastLoginAt ? (
+            <Moment iso={lastLoginAt} />
+          ) : (
+            "Не входил"
+          )}
+        </Row>
 
-        <div className={styles.row}>
-          <dt>Группа</dt>
-          <dd>
-            {group ? <span className="badge badge-ok">{group}</span> : "—"}
-          </dd>
-        </div>
+        {createdAt && (
+          <Row icon={CalendarCheck} label="Первый вход">
+            <Moment iso={createdAt} />
+          </Row>
+        )}
 
-        <div className={styles.row}>
-          <dt>Последний вход</dt>
-          <dd>
-            {lastLoginAt ? (
-              <time dateTime={lastLoginAt}>
-                {formatDateTime(lastLoginAt)}
-                <span className={styles.sub}>
-                  {formatRelative(lastLoginAt)}
-                </span>
-              </time>
-            ) : (
-              "Не входил"
-            )}
-          </dd>
-        </div>
+        <Row icon={ListChecks} label="Выбор в таблице">
+          {choice || "—"}
+        </Row>
 
         {admin && (
-          <div className={styles.row}>
-            <dt>Идентификатор</dt>
-            <dd className={styles.mono}>{id}</dd>
-          </div>
+          <Row icon={Fingerprint} label="Идентификатор">
+            <span className={styles.mono}>{id}</span>
+          </Row>
         )}
       </dl>
     </section>
+  );
+}
+
+function Row({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: LucideIcon;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={styles.row}>
+      <dt>
+        <span className={styles.rowIcon} aria-hidden>
+          <Icon />
+        </span>
+        {label}
+      </dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+/** Дата и, мелким шрифтом, «сколько прошло». */
+function Moment({ iso }: { iso: string }) {
+  return (
+    <time dateTime={iso}>
+      {formatDateTime(iso)}
+      <span className={styles.sub}>{formatRelative(iso)}</span>
+    </time>
   );
 }

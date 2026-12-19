@@ -1,21 +1,17 @@
+import { connection } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { getStudents } from "@/lib/students";
+import { getStudentList } from "@/lib/students";
 import { StudentsList } from "./students-list";
 
-/** Серверная часть: читает данные и отдаёт клиентскому списку только нужные поля. */
+/**
+ * Серверная часть списка. Проверка прав и чтение коллекции идут параллельно:
+ * страница ждёт самый медленный из двух запросов, а не сумму.
+ */
 export async function StudentsTable() {
-  await requireAdmin();
-  const students = await getStudents();
+  // Данные читаются только при запросе, а не при сборке
+  await connection();
 
-  return (
-    <StudentsList
-      students={students.map(({ id, name, email, group, lastLoginAt }) => ({
-        id,
-        name,
-        email,
-        group,
-        lastLoginAt,
-      }))}
-    />
-  );
+  const [, students] = await Promise.all([requireAdmin(), getStudentList()]);
+
+  return <StudentsList students={students} />;
 }

@@ -23,20 +23,26 @@ export async function POST(request: Request) {
       );
     }
 
-    // Создаём или обновляем /users/{uid}
+    // Создаём или обновляем /users/{uid}. Выполняется после ответа:
+    // вход не ждёт запись. Фото и дата первого входа сохраняются здесь,
+    // чтобы страницы не обращались за ними в Firebase Auth.
     after(async () => {
       try {
-        await adminDb()
-          .collection("users")
-          .doc(decoded.uid)
-          .set(
-            {
-              email: decoded.email ?? "",
-              name: decoded.name ?? "",
-              lastLoginAt: FieldValue.serverTimestamp(),
-            },
-            { merge: true },
-          );
+        const ref = adminDb().collection("users").doc(decoded.uid);
+        const snap = await ref.get();
+
+        await ref.set(
+          {
+            email: decoded.email ?? "",
+            name: decoded.name ?? "",
+            photoURL: decoded.picture ?? "",
+            lastLoginAt: FieldValue.serverTimestamp(),
+            ...(snap.data()?.createdAt
+              ? {}
+              : { createdAt: FieldValue.serverTimestamp() }),
+          },
+          { merge: true },
+        );
       } catch (error) {
         console.error("User save error:", error);
       }

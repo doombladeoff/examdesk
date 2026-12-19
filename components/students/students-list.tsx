@@ -12,13 +12,13 @@ import {
   User,
   Users,
   UserX,
-  X,
 } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SearchInput } from "@/components/ui/search-input";
 import type { StudentListItem } from "@/types/student";
 import { cn } from "@/utils/cn";
 import { formatDateTime } from "@/utils/date";
-import { getInitials } from "@/utils/name";
 import { matchesTokens, tokenize } from "@/utils/search";
 import styles from "./students-list.module.css";
 
@@ -67,27 +67,13 @@ export function StudentsList({ students }: { students: StudentListItem[] }) {
           )}
         </div>
 
-        <div className={styles.search}>
-          <Search className={styles.searchIcon} aria-hidden />
-          <input
-            className={cn("input", styles.searchInput)}
-            type="search"
-            placeholder="Поиск по имени, email или группе"
-            aria-label="Поиск студентов"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {query && (
-            <button
-              type="button"
-              className={styles.clear}
-              onClick={() => setQuery("")}
-              aria-label="Очистить поиск"
-            >
-              <X aria-hidden />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          className={styles.search}
+          placeholder="Поиск студентов"
+          label="Поиск по имени, email или группе"
+          value={query}
+          onChange={setQuery}
+        />
       </div>
 
       <div className={styles.results}>
@@ -150,9 +136,7 @@ function StudentRow({ student: s }: { student: StudentListItem }) {
     <tr className={styles.row}>
       <td>
         <div className={styles.person}>
-          <span className={styles.avatar} aria-hidden>
-            {getInitials(s.name, s.email)}
-          </span>
+          <Avatar size="sm" tone="soft" name={s.name} email={s.email} />
 
           <Link
             href={`/admin/students/${encodeURIComponent(s.id)}`}

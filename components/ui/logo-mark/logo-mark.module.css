@@ -1,0 +1,26 @@
+.mark {
+    --size: 2.25rem;
+
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--size);
+    height: var(--size);
+    border-radius: calc(var(--size) * 0.44);
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.mark svg {
+    width: 60%;
+    height: 60%;
+}
+
+.lg {
+    --size: 4.5rem;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        var(--shadow-md);
+}

@@ -1,5 +1,4 @@
 import { Skeleton, sk } from "@/components/ui/skeleton";
-import { cn } from "@/utils/cn";
 import styles from "./student-profile.module.css";
 
 /** Те же контейнеры, что у StudentProfile: размеры совпадают, прыжка нет. */
@@ -34,7 +33,7 @@ export function StudentProfileSkeleton({
         <section className={styles.panel}>
           <Skeleton className={sk.ticketLabel} />
           <div className={styles.list}>
-            {[0, 1, 2, 3].map((i) => (
+            {Array.from({ length: admin ? 4 : 3 }, (_, i) => (
               <div key={i} className={styles.row}>
                 <Skeleton className={sk.rowLabel} />
                 <Skeleton className={sk.rowValue} />
@@ -45,7 +44,7 @@ export function StudentProfileSkeleton({
 
         <aside className={styles.panel}>
           <Skeleton className={sk.ticketLabel} />
-          <div className={cn(styles.body)}>
+          <div className={styles.body}>
             <Skeleton className={sk.ticketNumber} />
           </div>
           <div className={styles.actions}>

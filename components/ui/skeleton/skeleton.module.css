@@ -13,17 +13,33 @@
     }
 }
 
-/* ---------- Меню кабинета ---------- */
+/* ---------- Шапка: навигация и аккаунт ---------- */
 
-.navProfile {
-    height: 5rem;
-    margin-bottom: 0.75rem;
-    border-radius: var(--radius-lg);
+.navCapsule {
+    width: 24rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    corner-shape: round;
 }
 
-.navLink {
+.account {
+    width: 11rem;
     height: 2.75rem;
-    border-radius: var(--radius-md);
+    border-radius: 999px;
+    corner-shape: round;
+}
+
+@media (max-width: 64rem) {
+    .account {
+        width: 5.5rem;
+    }
+}
+
+/* На телефоне навигация внизу: скелетон там не нужен */
+@media (max-width: 48rem) {
+    .navCapsule {
+        display: none;
+    }
 }
 
 /* ---------- Билет ---------- */
@@ -37,12 +53,6 @@
     width: min(13rem, 70%);
     height: 2.5rem;
     margin-top: 1rem;
-}
-
-.ticketButton {
-    width: 10rem;
-    height: 2.5rem;
-    margin-top: 1.25rem;
 }
 
 /* ---------- Таблица студентов ---------- */
@@ -88,37 +98,11 @@
 }
 
 @media (max-width: 48rem) {
-    .navProfile {
-        flex-shrink: 0;
-        width: 12rem;
-        height: 3.625rem;
-        margin-bottom: 0;
-    }
-
-    .navLink {
-        flex-shrink: 0;
-        width: 9rem;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .bone {
         animation: none;
-    }
-}
-
-/* ---------- Шапка: кнопка выхода ---------- */
-
-.logout {
-    width: 6.5rem;
-    height: 2.5rem;
-    border-radius: 999px;
-    corner-shape: round;
-}
-
-@media (max-width: 36rem) {
-    .logout {
-        width: 2.5rem;
     }
 }
 

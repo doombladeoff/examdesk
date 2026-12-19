@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
+import { LogoMark } from "@/components/ui/logo-mark";
 import { RouteError } from "@/components/layout/route-error";
 import { StudentProfile } from "@/components/students/student-profile";
 import { StudentProfileSkeleton } from "@/components/students/student-profile/student-profile-skeleton";
 import { getSession } from "@/lib/session";
 import { getOwnStudent } from "@/lib/students";
-import { getUserPhoto } from "@/lib/user-photo";
 import styles from "./home.module.css";
 
 type Props = {
@@ -27,6 +27,7 @@ async function HomeContent({ searchParams }: Props) {
   if (!session) {
     return (
       <div className={styles.signin}>
+        <LogoMark size="lg" />
         <p className={styles.message}>
           Войдите, чтобы получить доступ к личному кабинету.
         </p>
@@ -38,7 +39,6 @@ async function HomeContent({ searchParams }: Props) {
   return (
     <>
       <RouteError code={error} />
-      {/* Данные грузятся отдельно: ошибка и каркас видны сразу */}
       <Suspense fallback={<StudentProfileSkeleton admin={false} />}>
         <Profile
           uid={session.uid}
@@ -63,11 +63,12 @@ async function Profile({
   name?: string;
   picture?: string;
 }) {
-  const [student, photo] = await Promise.all([
-    getOwnStudent(uid, email, name),
-    // Фото из токена есть сразу; запрос в Auth нужен, только если его нет
-    picture ?? getUserPhoto(uid),
-  ]);
+  const student = await getOwnStudent(uid, email, name);
 
-  return <StudentProfile student={student} photo={photo} mode="student" />;
+  return (
+    <StudentProfile
+      student={{ ...student, photo: picture ?? student.photo }}
+      mode="student"
+    />
+  );
 }

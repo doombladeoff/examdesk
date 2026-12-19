@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import "./globals.css";
-import { DashboardNavServer } from "@/components/layout/dashboard-nav/dashboard-nav-server";
-import { DashboardNavSkeleton } from "@/components/layout/dashboard-nav/dashboard-nav-skeleton";
 import { Header } from "@/components/layout/header";
 import MotionProvider from "@/components/layout/providers/motion-provider";
 import ThemeProvider from "@/components/layout/providers/theme-provider";
@@ -23,11 +20,8 @@ export default function RootLayout({
         <ThemeProvider>
           <MotionProvider>
             <Header />
-            <main className="page dashboard">
-              <Suspense fallback={<DashboardNavSkeleton />}>
-                <DashboardNavServer />
-              </Suspense>
-              <div className="content">{children}</div>
+            <main id="main" className="container content">
+              {children}
             </main>
           </MotionProvider>
         </ThemeProvider>

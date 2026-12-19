@@ -1,17 +1,6 @@
-import { cn } from "@/utils/cn";
-import { Skeleton, sk } from "../../ui/skeleton";
-import styles from "./dashboard-nav.module.css";
+import { Skeleton, sk } from "@/components/ui/skeleton";
 
+/** Капсула по размеру меню администратора: без скачка при загрузке. */
 export function DashboardNavSkeleton() {
-  return (
-    <aside className={styles.nav} aria-busy="true" aria-label="Загрузка меню">
-      <Skeleton className={sk.navProfile} />
-      <div className={styles.navContent}>
-        <p className={cn("eyebrow", styles.title)}>Личный кабинет</p>
-        {/* Столько же строк, сколько в меню администратора: без скачка высоты */}
-        <Skeleton className={sk.navLink} />
-        <Skeleton className={sk.navLink} />
-      </div>
-    </aside>
-  );
+  return <Skeleton className={sk.navCapsule} />;
 }

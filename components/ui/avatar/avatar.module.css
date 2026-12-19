@@ -1,0 +1,66 @@
+.avatar {
+    --size: 2.5rem;
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--size);
+    height: var(--size);
+    overflow: hidden;
+    border-radius: 50%;
+    corner-shape: round;
+    background: linear-gradient(
+        145deg,
+        var(--accent),
+        color-mix(in srgb, var(--accent) 55%, #5e5ce6)
+    );
+    color: var(--on-accent);
+    font-size: calc(var(--size) * 0.36);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    user-select: none;
+}
+
+.sm {
+    --size: 2rem;
+}
+
+.xl {
+    --size: 5.5rem;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        var(--shadow-md);
+}
+
+/* Спокойный вариант для длинных списков */
+.soft {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+/* Фото лежит поверх инициалов: пока оно грузится, виден фон с буквами */
+.image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Тонкий контур, как у системных аватаров */
+.avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 36rem) {
+    .xl {
+        --size: 4rem;
+    }
+}

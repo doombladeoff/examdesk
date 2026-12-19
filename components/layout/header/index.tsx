@@ -1,50 +1,40 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { GraduationCap, LogOut } from "lucide-react";
-import { signOutAction } from "@/app/actions";
-import { getSession } from "@/lib/session";
+import { LogoMark } from "@/components/ui/logo-mark";
+import { Skeleton, sk } from "@/components/ui/skeleton";
 import { cn } from "@/utils/cn";
-import { Skeleton, sk } from "../../ui/skeleton";
+import { DashboardNavServer } from "../dashboard-nav/dashboard-nav-server";
+import { DashboardNavSkeleton } from "../dashboard-nav/dashboard-nav-skeleton";
 import ThemeToggle from "../theme-toggle";
+import { Account } from "./account";
 import styles from "./header.module.css";
 
+/**
+ * Верхняя панель. Логотип и переключатель темы статичны и уходят сразу,
+ * навигация и аккаунт зависят от сессии и приходят потоком под скелетонами.
+ */
 export function Header() {
   return (
     <header className={styles.header}>
-      <Link href="/" className={styles.logoIcon}>
-        <span className={styles.logo} aria-hidden>
-          <GraduationCap />
-        </span>
+      <div className={cn("container", styles.inner)}>
+        <Link href="/" className={styles.brand} aria-label="ExamDesk, на главную">
+          <LogoMark />
+          <span className={styles.name}>
+            Exam<span className={styles.accent}>Desk</span>
+          </span>
+        </Link>
 
-        <span className={styles.name}>
-          Exam<span className={styles.accent}>Desk</span>
-        </span>
-      </Link>
-
-      <nav className={styles.nav} aria-label="Основная навигация">
-        <ThemeToggle />
-        {/* Скелетон держит место кнопки, пока читается сессия */}
-        <Suspense fallback={<Skeleton className={sk.logout} />}>
-          <LogOutButton />
+        <Suspense fallback={<DashboardNavSkeleton />}>
+          <DashboardNavServer />
         </Suspense>
-      </nav>
+
+        <div className={styles.actions}>
+          <ThemeToggle />
+          <Suspense fallback={<Skeleton className={sk.account} />}>
+            <Account />
+          </Suspense>
+        </div>
+      </div>
     </header>
-  );
-}
-
-async function LogOutButton() {
-  const session = await getSession();
-  if (!session) return null;
-
-  return (
-    <form action={signOutAction}>
-      <button
-        className={cn("btn btn-danger", styles.authButton)}
-        type="submit"
-      >
-        <LogOut size={16} aria-hidden />
-        <span className={styles.authLabel}>Выйти</span>
-      </button>
-    </form>
   );
 }

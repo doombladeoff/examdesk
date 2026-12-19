@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence } from "motion/react";
+import { Link2, ListPlus, Send, Ticket } from "lucide-react";
 import * as m from "motion/react-m";
 import { saveTicketUrls } from "@/app/(pages)/admin/tickets/actions";
 import { Collapse } from "@/components/ui/collapse";
@@ -10,7 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import type { TicketStatus } from "@/types/ticket";
 import { cn } from "@/utils/cn";
 import { fadeIn } from "@/utils/motion";
-import { badgeClass } from "@/utils/status";
+import { STATUS_ICON, badgeClass } from "@/utils/status";
 import { isValidUrl } from "@/utils/url";
 import styles from "./TicketLinks.module.css";
 
@@ -97,7 +98,12 @@ export function TicketLinksForm() {
   return (
     <section className={cn("card", styles.root)}>
       <div>
-        <h2 className={styles.heading}>Ссылки на билеты</h2>
+        <h2 className={styles.heading}>
+          <span className={styles.headingIcon} aria-hidden>
+            <Link2 />
+          </span>
+          Ссылки на билеты
+        </h2>
         <p className={cn("lead", styles.subtitle)}>
           Укажите, сколько всего билетов, и вставьте ссылку для каждого.
           Студентам с таким номером билета будет добавлено поле ticketUrl.
@@ -120,6 +126,7 @@ export function TicketLinksForm() {
           />
         </label>
         <button className="btn btn-secondary" disabled={running}>
+          <ListPlus size={16} aria-hidden />
           Создать поля
         </button>
       </form>
@@ -133,9 +140,13 @@ export function TicketLinksForm() {
               {urls.map((url, i) => {
                 const n = i + 1;
                 const st = statuses[n];
+                const StatusIcon = st ? STATUS_ICON[st.state] : null;
                 return (
                   <div className={styles.row} key={n}>
-                    <span className={styles.ticket}>Билет {n}</span>
+                    <span className={styles.ticket}>
+                      <Ticket size={16} aria-hidden />
+                      Билет {n}
+                    </span>
                     <input
                       className="input"
                       type="url"
@@ -150,6 +161,7 @@ export function TicketLinksForm() {
                     <span className={styles.status}>
                       {st && (
                         <m.span className={badgeClass(st.state)} {...fadeIn}>
+                          {StatusIcon && <StatusIcon aria-hidden />}
                           {st.state === "ok" && `Обновлено: ${st.count}`}
                           {st.state === "missing" && "Студентов нет"}
                           {st.state === "error" && `Ошибка: ${st.msg}`}
@@ -183,7 +195,11 @@ export function TicketLinksForm() {
                 disabled={running}
                 aria-busy={running}
               >
-                {running && <span className="spinner" aria-hidden />}
+                {running ? (
+                  <span className="spinner" aria-hidden />
+                ) : (
+                  <Send size={16} aria-hidden />
+                )}
                 {running
                   ? `Отправляю ${progress.done} из ${progress.total}`
                   : "Отправить билеты"}

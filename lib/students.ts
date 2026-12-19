@@ -3,13 +3,15 @@ import { cache } from "react";
 import type { DocumentData } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/firebase-admin";
 import { toDate } from "@/utils/date";
-import type { Student } from "@/types/student";
+import type { Student, StudentListItem } from "@/types/student";
+
+/** Для списка хватает пяти полей: меньше данных из Firestore и в RSC-payload. */
+const LIST_FIELDS = ["name", "email", "group", "lastLoginAt"] as const;
 
 const FIELDS = [
-  "name",
-  "email",
-  "group",
-  "lastLoginAt",
+  ...LIST_FIELDS,
+  "createdAt",
+  "photoURL",
   "ticketNumber",
   "choice",
   "ticketUrl",
@@ -22,6 +24,9 @@ function toStudent(id: string, data: DocumentData): Student {
     email: typeof data.email === "string" ? data.email : "",
     group: typeof data.group === "string" ? data.group : "",
     lastLoginAt: toDate(data.lastLoginAt)?.toISOString() ?? null,
+    createdAt: toDate(data.createdAt)?.toISOString() ?? null,
+    photo:
+      typeof data.photoURL === "string" && data.photoURL ? data.photoURL : null,
     ticketNumber:
       typeof data.ticketNumber === "number" ? data.ticketNumber : null,
     ticketUrl: typeof data.ticketUrl === "string" ? data.ticketUrl : null,
@@ -29,25 +34,35 @@ function toStudent(id: string, data: DocumentData): Student {
   };
 }
 
-const lastLogin = (s: Student) =>
+const lastLogin = (s: StudentListItem) =>
   s.lastLoginAt ? Date.parse(s.lastLoginAt) : 0;
 
-/** Все студенты, свежие входы сверху. Один запрос на рендер. */
-export const getStudents = cache(async (): Promise<Student[]> => {
+/** Студенты для списка, свежие входы сверху. Один запрос на рендер. */
+export const getStudentList = cache(async (): Promise<StudentListItem[]> => {
   const snap = await adminDb()
     .collection("users")
-    .select(...FIELDS)
+    .select(...LIST_FIELDS)
     .get();
 
   return snap.docs
-    .map((doc) => toStudent(doc.id, doc.data()))
+    .map((doc) => {
+      const { id, name, email, group, lastLoginAt } = toStudent(
+        doc.id,
+        doc.data(),
+      );
+      return { id, name, email, group, lastLoginAt };
+    })
     .sort((a, b) => lastLogin(b) - lastLogin(a));
 });
 
 /** Один студент по id документа. null, если не найден или id некорректен. */
 export const getStudent = cache(async (id: string): Promise<Student | null> => {
   try {
-    const doc = await adminDb().collection("users").doc(id).get();
+    const db = adminDb();
+    // fieldMask: из документа читаются только нужные поля
+    const [doc] = await db.getAll(db.collection("users").doc(id), {
+      fieldMask: [...FIELDS],
+    });
     return doc.exists ? toStudent(doc.id, doc.data() ?? {}) : null;
   } catch {
     return null; // id с недопустимыми символами для пути Firestore
@@ -84,6 +99,8 @@ export const getOwnStudent = cache(
         email,
         group: "",
         lastLoginAt: null,
+        createdAt: null,
+        photo: null,
         ticketNumber: null,
         ticketUrl: null,
         choice: null,

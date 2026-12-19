@@ -4,7 +4,8 @@
     padding: 0;
     overflow: auto;
     border: 1px solid var(--line);
-    border-radius: 1.5rem;
+    border-radius: 2.5rem;
+    corner-shape: squircle;
     background: var(--panel);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
     color: var(--ink);

@@ -4,6 +4,10 @@ export type Student = {
   email: string;
   group: string;
   lastLoginAt: string | null; // ISO-строка: безопасно передавать на клиент
+  /** Первый вход в систему. Пишется при первом входе. */
+  createdAt?: string | null;
+  /** Фото из аккаунта Google. */
+  photo?: string | null;
   ticketNumber?: number | null;
   ticketUrl?: string | null;
   choice?: string | null;

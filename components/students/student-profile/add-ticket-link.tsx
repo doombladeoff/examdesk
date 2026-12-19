@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Link2 } from "lucide-react";
 import { setStudentTicketUrl } from "@/app/(pages)/admin/students/[id]/actions";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { FormError } from "@/components/ui/form-error";
@@ -62,6 +63,7 @@ export function AddTicketLink({
         className={cn("btn btn-secondary", className)}
         onClick={show}
       >
+        <Link2 size={16} aria-hidden />
         {label}
       </button>
 

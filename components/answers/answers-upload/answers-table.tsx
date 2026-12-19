@@ -1,6 +1,6 @@
 import type { Answer, Status } from "@/types/answer";
 import { cn } from "@/utils/cn";
-import { STATUS_LABEL, badgeClass } from "@/utils/status";
+import { STATUS_ICON, STATUS_LABEL, badgeClass } from "@/utils/status";
 import styles from "./answers-upload.module.css";
 
 type Row = { a: Answer; i: number };
@@ -29,6 +29,7 @@ export function AnswersTable({ rows, statuses }: Props) {
           {rows.map(({ a, i }) => {
             const state = statuses[i]?.state ?? "pending";
             const msg = statuses[i]?.msg;
+            const Icon = STATUS_ICON[state];
 
             return (
               <tr key={i}>
@@ -39,6 +40,7 @@ export function AnswersTable({ rows, statuses }: Props) {
                 <td>{a.ticketNumber ?? "—"}</td>
                 <td>
                   <span className={badgeClass(state)}>
+                    <Icon aria-hidden />
                     {STATUS_LABEL[state]}
                     {msg ? `: ${msg}` : ""}
                   </span>

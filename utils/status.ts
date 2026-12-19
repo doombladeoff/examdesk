@@ -1,3 +1,11 @@
+import {
+  CircleCheck,
+  Clock,
+  Minus,
+  TriangleAlert,
+  UserX,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "./cn";
 
 export type StatusState = "ok" | "missing" | "error" | "skipped" | "pending";
@@ -22,3 +30,11 @@ const TONE: Record<StatusState, string> = {
 export function badgeClass(state: StatusState) {
   return cn("badge", TONE[state]);
 }
+
+export const STATUS_ICON: Record<StatusState, LucideIcon> = {
+  ok: CircleCheck,
+  missing: UserX,
+  error: TriangleAlert,
+  skipped: Minus,
+  pending: Clock,
+};

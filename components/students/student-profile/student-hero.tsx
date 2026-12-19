@@ -1,19 +1,22 @@
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, GraduationCap, Mail, Ticket } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
 import type { Student } from "@/types/student";
-import { cn } from "@/utils/cn";
-import { Avatar } from "./avatar";
 import styles from "./student-profile.module.css";
 
 type Props = {
   student: Student;
-  photo?: string | null;
-  /** В режиме студента нет ссылки в админку и служебных меток. */
+  /** В режиме студента нет ссылки в админку. */
   admin: boolean;
 };
 
-export function StudentHero({ student, photo, admin }: Props) {
-  const { name, email, group, lastLoginAt, ticketNumber, choice } = student;
+/**
+ * Шапка профиля: кто это (имя, почта, группа) и есть ли билет.
+ * Остальное (входы, выбор, идентификатор) показывает панель «Данные»,
+ * поэтому здесь и там ничего не повторяется.
+ */
+export function StudentHero({ student, admin }: Props) {
+  const { name, email, group, photo, ticketNumber, choice } = student;
   const hasTicket = ticketNumber != null || !!choice;
 
   return (
@@ -25,24 +28,31 @@ export function StudentHero({ student, photo, admin }: Props) {
         </Link>
       )}
 
-      <section className={cn(styles.hero, "fade-in")}>
-        <Avatar photo={photo} name={name} email={email} />
+      <section className={styles.hero}>
+        <Avatar size="xl" name={name} email={email} photo={photo} eager />
 
         <div className={styles.heroBody}>
           <h1 className={styles.name}>{name || "Без имени"}</h1>
-          {email && <p className={styles.email}>{email}</p>}
+
+          {email && (
+            <p className={styles.email}>
+              <Mail size={16} aria-hidden />
+              {email}
+            </p>
+          )}
 
           <ul
             className={styles.chips}
-            aria-label={admin ? "Статус студента" : "Ваш статус"}
+            aria-label={admin ? "Группа и билет студента" : "Ваша группа и билет"}
           >
-            {group && <li className="badge badge-ok">{group}</li>}
-            {admin && (
-              <li className={cn("badge", lastLoginAt && "badge-ok")}>
-                {lastLoginAt ? "Входил в систему" : "Не входил"}
+            {group && (
+              <li className="badge badge-ok">
+                <GraduationCap aria-hidden />
+                {group}
               </li>
             )}
-            <li className={cn("badge", hasTicket ? "badge-ok" : "badge-warn")}>
+            <li className={hasTicket ? "badge badge-ok" : "badge badge-warn"}>
+              <Ticket aria-hidden />
               {ticketNumber != null
                 ? `Билет № ${ticketNumber}`
                 : hasTicket
