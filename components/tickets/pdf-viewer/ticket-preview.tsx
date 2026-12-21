@@ -46,12 +46,14 @@ function Placeholder({ onLoad }: { onLoad?: () => void }) {
 class PreviewBoundary extends Component<
   // Тексты приходят пропсами: у классового компонента нет хуков перевода
   { children: ReactNode; failedText: string; retryText: string },
-  { failed: boolean; attempt: number }
+  { failed: boolean; attempt: number; reload: boolean }
 > {
-  state = { failed: false, attempt: 0 };
+  state = { failed: false, attempt: 0, reload: false };
 
-  static getDerivedStateFromError() {
-    return { failed: true };
+  static getDerivedStateFromError(error: Error) {
+    const reload = error.name === "ChunkLoadError" ||
+      /loading (?:chunk|css chunk)|failed to (?:fetch|load) dynamically imported module|importing a module script failed/i.test(error.message);
+    return { failed: true, reload };
   }
 
   render() {
@@ -67,9 +69,13 @@ class PreviewBoundary extends Component<
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={() =>
-              this.setState((s) => ({ failed: false, attempt: s.attempt + 1 }))
-            }
+            onClick={() => {
+              if (this.state.reload) {
+                window.location.reload();
+                return;
+              }
+              this.setState((s) => ({ failed: false, attempt: s.attempt + 1 }));
+            }}
           >
             {this.props.retryText}
           </button>

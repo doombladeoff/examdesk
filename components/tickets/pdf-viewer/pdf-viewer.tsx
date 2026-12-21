@@ -9,7 +9,7 @@ import { cn } from "@/utils/cn";
 import styles from "./pdf-viewer.module.css";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
+  "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
   import.meta.url,
 ).toString();
 
@@ -29,8 +29,17 @@ export default function PdfViewer({ src, pageNumber = 1, allowOpenExternal, onOp
   const [openError, setOpenError] = useState(false);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const validNumber = Number.isSafeInteger(pageNumber) && pageNumber > 0;
   const missingPage = !validNumber || (pageCount !== null && pageNumber > pageCount);
+
+  function retry() {
+    setLoadFailed(false);
+    setPageCount(null);
+    setRendered(false);
+    dimensions.current = null;
+    setAttempt(value => value + 1);
+  }
 
   async function openPage() {
     const canvas = pageRef.current?.querySelector("canvas");
@@ -98,12 +107,17 @@ export default function PdfViewer({ src, pageNumber = 1, allowOpenExternal, onOp
       </div>
       {openError && <p role="alert" className="form-error">{t("profile.preview.openError")}</p>}
 
-      <Document
+      {loadFailed ? <div role="alert" className={styles.pageError}>
+        <span className={styles.errorIcon} aria-hidden><FileWarning size={30} strokeWidth={1.7} /></span>
+        <span className={styles.errorMessage}>{t("profile.preview.failed")}</span>
+        <button type="button" className="btn btn-secondary" onClick={retry}>{t("profile.preview.retry")}</button>
+      </div> : <Document
+        key={attempt}
         file={src}
         onLoadSuccess={pdf => setPageCount(pdf.numPages)}
         onLoadError={() => setLoadFailed(true)}
         loading={t("profile.preview.loading")}
-        error={<TicketError message={t("profile.preview.ticketError")} />}
+        error={null}
       >
         {missingPage ? <TicketError message={t("profile.preview.ticketError")} /> : pageCount === null ? null : <div ref={pageRef}><Page
           pageNumber={pageNumber}
@@ -113,6 +127,9 @@ export default function PdfViewer({ src, pageNumber = 1, allowOpenExternal, onOp
             setAspectRatio(size.width / size.height);
           }}
           onRenderSuccess={() => setRendered(true)}
+          onLoadError={() => setLoadFailed(true)}
+          onRenderError={() => setLoadFailed(true)}
+          devicePixelRatio={Math.min(typeof window === "undefined" ? 1 : window.devicePixelRatio || 1, 2)}
           width={(full
             ? Math.max(1, Math.min(width, 1100, (viewportHeight - 112) * aspectRatio))
             : Math.min(width, 700)) || undefined}
@@ -120,7 +137,7 @@ export default function PdfViewer({ src, pageNumber = 1, allowOpenExternal, onOp
           renderTextLayer={false}
           renderAnnotationLayer={false}
         /></div>}
-      </Document>
+      </Document>}
     </div>
   );
 }

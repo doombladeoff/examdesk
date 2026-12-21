@@ -1,6 +1,22 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    resolveAlias: {
+      "pdfjs-dist": { browser: "pdfjs-dist/legacy/build/pdf.mjs" },
+      "pdfjs-dist/web/pdf_viewer.mjs": { browser: "pdfjs-dist/legacy/web/pdf_viewer.mjs" },
+    },
+  },
+  webpack(config, { isServer }) {
+    if (!isServer) {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        "pdfjs-dist$": "pdfjs-dist/legacy/build/pdf.mjs",
+        "pdfjs-dist/web/pdf_viewer.mjs$": "pdfjs-dist/legacy/web/pdf_viewer.mjs",
+      };
+    }
+    return config;
+  },
   serverExternalPackages: ["firebase-admin", "xlsx"],
   experimental: {
     serverActions: { bodySizeLimit: "12mb" },
