@@ -11,10 +11,15 @@ export type Student = {
   ticketNumber?: number | null;
   ticketUrl?: string | null;
   choice?: string | null;
+  examName?: string | null;
 };
 
 /** Поля, которые нужны списку. Остальное загружается на странице студента. */
 export type StudentListItem = Pick<
   Student,
   "id" | "name" | "email" | "group" | "lastLoginAt"
->;
+> & {
+  ticketNumber: number | null;
+  /** Сама ссылка в список не передаётся: нужно только знать, есть ли она. */
+  hasTicketUrl: boolean;
+};

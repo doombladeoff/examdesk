@@ -30,6 +30,7 @@ export const getUserTicket = cache(
         choice: typeof data.choice === "string" ? data.choice : undefined,
         ticketNumber:
           typeof data.ticketNumber === "number" ? data.ticketNumber : null,
+        // ПРЕДПОЛОЖЕНИЕ: ссылка хранится в поле ticketUrl. Поправьте под вашу схему
         ticketUrl:
           typeof data.ticketUrl === "string" ? data.ticketUrl : undefined,
       };

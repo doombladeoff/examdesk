@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/utils/cn";
 import styles from "./search-input.module.css";
 
@@ -21,6 +22,8 @@ export function SearchInput({
   label,
   className,
 }: Props) {
+  const { t } = useI18n();
+
   return (
     <div className={cn(styles.root, className)}>
       <Search className={styles.icon} aria-hidden />
@@ -37,7 +40,7 @@ export function SearchInput({
           type="button"
           className={styles.clear}
           onClick={() => onChange("")}
-          aria-label="Очистить поиск"
+          aria-label={t("common.clearSearch")}
         >
           <X aria-hidden />
         </button>

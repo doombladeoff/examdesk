@@ -8,17 +8,20 @@ import {
 } from "react";
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/types";
 import { cn } from "@/utils/cn";
 import styles from "./theme-toggle.module.css";
 
 const subscribe = () => () => {};
 
-const options = [
-  { value: "light", label: "Светлая тема", Icon: Sun },
-  { value: "dark", label: "Тёмная тема", Icon: Moon },
+const options: { value: string; label: MessageKey; Icon: typeof Sun }[] = [
+  { value: "light", label: "shell.theme.light", Icon: Sun },
+  { value: "dark", label: "shell.theme.dark", Icon: Moon },
 ];
 
 export default function ThemeToggle() {
+  const { t } = useI18n();
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     subscribe,
@@ -48,7 +51,7 @@ export default function ThemeToggle() {
     <div
       className={styles.toggle}
       role="group"
-      aria-label="Выбор темы оформления"
+      aria-label={t("shell.theme.group")}
       data-animate={visual.animate ? "" : undefined}
       data-ready={visual.index >= 0 ? "" : undefined}
       style={{ "--i": Math.max(visual.index, 0) } as CSSProperties}
@@ -63,9 +66,9 @@ export default function ThemeToggle() {
             type="button"
             className={cn(styles.button, i === visual.index && styles.active)}
             onClick={() => setTheme(value)}
-            aria-label={label}
+            aria-label={t(label)}
             aria-pressed={active}
-            title={label}
+            title={t(label)}
             disabled={!mounted}
           >
             <span className={styles.icon}>

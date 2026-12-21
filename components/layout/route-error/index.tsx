@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect } from "react";
-import { Alert } from "@/components/ui/alert";
+import dynamic from "next/dynamic";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/types";
 
-const MESSAGES: Record<string, { title: string; text: string }> = {
+const Alert = dynamic(() => import("@/components/ui/alert").then(mod => mod.Alert));
+
+const MESSAGES: Record<string, { title: MessageKey; text: MessageKey }> = {
   forbidden: {
-    title: "Нет доступа к админ-панели",
-    text: "У вашего аккаунта нет прав администратора.",
+    title: "shell.routeError.forbiddenTitle",
+    text: "shell.routeError.forbiddenText",
   },
 };
 
@@ -16,6 +20,7 @@ const MESSAGES: Record<string, { title: string; text: string }> = {
  * а в строке остаётся чистый «/».
  */
 export function RouteError({ code }: { code?: string }) {
+  const { t } = useI18n();
   const message = code ? MESSAGES[code] : undefined;
 
   useEffect(() => {
@@ -30,5 +35,5 @@ export function RouteError({ code }: { code?: string }) {
 
   if (!message) return null;
 
-  return <Alert title={message.title}>{message.text}</Alert>;
+  return <Alert title={t(message.title)}>{t(message.text)}</Alert>;
 }

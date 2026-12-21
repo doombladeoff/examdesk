@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 import { getSession, safeNextPath } from "@/lib/session";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
-import { LogoMark } from "@/components/ui/logo-mark";
-import { cn } from "@/utils/cn";
+import MotionProvider from "@/components/layout/providers/motion-provider";
+import { Messages } from "@/i18n/messages-provider";
+import { getTranslator } from "@/i18n/server";
 import styles from "./login.module.css";
 
 type Props = {
@@ -12,19 +13,24 @@ type Props = {
 export default async function LoginPage({ searchParams }: Props) {
   const { next } = await searchParams;
   const target = safeNextPath(next, "/");
-
   const session = await getSession();
   if (session) redirect(target);
 
+  const { t } = await getTranslator();
+
   return (
     <div className={styles.login}>
-      <LogoMark size="lg" />
-      <h1 className={styles.title}>Вход</h1>
-      <p className={cn("muted", styles.text)}>
-        Войдите аккаунтом Google, чтобы продолжить.
-      </p>
-
-      <GoogleAuthButton next={target} />
+      <section className={styles.panel} aria-labelledby="login-title">
+        <div className={styles.heading}>
+          <h1 id="login-title">{t("auth.title")}</h1>
+          <p>{t("auth.lead")}</p>
+        </div>
+        <div className={styles.action}>
+          <Messages ns={["auth"]}>
+            <MotionProvider><GoogleAuthButton next={target} /></MotionProvider>
+          </Messages>
+        </div>
+      </section>
     </div>
   );
 }

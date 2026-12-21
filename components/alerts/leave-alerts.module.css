@@ -1,0 +1,176 @@
+/*
+ * Скругления по правилу R_внеш = R_внутр + padding (рамка тоже отступ):
+ * внутри уведомления плитка значка и кнопка закрытия с радиусом --r-inner,
+ * от края до них --pad и --bw, значит радиус уведомления их сумма.
+ */
+
+.region {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 60; /* выше панели действий и меню */
+    display: grid;
+    gap: 0.5rem;
+    width: min(24rem, calc(100% - 2rem));
+    pointer-events: none; /* между уведомлениями клики проходят к странице */
+}
+
+.toast {
+    --r-inner: var(--radius-md);
+    --pad: 0.5rem;
+    --bw: 1px;
+
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: 0.75rem;
+    padding: var(--pad);
+    border: var(--bw) solid var(--line);
+    border-radius: calc(var(--r-inner) + var(--pad) + var(--bw));
+    background: var(--panel);
+    box-shadow: var(--shadow-md);
+    pointer-events: auto;
+    animation: toast-in 0.25s var(--ease-spring-snappy);
+}
+
+.countdown {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--warn);
+    transform-origin: left;
+    animation: countdown linear forwards;
+    pointer-events: none;
+}
+
+@keyframes countdown {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
+.icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--r-inner);
+    background: color-mix(in srgb, var(--warn) 14%, transparent);
+    color: var(--warn);
+}
+
+.icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.content {
+    min-width: 0;
+    padding-block: 0.125rem;
+}
+
+.title {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.name {
+    display: block;
+    overflow: hidden;
+    color: var(--ink);
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+@media (hover: hover) {
+    .name:hover {
+        text-decoration: underline;
+    }
+}
+
+.meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.125rem 0.75rem;
+    margin: 0.375rem 0 0;
+    font-size: 0.8125rem;
+}
+
+.meta dt {
+    color: var(--muted);
+}
+
+.meta dd {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+}
+
+.reason {
+    margin: 0.375rem 0 0;
+    color: var(--warn);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.close {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-inner);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+        background-color 0.15s,
+        color 0.15s;
+}
+
+@media (hover: hover) {
+    .close:hover {
+        background: var(--tint);
+        color: var(--ink);
+    }
+}
+
+.close:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateX(1.5rem);
+    }
+}
+
+/* Над нижним меню на телефоне */
+@media (max-width: 48rem) {
+    .region {
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast {
+        animation: none;
+    }
+}

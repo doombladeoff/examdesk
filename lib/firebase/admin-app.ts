@@ -1,5 +1,10 @@
 import { cert, getApp, getApps, initializeApp } from "firebase-admin/app";
 
+/**
+ * Общая инициализация Admin SDK. Здесь нет ни Auth, ни Firestore:
+ * каждый потребитель импортирует только то, что ему нужно
+ * (см. admin-auth.ts и admin-db.ts).
+ */
 export function adminApp() {
   if (getApps().length) return getApp();
 

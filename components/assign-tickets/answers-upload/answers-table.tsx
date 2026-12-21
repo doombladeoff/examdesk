@@ -1,6 +1,8 @@
 import type { Answer, Status } from "@/types/answer";
 import { cn } from "@/utils/cn";
-import { STATUS_ICON, STATUS_LABEL, badgeClass } from "@/utils/status";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/types";
+import { STATUS_ICON, badgeClass } from "@/utils/status";
 import styles from "./answers-upload.module.css";
 
 type Row = { a: Answer; i: number };
@@ -10,9 +12,18 @@ type Props = {
   statuses: Record<number, Status>;
 };
 
-const COLUMNS = ["Имя", "Почта", "Группа", "Выбор", "Номер", "Статус"];
+const COLUMNS: MessageKey[] = [
+  "assign.answers.colName",
+  "assign.answers.colEmail",
+  "assign.answers.colGroup",
+  "assign.answers.colChoice",
+  "assign.answers.colNumber",
+  "assign.answers.colStatus",
+];
 
 export function AnswersTable({ rows, statuses }: Props) {
+  const { t } = useI18n();
+
   return (
     <div className={cn("table-wrap", styles.tableWrap)}>
       <table className={cn("table table-sticky", styles.table)}>
@@ -20,7 +31,7 @@ export function AnswersTable({ rows, statuses }: Props) {
           <tr>
             {COLUMNS.map((title) => (
               <th key={title} scope="col">
-                {title}
+                {t(title)}
               </th>
             ))}
           </tr>
@@ -41,8 +52,10 @@ export function AnswersTable({ rows, statuses }: Props) {
                 <td>
                   <span className={badgeClass(state)}>
                     <Icon aria-hidden />
-                    {STATUS_LABEL[state]}
-                    {msg ? `: ${msg}` : ""}
+                    {t(`assign.status.${state}`)}
+                    {msg
+                      ? `: ${msg === "missing_fields" ? t("assign.answers.skipReason") : msg}`
+                      : ""}
                   </span>
                 </td>
               </tr>
@@ -51,7 +64,7 @@ export function AnswersTable({ rows, statuses }: Props) {
           {!rows.length && (
             <tr>
               <td colSpan={COLUMNS.length} className={styles.empty}>
-                По запросу ничего не найдено.
+                {t("assign.answers.empty")}
               </td>
             </tr>
           )}

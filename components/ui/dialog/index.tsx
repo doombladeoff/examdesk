@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/utils/cn";
 import styles from "./dialog.module.css";
 
@@ -28,6 +29,7 @@ export function Dialog({
   pending = false,
   children,
 }: Props) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -68,7 +70,7 @@ export function Dialog({
             className={styles.close}
             onClick={onClose}
             disabled={pending}
-            aria-label="Закрыть"
+            aria-label={t("common.close")}
           >
             <X size={16} aria-hidden />
           </button>

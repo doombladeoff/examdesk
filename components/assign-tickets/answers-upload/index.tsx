@@ -17,6 +17,8 @@ import { AnimatedNumber } from "@/components/ui/animated-number";
 import { FormError } from "@/components/ui/form-error";
 import { Progress } from "@/components/ui/progress";
 import { SearchInput } from "@/components/ui/search-input";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/types";
 import type { Answer, Status } from "@/types/answer";
 import { cn } from "@/utils/cn";
 import { parseAnswerRows } from "@/utils/answers";
@@ -30,9 +32,11 @@ import styles from "./answers-upload.module.css";
 const CHUNK_SIZE = 50;
 
 export function AnswersUpload() {
+  const { t } = useI18n();
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [fileName, setFileName] = useState("");
-  const [error, setError] = useState("");
+  // Ключ, а не текст: сообщение переводится при показе и следует за сменой языка
+  const [error, setError] = useState<MessageKey | "">("");
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -47,7 +51,7 @@ export function AnswersUpload() {
       if (running) return;
       setError("");
       if (!/\.xlsx?$/i.test(file.name)) {
-        setError("Нужен файл .xlsx. Выберите другой файл.");
+        setError("assign.answers.errXlsx");
         return;
       }
       try {
@@ -63,7 +67,7 @@ export function AnswersUpload() {
         });
         const result = parseAnswerRows(rows);
         if (!result.length) {
-          setError("В файле не нашлось строк с нужными колонками.");
+          setError("assign.answers.errNoRows");
           return;
         }
         setFileName(file.name);
@@ -72,7 +76,7 @@ export function AnswersUpload() {
         setDenied(false);
         setSearch("");
       } catch {
-        setError("Не удалось прочитать файл. Проверьте, что он не повреждён.");
+        setError("assign.answers.errRead");
       }
     },
     [running],
@@ -119,7 +123,7 @@ export function AnswersUpload() {
 
       if (!res.ok) {
         if (res.reason === "unauthorized") setDenied(true);
-        else setError("Сервер отклонил запрос.");
+        else setError("home.examNameRequired");
         break;
       }
 
@@ -151,21 +155,26 @@ export function AnswersUpload() {
   }, [answers, search]);
 
   const statItems = [
-    { label: "Записей в файле", value: answers.length, tone: "", icon: FileText },
     {
-      label: "Обновлено в базе",
+      label: t("assign.answers.statRecords"),
+      value: answers.length,
+      tone: "",
+      icon: FileText,
+    },
+    {
+      label: t("assign.answers.statUpdated"),
       value: stats.ok,
       tone: styles.ok,
       icon: CircleCheck,
     },
     {
-      label: "Не найдено по почте",
+      label: t("assign.answers.statMissing"),
       value: stats.missing,
       tone: styles.warn,
       icon: UserX,
     },
     {
-      label: "Ошибки записи",
+      label: t("assign.answers.statErrors"),
       value: stats.error,
       tone: styles.err,
       icon: TriangleAlert,
@@ -224,13 +233,13 @@ export function AnswersUpload() {
           </div>
 
           <p className={styles.dropTitle}>
-            {fileName ? fileName : "Загрузить Excel-файл"}
+            {fileName ? fileName : t("assign.answers.dropTitle")}
           </p>
 
           <p className={styles.dropDescription}>
             {fileName
-              ? "Перетащите другой файл, чтобы заменить"
-              : "Перетащите файл .xlsx сюда или нажмите, чтобы выбрать"}
+              ? t("assign.answers.dropReplace")
+              : t("assign.answers.dropHint")}
           </p>
 
           <span className={styles.dropFormat}>XLSX · XLS</span>
@@ -247,7 +256,7 @@ export function AnswersUpload() {
             }}
           />
         </m.div>
-        <FormError>{error}</FormError>
+        <FormError>{error && t(error)}</FormError>
       </section>
 
       {answers.length > 0 && (
@@ -255,8 +264,8 @@ export function AnswersUpload() {
           <div className={styles.toolbar}>
             <SearchInput
               className={styles.search}
-              placeholder="Поиск по почте"
-              label="Поиск по почте"
+              placeholder={t("assign.answers.search")}
+              label={t("assign.answers.search")}
               value={search}
               onChange={setSearch}
             />
@@ -267,7 +276,7 @@ export function AnswersUpload() {
               disabled={running}
             >
               <Download size={16} aria-hidden />
-              Скачать JSON
+              {t("assign.answers.downloadJson")}
             </button>
             <button
               type="button"
@@ -282,8 +291,11 @@ export function AnswersUpload() {
                 <Database size={16} aria-hidden />
               )}
               {running
-                ? `Записываю ${progress.done} из ${progress.total}`
-                : "Добавить в базу"}
+                ? t("assign.answers.writing", {
+                    done: progress.done,
+                    total: progress.total,
+                  })
+                : t("assign.answers.writeDb")}
             </button>
           </div>
 
@@ -292,13 +304,15 @@ export function AnswersUpload() {
           )}
 
           <FormError>
-            {denied &&
-              "Firestore запретил запись: у вашей учётной записи нет прав администратора. Проверьте правила базы. Обработка остановлена."}
+            {denied && t("assign.answers.denied")}
           </FormError>
 
           <AnswersTable rows={rows} statuses={statuses} />
           <p className={styles.foot}>
-            Показано {rows.length} из {answers.length}
+            {t("assign.answers.shown", {
+              shown: rows.length,
+              total: answers.length,
+            })}
           </p>
         </m.section>
       )}

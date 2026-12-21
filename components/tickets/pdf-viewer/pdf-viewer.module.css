@@ -1,18 +1,19 @@
 .viewer {
-    max-height: 80vh;
-    padding: 1rem;
-    overflow: auto;
-    overscroll-behavior: contain; /* скролл не переходит на всю страницу */
-    scrollbar-gutter: stable;
-    border-radius: var(--radius-lg);
+    --outer-radius: var(--radius-lg);
+    --inset: 1rem;
+    padding: var(--inset);
+    overflow: visible;
+    border-radius: var(--outer-radius);
     background: var(--tint);
 }
 
 .viewer.full {
+    --outer-radius: 0px;
     position: fixed;
     inset: 0;
     z-index: 1000;
-    max-height: none;
+    height: 100dvh;
+    overflow: hidden;
     border-radius: 0;
     background: var(--bg);
 }
@@ -26,12 +27,12 @@
     margin-bottom: 0;
 }
 
-.toggle {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    width: fit-content;
-    margin: 0 0 0.75rem auto;
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
 }
 
 /* Заглушка до загрузки: та же высота, что у просмотрщика, поэтому страница не прыгает */
@@ -54,4 +55,35 @@
 .failed p {
     margin: 0;
     color: var(--muted);
+}
+
+.pageError {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 1rem;
+    min-height: min(24rem, 60vh);
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: max(0px, calc(var(--outer-radius, var(--radius-lg)) - var(--inset, 1rem)));
+    background: var(--panel);
+    color: var(--ink);
+    text-align: center;
+}
+
+.errorIcon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--line));
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--danger) 10%, var(--panel));
+    color: var(--danger);
+}
+
+.errorMessage {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
 }

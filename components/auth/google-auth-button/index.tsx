@@ -10,33 +10,36 @@ import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { clientAuth } from "@/lib/firebase/firebase-client";
 import { FormError } from "@/components/ui/form-error";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey, Params } from "@/i18n/types";
 import { cn } from "@/utils/cn";
 import { swap } from "@/utils/motion";
 import styles from "./google-auth-button.module.css";
 
 type Status = "checking" | "idle" | "redirecting" | "finishing";
 
-const SESSION_ERRORS: Record<string, string> = {
-  forbidden: "У этого аккаунта нет доступа к консоли.",
-  recent_login_required: "Вход устарел. Попробуйте ещё раз.",
-  invalid_token: "Не удалось подтвердить вход. Попробуйте ещё раз.",
+// Храним ключ, а не готовый текст: при смене языка сообщение переводится сразу
+type ErrorState = { key: MessageKey; params?: Params } | null;
+
+// Код ошибки от сервера или Firebase → ключ перевода
+const SESSION_ERRORS: Record<string, MessageKey> = {
+  forbidden: "auth.session.forbidden",
+  recent_login_required: "auth.session.recentLoginRequired",
+  invalid_token: "auth.session.invalidToken",
 };
 
-const FIREBASE_ERRORS: Record<string, string> = {
-  "auth/unauthorized-domain":
-    "Этот домен не добавлен в Firebase → Authentication → Settings → Authorized domains.",
-  "auth/operation-not-allowed":
-    "Вход через Google не включён в Firebase → Authentication → Sign-in method.",
-  "auth/invalid-api-key":
-    "Неверный NEXT_PUBLIC_FIREBASE_API_KEY. Проверьте .env.local.",
-  "auth/auth-domain-config-required":
-    "Не задан NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN. Проверьте .env.local.",
-  "auth/network-request-failed": "Нет связи с Firebase. Проверьте сеть.",
+const FIREBASE_ERRORS: Record<string, MessageKey> = {
+  "auth/unauthorized-domain": "auth.firebase.unauthorizedDomain",
+  "auth/operation-not-allowed": "auth.firebase.operationNotAllowed",
+  "auth/invalid-api-key": "auth.firebase.invalidApiKey",
+  "auth/auth-domain-config-required": "auth.firebase.authDomainRequired",
+  "auth/network-request-failed": "auth.firebase.network",
 };
 
 export function GoogleAuthButton({ next }: { next: string }) {
+  const { t } = useI18n();
   const [status, setStatus] = useState<Status>("checking");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorState>(null);
   const handled = useRef(false);
 
   // После возврата от Google завершаем вход: обмениваем результат на session cookie
@@ -64,10 +67,7 @@ export function GoogleAuthButton({ next }: { next: string }) {
 
         if (!response.ok) {
           const data = await response.json().catch(() => ({}));
-          setError(
-            SESSION_ERRORS[data.error] ??
-              "Не удалось войти. Попробуйте ещё раз.",
-          );
+          setError({ key: SESSION_ERRORS[data.error] ?? "auth.failed" });
           setStatus("idle");
           return;
         }
@@ -77,7 +77,8 @@ export function GoogleAuthButton({ next }: { next: string }) {
       } catch (e) {
         const code = (e as { code?: string }).code ?? "unknown";
         console.error("Firebase redirect error:", e);
-        setError(FIREBASE_ERRORS[code] ?? `Не удалось войти (${code}).`);
+        const key = FIREBASE_ERRORS[code];
+        setError(key ? { key } : { key: "auth.failedCode", params: { code } });
         setStatus("idle");
       }
     })();
@@ -94,17 +95,18 @@ export function GoogleAuthButton({ next }: { next: string }) {
     } catch (e) {
       const code = (e as { code?: string }).code ?? "unknown";
       console.error("Firebase sign-in error:", e);
-      setError(FIREBASE_ERRORS[code] ?? `Не удалось войти (${code}).`);
+      const key = FIREBASE_ERRORS[code];
+      setError(key ? { key } : { key: "auth.failedCode", params: { code } });
       setStatus("idle");
     }
   }
 
   const label =
     status === "redirecting"
-      ? "Переходим в Google…"
+      ? t("auth.redirecting")
       : status === "finishing"
-        ? "Завершаем вход…"
-        : "Войти через Google";
+        ? t("auth.finishing")
+        : t("auth.button");
 
   return (
     <div className={styles.root}>
@@ -140,7 +142,7 @@ export function GoogleAuthButton({ next }: { next: string }) {
         </AnimatePresence>
       </button>
 
-      <FormError>{error}</FormError>
+      <FormError>{error && t(error.key, error.params)}</FormError>
     </div>
   );
 }

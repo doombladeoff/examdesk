@@ -1,0 +1,91 @@
+/*
+ * Панель по правилу R_внеш = R_внутр + padding:
+ * кнопки внутри имеют радиус --r-inner, панель отстоит от них на --pad
+ * и на толщину своей рамки --bw, значит её радиус их сумма.
+ */
+.bar {
+    --pad: 0.375rem;
+    --bw: 1px;
+    --r-inner: var(--radius-md);
+
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    z-index: 25;
+    translate: -50% 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    width: min(40rem, calc(100% - 2rem));
+    padding: var(--pad) var(--pad) var(--pad) 1rem;
+    border: var(--bw) solid var(--line);
+    border-radius: calc(var(--r-inner) + var(--pad) + var(--bw));
+    background: var(--panel);
+    box-shadow: var(--shadow-md);
+    animation: bar-in 0.2s ease-out;
+}
+
+/* Кнопки панели: радиус --r-inner вместо капсулы, высота под отступы панели */
+.actions {
+    display: flex;
+    gap: var(--pad);
+}
+
+.actions :global(.btn) {
+    min-height: 2.25rem;
+    border-radius: var(--r-inner);
+    corner-shape: squircle;
+}
+
+.info {
+    display: grid;
+    flex: 1 1 12rem;
+    gap: 0.375rem;
+    min-width: 0;
+}
+
+.title {
+    font-weight: 600;
+}
+
+.count {
+    color: var(--muted);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.title b {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Progress внутри панели без собственного верхнего отступа */
+.bar .progress > * {
+    margin-top: 0;
+}
+
+.text {
+    margin: 0;
+    line-height: 1.5;
+}
+
+@keyframes bar-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+}
+
+/* Над нижним меню на телефоне */
+@media (max-width: 48rem) {
+    .bar {
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar {
+        animation: none;
+    }
+}

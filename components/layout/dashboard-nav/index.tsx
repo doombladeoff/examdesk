@@ -2,110 +2,105 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef } from "react";
-import { Ticket, User, Users, type LucideIcon } from "lucide-react";
-import { cn } from "@/utils/cn";
+import { useEffect, useState } from "react";
+import { ChevronDown, LayoutDashboard, Menu, ShieldCheck, Ticket, Users, type LucideIcon } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import { Avatar } from "@/components/ui/avatar";
+import type { MessageKey } from "@/i18n/types";
 import styles from "./dashboard-nav.module.css";
 
-type Props = {
-  isAdmin: boolean;
-};
+type Item = { href: string; label: MessageKey; icon: LucideIcon };
+const profile: Item = { href: "/", label: "shell.nav.profile", icon: LayoutDashboard };
+const assignment: Item = { href: "/admin/assign-tickets", label: "shell.nav.assign", icon: Ticket };
+const students: Item = { href: "/admin/students", label: "shell.nav.students", icon: Users };
 
-type NavItem = {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-  adminOnly?: boolean;
-};
-
-const items: NavItem[] = [
-  { href: "/", label: "Профиль", icon: User },
-  {
-    href: "/admin/assign-tickets",
-    label: "Назначение",
-    icon: Ticket,
-    adminOnly: true,
-  },
-  {
-    href: "/admin/students",
-    label: "Студенты",
-    icon: Users,
-    adminOnly: true,
-  },
-];
-
-function isActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-export function DashboardNav({ isAdmin }: Props) {
+export function DashboardNav({ isAdmin, account }: {
+  isAdmin: boolean; account: { name?: string; email?: string; photo?: string };
+}) {
+  const { t } = useI18n();
   const pathname = usePathname();
-  const navRef = useRef<HTMLElement>(null);
-  const visibleItems = items.filter((item) => !item.adminOnly || isAdmin);
+  const onAssignment = pathname === assignment.href;
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [assignOpen, setAssignOpen] = useState(onAssignment);
+  const [step, setStep] = useState(1);
 
-  /*
-   * Скользящий индикатор делает CSS (translate и width с пружинным easing),
-   * а здесь только измеряется активная ссылка. Данные пишутся прямо в DOM, без
-   * состояния React: перерисовок нет, а в разметке с сервера у активной ссылки
-   * уже есть такая же плашка (см. CSS), поэтому до гидратации ничего не мигает.
-   */
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
+  useEffect(() => {
+    if (onAssignment) setAssignOpen(true);
+  }, [onAssignment]);
 
-    const place = () => {
-      const link = nav.querySelector<HTMLElement>('[aria-current="page"]');
-      if (!link) {
-        delete nav.dataset.ready;
-        return;
-      }
-      // getBoundingClientRect, а не offsetLeft/offsetWidth: те округляются до целых пикселей
-      const navBox = nav.getBoundingClientRect();
-      const box = link.getBoundingClientRect();
-      nav.style.setProperty("--x", `${box.left - navBox.left - nav.clientLeft}px`);
-      nav.style.setProperty("--w", `${box.width}px`);
-      nav.dataset.ready = "";
+  useEffect(() => {
+    if (!onAssignment) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const second = document.getElementById("step-2");
+      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 64;
+      const atBottom = window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      setStep(second && (second.getBoundingClientRect().top <= headerHeight + 32 || atBottom) ? 2 : 1);
     };
-
-    place();
-    // Переход включаем кадром позже: первая постановка индикатора без «заезда» слева
-    const frame = requestAnimationFrame(() => {
-      nav.dataset.animate = "";
-    });
-    const observer = new ResizeObserver(place);
-    observer.observe(nav);
-
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("hashchange", schedule);
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("hashchange", schedule);
     };
-  }, [pathname, isAdmin]);
+  }, [onAssignment]);
 
-  if (!isAdmin) return null;
+  function link({ href, label, icon: Icon }: Item) {
+    const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+    return <Link href={href} className={styles.link} data-active={active}
+      aria-current={active ? "page" : undefined} onClick={() => setMobileOpen(false)}>
+      <span className={styles.linkIcon}><Icon size={19} aria-hidden /></span>
+      <span className={styles.linkLabel}>{t(label)}</span>
+    </Link>;
+  }
 
-  return (
-    <nav ref={navRef} className={styles.nav} aria-label="Разделы" data-nav>
-      <span className={styles.indicator} aria-hidden />
-      {visibleItems.map(({ href, label, icon: Icon }) => {
-        const active = isActive(pathname, href);
-
-        return (
-          <Link
-            key={href}
-            href={href}
-            onClick={(e) => {
-              if (active) e.preventDefault();
-            }}
-            className={cn(styles.link, active && styles.active)}
-            aria-current={active ? "page" : undefined}
-            draggable={false}
-          >
-            <Icon className={styles.icon} aria-hidden />
-            <span>{label}</span>
-          </Link>
-        );
-      })}
-    </nav>
-  );
+  return <nav className={styles.nav} aria-label={t("shell.nav.aria")} data-nav>
+    <div className={styles.navHeading}>
+      <span className={styles.headingIcon} aria-hidden><ShieldCheck size={20} /></span>
+      <span>{t("shell.nav.admin")}</span>
+    </div>
+    <button type="button" className={styles.mobileToggle} aria-expanded={mobileOpen}
+      onClick={() => setMobileOpen(value => !value)}>
+      <Menu size={19} aria-hidden /> <span>{t("shell.nav.menu")}</span>
+      <ChevronDown className={styles.chevron} size={17} aria-hidden />
+    </button>
+    {isAdmin && <div className={styles.items} data-open={mobileOpen}>
+      <div className={styles.primary}>{link(profile)}</div>
+      <div className={styles.section}>
+        <p className={styles.sectionLabel}>{t("shell.nav.management")}</p>
+        <div className={styles.group}>
+          <div className={styles.parent} data-active={onAssignment}>
+            {link(assignment)}
+            <button type="button" className={styles.expand} aria-label={t("shell.nav.assign")}
+              aria-expanded={assignOpen} aria-controls="assignment-submenu" onClick={() => setAssignOpen(value => !value)}>
+              <ChevronDown className={styles.chevron} size={16} aria-hidden />
+            </button>
+          </div>
+          <div id="assignment-submenu" className={styles.subLinks} hidden={!assignOpen}>
+            {([1, 2] as const).map(n => <Link key={n} href={`/admin/assign-tickets#step-${n}`}
+              data-active={onAssignment && step === n}
+              aria-current={onAssignment && step === n ? "location" : undefined}
+              onClick={() => { setStep(n); setMobileOpen(false); }}>
+              {t(n === 1 ? "shell.nav.assignAnswers" : "shell.nav.assignLinks")}
+            </Link>)}
+          </div>
+          {link(students)}
+        </div>
+      </div>
+      <div className={styles.account}>
+        <Avatar name={account.name ?? ""} email={account.email} photo={account.photo} eager />
+        <div className={styles.accountText}>
+          <strong>{account.name || account.email || t("shell.nav.admin")}</strong>
+          {account.name && account.email && <span>{account.email}</span>}
+        </div>
+      </div>
+    </div>}
+  </nav>;
 }

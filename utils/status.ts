@@ -10,13 +10,7 @@ import { cn } from "./cn";
 
 export type StatusState = "ok" | "missing" | "error" | "skipped" | "pending";
 
-export const STATUS_LABEL: Record<StatusState, string> = {
-  ok: "Обновлён",
-  missing: "Не найден в базе",
-  error: "Ошибка",
-  skipped: "Пропущен",
-  pending: "Ожидает",
-};
+// Подписи статусов лежат в словаре: assign.status.<состояние>
 
 // Классы .badge-* лежат в globals.css
 const TONE: Record<StatusState, string> = {

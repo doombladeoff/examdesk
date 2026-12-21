@@ -3,19 +3,25 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { StudentProfile } from "@/components/students/student-profile";
 import { StudentProfileSkeleton } from "@/components/students/student-profile/student-profile-skeleton";
+import { getTranslator } from "@/i18n/server";
 import { requireAdmin } from "@/lib/auth";
 import { getStudent } from "@/lib/students";
 import { getUserAuthInfo } from "@/lib/user-auth";
 
-export const metadata: Metadata = { title: "Студент" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getTranslator();
+  return { title: t("meta.student") };
+}
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
-export default function StudentPage({ params }: Props) {
+export default async function StudentPage({ params }: Props) {
+  const { t } = await getTranslator();
+
   return (
-    <Suspense fallback={<StudentProfileSkeleton />}>
+    <Suspense fallback={<StudentProfileSkeleton label={t("profile.loading")} />}>
       <Student params={params} />
     </Suspense>
   );

@@ -4,7 +4,7 @@
     padding: 0;
     overflow: auto;
     border: 1px solid var(--line);
-    border-radius: 2.5rem;
+    border-radius: 1.5rem;
     corner-shape: squircle;
     background: var(--panel);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
@@ -47,8 +47,8 @@
 .sheet {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    padding: 1.5rem;
+    gap: 1.125rem;
+    padding: clamp(1rem, 4vw, 1.5rem);
 }
 
 .header {
@@ -97,9 +97,15 @@
     display: flex;
     justify-content: flex-end;
     gap: 0.625rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--line);
 }
 
 @media (max-width: 30rem) {
+    .actions {
+        flex-wrap: wrap;
+    }
+
     .actions > * {
         flex: 1;
     }

@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { getStudentList } from "@/lib/students";
+import { Messages } from "@/i18n/messages-provider";
 import { StudentsList } from "./students-list";
 
 /**
@@ -16,5 +17,9 @@ export async function StudentsTable() {
 
   const [, students] = await Promise.all([requireAdmin(), getStudentList()]);
 
-  return <StudentsList students={students} />;
+  return (
+    <Messages ns={["students"]}>
+      <StudentsList students={students} />
+    </Messages>
+  );
 }

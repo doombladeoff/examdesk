@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { LogOut } from "lucide-react";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
+import { useI18n } from "@/i18n/client";
 import styles from "./header.module.css";
 
 type Props = {
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function AccountClient({ signOutAction }: Props) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
 
@@ -29,8 +31,8 @@ export function AccountClient({ signOutAction }: Props) {
         <button
           type="button"
           className={styles.logout}
-          aria-label="Выйти"
-          title="Выйти"
+          aria-label={t("shell.account.signOut")}
+          title={t("shell.account.signOut")}
           onClick={() => setOpen(true)}
         >
           <LogOut size={20} aria-hidden />
@@ -40,8 +42,8 @@ export function AccountClient({ signOutAction }: Props) {
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
-        title="Выход из аккаунта"
-        description="Вы действительно хотите выйти из своего аккаунта?"
+        title={t("shell.account.title")}
+        description={t("shell.account.confirm")}
         pending={pending}
       >
         <DialogActions>
@@ -51,7 +53,7 @@ export function AccountClient({ signOutAction }: Props) {
             onClick={() => setOpen(false)}
             disabled={pending}
           >
-            Отмена
+            {t("common.cancel")}
           </button>
 
           <button
@@ -60,7 +62,9 @@ export function AccountClient({ signOutAction }: Props) {
             onClick={handleSignOut}
             disabled={pending}
           >
-            {pending ? "Выходим..." : "Выйти"}
+            {pending
+              ? t("shell.account.signingOut")
+              : t("shell.account.signOut")}
           </button>
         </DialogActions>
       </Dialog>

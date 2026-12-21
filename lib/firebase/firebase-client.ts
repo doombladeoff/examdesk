@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
+// Firestore на клиенте не используется: без него бандл заметно меньше.
 const app = getApps().length
   ? getApp()
   : initializeApp({

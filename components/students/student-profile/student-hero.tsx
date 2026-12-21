@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, GraduationCap, Mail } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
+import { getTranslator } from "@/i18n/server";
 import type { Student } from "@/types/student";
 import styles from "./student-profile.module.css";
 
@@ -8,6 +9,7 @@ type Props = {
   student: Student;
   /** В режиме студента нет ссылки в админку. */
   admin: boolean;
+  home?: boolean;
 };
 
 /**
@@ -15,7 +17,8 @@ type Props = {
  * панель «Билет», входы и идентификатор: панель «Данные»,
  * поэтому нигде ничего не повторяется.
  */
-export function StudentHero({ student, admin }: Props) {
+export async function StudentHero({ student, admin, home = false }: Props) {
+  const { t } = await getTranslator();
   const { name, email, group, photo } = student;
 
   return (
@@ -23,15 +26,16 @@ export function StudentHero({ student, admin }: Props) {
       {admin && (
         <Link href="/admin/students" className={styles.back}>
           <ChevronLeft size={20} aria-hidden />
-          Студенты
+          {t("profile.back")}
         </Link>
       )}
 
-      <section className={styles.hero}>
-        <Avatar size="xl" name={name} email={email} photo={photo} eager />
+      <section className={home ? `${styles.hero} ${styles.homeHero}` : styles.hero}>
+        <Avatar size={home ? "md" : "xl"} name={name} email={email} photo={photo} eager />
 
         <div className={styles.heroBody}>
-          <h1 className={styles.name}>{name || "Без имени"}</h1>
+          {home && <p className={styles.homeLabel}>{t("home.title")}</p>}
+          <h1 className={styles.name}>{name || t("profile.noName")}</h1>
 
           {email && (
             <p className={styles.email}>
@@ -43,7 +47,9 @@ export function StudentHero({ student, admin }: Props) {
           {group && (
             <ul
               className={styles.chips}
-              aria-label={admin ? "Группа студента" : "Ваша группа"}
+              aria-label={
+                admin ? t("profile.groupAdmin") : t("profile.groupSelf")
+              }
             >
               <li className="badge badge-ok">
                 <GraduationCap aria-hidden />

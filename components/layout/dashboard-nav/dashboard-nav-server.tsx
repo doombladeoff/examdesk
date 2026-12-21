@@ -3,7 +3,7 @@ import { DashboardNav } from ".";
 
 export async function DashboardNavServer() {
   const session = await getSession();
-  if (!session) return null;
+  if (!session?.isAdmin) return null;
 
-  return <DashboardNav isAdmin={session.isAdmin} />;
+  return <DashboardNav isAdmin={session.isAdmin} account={{ name: session.name, email: session.email, photo: session.picture }} />;
 }

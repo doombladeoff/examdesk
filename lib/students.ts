@@ -5,8 +5,15 @@ import { adminDb } from "@/lib/firebase/admin-db";
 import { toDate } from "@/utils/date";
 import type { Student, StudentListItem } from "@/types/student";
 
-/** Для списка хватает пяти полей: меньше данных из Firestore и в RSC-payload. */
-const LIST_FIELDS = ["name", "email", "group", "lastLoginAt"] as const;
+/** Для списка хватает этих полей: меньше данных из Firestore и в RSC-payload. */
+const LIST_FIELDS = [
+  "name",
+  "email",
+  "group",
+  "lastLoginAt",
+  "ticketNumber",
+  "ticketUrl",
+] as const;
 
 const FIELDS = [
   ...LIST_FIELDS,
@@ -14,6 +21,7 @@ const FIELDS = [
   "photoURL",
   "ticketNumber",
   "choice",
+  "examName",
   "ticketUrl",
 ] as const;
 
@@ -31,6 +39,7 @@ function toStudent(id: string, data: DocumentData): Student {
       typeof data.ticketNumber === "number" ? data.ticketNumber : null,
     ticketUrl: typeof data.ticketUrl === "string" ? data.ticketUrl : null,
     choice: typeof data.choice === "string" ? data.choice : null,
+    examName: typeof data.examName === "string" ? data.examName : null,
   };
 }
 
@@ -46,11 +55,16 @@ export const getStudentList = cache(async (): Promise<StudentListItem[]> => {
 
   return snap.docs
     .map((doc) => {
-      const { id, name, email, group, lastLoginAt } = toStudent(
-        doc.id,
-        doc.data(),
-      );
-      return { id, name, email, group, lastLoginAt };
+      const s = toStudent(doc.id, doc.data());
+      return {
+        id: s.id,
+        name: s.name,
+        email: s.email,
+        group: s.group,
+        lastLoginAt: s.lastLoginAt,
+        ticketNumber: s.ticketNumber ?? null,
+        hasTicketUrl: !!s.ticketUrl,
+      };
     })
     .sort((a, b) => lastLogin(b) - lastLogin(a));
 });

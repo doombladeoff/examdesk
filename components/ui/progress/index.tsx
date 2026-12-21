@@ -5,12 +5,13 @@ import { percentOf } from "@/utils/math";
 import { spring } from "@/utils/motion";
 import { AnimatedNumber } from "../animated-number";
 import styles from "./progress.module.css";
+import MotionProvider from "@/components/layout/providers/motion-provider";
 
 export function Progress({ done, total }: { done: number; total: number }) {
   const percent = percentOf(done, total);
 
   return (
-    <div className={styles.wrap}>
+    <MotionProvider><div className={styles.wrap}>
       <div
         className={styles.track}
         role="progressbar"
@@ -28,6 +29,6 @@ export function Progress({ done, total }: { done: number; total: number }) {
       <span className={styles.percent}>
         <AnimatedNumber value={percent} />%
       </span>
-    </div>
+    </div></MotionProvider>
   );
 }

@@ -1,0 +1,146 @@
+import { useSyncExternalStore } from "react";
+import type { LeaveEvent } from "@/types/leave-event";
+
+/**
+ * Лента событий «студент покинул окно» для администратора. Модуль держит одно
+ * общее состояние и один опрос на всё приложение: уведомления (toast) и список
+ * на главной читают одни и те же данные, а страницы можно менять без потери ленты.
+ *
+ * Данные приходят опросом /api/exam/leave-events: права проверяются на сервере,
+ * правила Firestore для браузера не нужны.
+ */
+
+export type LeaveFeed = {
+  status: "idle" | "loading" | "ready" | "error";
+  /** Новые сверху. */
+  events: LeaveEvent[];
+};
+
+const POLL_MS = 10_000;
+const MAX_BACKOFF_MS = 30_000;
+/** Запас назад от курсора: событие могло стать видимым позже, чем получило время. */
+const OVERLAP_MS = 10_000;
+const MAX_EVENTS = 100;
+const EPOCH = "1970-01-01T00:00:00.000Z";
+
+const SERVER_FEED: LeaveFeed = { status: "idle", events: [] };
+
+let feed: LeaveFeed = SERVER_FEED;
+const listeners = new Set<() => void>();
+const arrivalListeners = new Set<(events: LeaveEvent[]) => void>();
+
+const seen = new Set<string>();
+let cursor = EPOCH;
+let initialized = false; // первая загрузка не показывает уведомлений
+let users = 0; // сколько компонентов запросили опрос
+let timer: ReturnType<typeof setTimeout> | undefined;
+let inFlight = false;
+let denied = false; // 401/403: дальше не опрашиваем
+let failures = 0;
+
+function setFeed(next: LeaveFeed) {
+  feed = next;
+  for (const listener of listeners) listener();
+}
+
+async function poll() {
+  if (inFlight) return;
+  inFlight = true;
+
+  try {
+    const url =
+      cursor === EPOCH && !initialized
+        ? "/api/exam/leave-events"
+        : `/api/exam/leave-events?since=${encodeURIComponent(
+            new Date(Date.parse(cursor) - OVERLAP_MS).toISOString(),
+          )}`;
+
+    const res = await fetch(url, { cache: "no-store" });
+    if (res.status === 401 || res.status === 403) {
+      denied = true;
+      setFeed({ ...feed, status: "error" });
+      return;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const { events } = (await res.json()) as { events: LeaveEvent[] };
+    failures = 0;
+
+    const fresh = events.filter((e) => !seen.has(e.id));
+    for (const e of fresh) seen.add(e.id);
+    for (const e of events) if (e.at > cursor) cursor = e.at;
+
+    const merged = [...fresh, ...feed.events]
+      .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
+      .slice(0, MAX_EVENTS);
+
+    const hadData = initialized;
+    initialized = true;
+    setFeed({ status: "ready", events: merged });
+
+    if (hadData && fresh.length) {
+      const oldestFirst = [...fresh].sort((a, b) => (a.at < b.at ? -1 : 1));
+      for (const listener of arrivalListeners) listener(oldestFirst);
+    }
+  } catch {
+    failures++;
+    // Уже есть данные: молча повторяем. Данных нет: показываем ошибку
+    setFeed({ ...feed, status: feed.events.length ? "ready" : "error" });
+  } finally {
+    inFlight = false;
+  }
+}
+
+function nextDelay() {
+  return failures ? Math.min(POLL_MS * 2 ** failures, MAX_BACKOFF_MS) : POLL_MS;
+}
+
+async function tick() {
+  // Скрытая вкладка администратора не опрашивает сервер; вернётся и догонит сразу
+  if (document.visibilityState === "visible") await poll();
+  if (users > 0 && !denied) timer = setTimeout(tick, nextDelay());
+}
+
+function onVisible() {
+  if (document.visibilityState !== "visible" || users === 0 || denied) return;
+  clearTimeout(timer);
+  void tick();
+}
+
+/** Запускает опрос (счётчик подписчиков). Возвращает функцию остановки. */
+export function startLeavePolling() {
+  users++;
+  if (users === 1) {
+    denied = false;
+    if (feed.status === "idle") setFeed({ ...feed, status: "loading" });
+    document.addEventListener("visibilitychange", onVisible);
+    void tick();
+  }
+
+  return () => {
+    users--;
+    if (users === 0) {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    }
+  };
+}
+
+/** Подписка на события, пришедшие после первой загрузки (для уведомлений). Старые сначала. */
+export function onLeaveArrivals(callback: (events: LeaveEvent[]) => void) {
+  arrivalListeners.add(callback);
+  return () => {
+    arrivalListeners.delete(callback);
+  };
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function useLeaveFeed(): LeaveFeed {
+  return useSyncExternalStore(subscribe, () => feed, () => SERVER_FEED);
+}

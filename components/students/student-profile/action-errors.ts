@@ -1,11 +1,12 @@
 import type { StudentActionResult } from "@/app/(pages)/admin/students/[id]/actions";
+import type { MessageKey } from "@/i18n/types";
 
 type Reason = Extract<StudentActionResult, { ok: false }>["reason"];
 
-/** Тексты ошибок серверных экшенов страницы студента. */
-export const ACTION_ERRORS: Record<Reason, string> = {
-  unauthorized: "Нет прав администратора или сессия истекла.",
-  bad_request: "Некорректные данные. Проверьте ссылку.",
-  not_found: "Студент с таким uid не найден.",
-  email_mismatch: "Email не совпадает с email студента в базе.",
+/** Ключи текстов ошибок серверных экшенов страницы студента (перевод: t(ключ)). */
+export const ACTION_ERRORS: Record<Reason, MessageKey> = {
+  unauthorized: "profile.errors.unauthorized",
+  bad_request: "profile.errors.badRequest",
+  not_found: "profile.errors.notFound",
+  email_mismatch: "profile.errors.emailMismatch",
 };

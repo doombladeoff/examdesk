@@ -1,0 +1,17 @@
+.workspace {
+    width: 100%;
+    max-width: 92rem;
+    margin-inline: auto;
+}
+
+.main {
+    min-width: 0;
+    padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+@media (min-width: 48.01rem) {
+    .workspace:has([data-nav]) {
+        display: grid;
+        grid-template-columns: 16.5rem minmax(0, 1fr);
+    }
+}

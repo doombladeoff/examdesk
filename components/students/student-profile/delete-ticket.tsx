@@ -5,6 +5,7 @@ import { Trash2 } from "lucide-react";
 import { deleteStudentTicket } from "@/app/(pages)/admin/students/[id]/actions";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { FormError } from "@/components/ui/form-error";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/utils/cn";
 import { ACTION_ERRORS } from "./action-errors";
 import styles from "./delete-ticket.module.css";
@@ -18,6 +19,7 @@ type Props = {
 };
 
 export function DeleteTicket({ uid, email, ticketLabel, className }: Props) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -32,7 +34,7 @@ export function DeleteTicket({ uid, email, ticketLabel, className }: Props) {
     startTransition(async () => {
       const result = await deleteStudentTicket({ uid, email });
       if (!result.ok) {
-        setError(ACTION_ERRORS[result.reason]);
+        setError(t(ACTION_ERRORS[result.reason]));
         return;
       }
       setOpen(false);
@@ -47,19 +49,17 @@ export function DeleteTicket({ uid, email, ticketLabel, className }: Props) {
         onClick={show}
       >
         <Trash2 size={16} aria-hidden />
-        Удалить билет
+        {t("profile.deleteTicket.button")}
       </button>
 
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
         pending={pending}
-        title="Удалить билет?"
+        title={t("profile.deleteTicket.title")}
       >
         <p className={styles.text}>
-          У студента будет снят билет {ticketLabel} и удалена ссылка на него.
-          Имя и группа сохранятся. Это действие нельзя отменить, но билет можно
-          назначить заново, загрузив таблицу ответов.
+          {t("profile.deleteTicket.text", { ticket: ticketLabel })}
         </p>
 
         <FormError>{error}</FormError>
@@ -72,7 +72,7 @@ export function DeleteTicket({ uid, email, ticketLabel, className }: Props) {
             onClick={() => setOpen(false)}
             disabled={pending}
           >
-            Отмена
+            {t("common.cancel")}
           </button>
           <button
             type="button"
@@ -82,7 +82,7 @@ export function DeleteTicket({ uid, email, ticketLabel, className }: Props) {
             aria-busy={pending}
           >
             {pending && <span className="spinner" aria-hidden />}
-            Удалить
+            {t("common.delete")}
           </button>
         </DialogActions>
       </Dialog>

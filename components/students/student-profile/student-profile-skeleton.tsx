@@ -4,15 +4,18 @@ import styles from "./student-profile.module.css";
 /** Те же контейнеры, что у StudentProfile: размеры совпадают, прыжка нет. */
 export function StudentProfileSkeleton({
   admin = true,
+  label,
 }: {
   /** В личном кабинете нет ссылки «Студенты». */
   admin?: boolean;
+  /** Подпись для скринридера (перевод «Загрузка студента»). */
+  label: string;
 }) {
   return (
     <div
       className={styles.root}
       aria-busy="true"
-      aria-label="Загрузка студента"
+      aria-label={label}
     >
       {admin && <Skeleton className={sk.backLink} />}
 

@@ -3,6 +3,7 @@
 import { AnimatePresence } from "motion/react";
 import { CircleAlert, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { useI18n } from "@/i18n/client";
 import { Collapse } from "../collapse";
 import styles from "./alert.module.css";
 
@@ -21,6 +22,7 @@ type Props = {
  * поэтому сообщение стоит в потоке страницы и не блокирует её.
  */
 export function Alert({ title, children, onClose }: Props) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(true);
 
   const close = () => {
@@ -46,7 +48,7 @@ export function Alert({ title, children, onClose }: Props) {
                 type="button"
                 className={styles.close}
                 onClick={close}
-                aria-label="Закрыть сообщение"
+                aria-label={t("common.closeMessage")}
               >
                 <X size={18} aria-hidden />
               </button>

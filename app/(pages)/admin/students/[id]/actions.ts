@@ -65,6 +65,16 @@ export async function setStudentTicketUrl(
   return { ok: true };
 }
 
+/** Удаляет только ссылку, сохраняя назначенный билет. */
+export async function deleteStudentTicketUrl(input: Target): Promise<StudentActionResult> {
+  const student = await resolveStudent(input);
+  if (!student.ok) return student;
+  await student.ref.update({ ticketUrl: FieldValue.delete() });
+  revalidatePath(`/admin/students/${student.uid}`);
+  revalidatePath("/admin/students");
+  return { ok: true };
+}
+
 /** Снимает билет со студента: номер, выбор и ссылку. Имя и группа остаются. */
 export async function deleteStudentTicket(
   input: Target,

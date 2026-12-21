@@ -4,19 +4,23 @@ import { adminDb } from "@/lib/firebase/admin-db";
 import { errorCode, runPool } from "@/lib/pool";
 import { getVerifiedSession } from "@/lib/session";
 import type { Answer, Status } from "@/types/answer";
-import type { TicketStatus, TicketTask, TicketsResult } from "@/types/ticket";
-import { isValidUrl } from "@/utils/url";
+import { getDriveFileId } from "@/lib/ticketPreview";
+import { getExamStatus } from "@/lib/exam-status";
 
 const CONCURRENCY = 5;
 const MAX_CHUNK = 100;
-const MAX_TASKS = 200;
 
+/**
+ * Экшены можно вызвать напрямую по HTTP, поэтому права проверяются на каждый
+ * вызов (с проверкой отзыва сессии), а не только в proxy.ts.
+ */
 async function adminSession() {
   const session = await getVerifiedSession();
   return session?.isAdmin ? session : null;
 }
 
-/* Шаг 1: ответы из Excel */
+/* ---------- Шаг 1: ответы из Excel → выбор и номер билета студентам ---------- */
+
 export type WriteResult =
   | { ok: true; statuses: Status[] }
   | { ok: false; reason: "unauthorized" | "bad_request" };
@@ -29,6 +33,8 @@ export async function writeAnswersChunk(chunk: Answer[]): Promise<WriteResult> {
   }
 
   const db = adminDb();
+  const { name: examName } = await getExamStatus();
+  if (!examName.trim()) return { ok: false, reason: "bad_request" };
   const statuses: Status[] = new Array(chunk.length);
 
   await runPool(chunk, CONCURRENCY, async (rec, i) => {
@@ -38,15 +44,12 @@ export async function writeAnswersChunk(chunk: Answer[]): Promise<WriteResult> {
     const choice = String(rec?.choice ?? "");
 
     if (!email || !choice) {
-      statuses[i] = { state: "skipped", msg: "Нет почты или выбора билета" };
+      statuses[i] = { state: "skipped", msg: "missing_fields" };
       return;
     }
 
     try {
-      const snap = await db
-        .collection("users")
-        .where("email", "==", email)
-        .get();
+      const snap = await db.collection("users").where("email", "==", email).get();
 
       if (snap.empty) {
         statuses[i] = { state: "missing" };
@@ -63,6 +66,7 @@ export async function writeAnswersChunk(chunk: Answer[]): Promise<WriteResult> {
           d.ref.update({
             choice,
             ticketNumber,
+            examName,
             // имя дописываем, только если в базе его ещё нет
             ...(name && !d.data().name ? { name } : {}),
             // пустую группу не пишем, чтобы не затереть существующую
@@ -80,50 +84,34 @@ export async function writeAnswersChunk(chunk: Answer[]): Promise<WriteResult> {
   return { ok: true, statuses };
 }
 
-/* Шаг 2: ссылки на билеты  */
-export async function saveTicketUrls(
-  tasks: TicketTask[],
-): Promise<TicketsResult> {
-  if (!(await adminSession())) return { ok: false, reason: "unauthorized" };
+/* ---------- Шаг 2: один PDF для билетов текущего экзамена ---------- */
 
-  if (
-    !Array.isArray(tasks) ||
-    tasks.length > MAX_TASKS ||
-    tasks.some(
-      (t) =>
-        !Number.isInteger(t?.n) ||
-        t.n < 1 ||
-        typeof t.url !== "string" ||
-        !isValidUrl(t.url.trim()),
-    )
-  ) {
+export async function saveSharedTicketUrl(url: string): Promise<
+  | { ok: true; count: number }
+  | { ok: false; reason: "unauthorized" | "bad_request" | "no_exam" }
+> {
+  if (!(await adminSession())) return { ok: false, reason: "unauthorized" };
+  if (typeof url !== "string" || !getDriveFileId(url)) {
     return { ok: false, reason: "bad_request" };
   }
 
+  const { name } = await getExamStatus();
+  if (!name.trim()) return { ok: false, reason: "no_exam" };
+
   const db = adminDb();
-  const statuses: Record<number, TicketStatus> = {};
-
-  await runPool(tasks, CONCURRENCY, async ({ n, url }) => {
-    try {
-      const snap = await db
-        .collection("users")
-        .where("ticketNumber", "==", n)
-        .get();
-
-      if (snap.empty) {
-        statuses[n] = { state: "missing" };
-        return;
-      }
-
-      await Promise.all(
-        snap.docs.map((d) => d.ref.update({ ticketUrl: url.trim() })),
-      );
-      statuses[n] = { state: "ok", count: snap.size };
-    } catch (err) {
-      console.error("Ошибка записи ticketUrl для билета", n, err);
-      statuses[n] = { state: "error", msg: errorCode(err) };
-    }
+  const students = await db.collection("users").where("examName", "==", name).get();
+  const assigned = students.docs.filter(doc => {
+    const number = doc.data().ticketNumber;
+    return Number.isInteger(number) && number > 0;
   });
 
-  return { ok: true, statuses };
+  // Firestore ограничивает размер одной записи batch.
+  for (let i = 0; i < assigned.length; i += 400) {
+    const batch = db.batch();
+    for (const doc of assigned.slice(i, i + 400)) {
+      batch.update(doc.ref, { ticketUrl: url.trim() });
+    }
+    await batch.commit();
+  }
+  return { ok: true, count: assigned.length };
 }

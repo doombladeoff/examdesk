@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { FileText } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/utils/cn";
 import styles from "./pdf-viewer.module.css";
 
@@ -11,19 +12,26 @@ type Props = {
   fileId: string;
   /** Id документа студента. Нужен только администратору; у студента свой билет. */
   uid?: string;
+  /** Загружать сразу, без ожидания прокрутки (студент уже нажал «Открыть билет»). */
+  immediate?: boolean;
+  pageNumber?: number;
+  allowOpenExternal?: boolean;
+  onOpenExternal?: () => void;
 };
 
 function Placeholder({ onLoad }: { onLoad?: () => void }) {
+  const { t } = useI18n();
+
   return (
     <div className={cn(styles.placeholder, "fade-in")}>
       {onLoad ? (
         <button type="button" className="btn btn-secondary" onClick={onLoad}>
           <FileText size={16} aria-hidden />
-          Показать предпросмотр
+          {t("profile.preview.show")}
         </button>
       ) : (
         <span className="muted" role="status">
-          Загрузка билета…
+          {t("profile.preview.loading")}
         </span>
       )}
     </div>
@@ -36,7 +44,8 @@ function Placeholder({ onLoad }: { onLoad?: () => void }) {
  * страницу профиля. Здесь сбой остаётся внутри блока предпросмотра.
  */
 class PreviewBoundary extends Component<
-  { children: ReactNode },
+  // Тексты приходят пропсами: у классового компонента нет хуков перевода
+  { children: ReactNode; failedText: string; retryText: string },
   { failed: boolean; attempt: number }
 > {
   state = { failed: false, attempt: 0 };
@@ -54,7 +63,7 @@ class PreviewBoundary extends Component<
     return (
       <div className={styles.placeholder} role="alert">
         <div className={styles.failed}>
-          <p>Не удалось загрузить предпросмотр. Билет можно открыть по ссылке.</p>
+          <p>{this.props.failedText}</p>
           <button
             type="button"
             className="btn btn-secondary"
@@ -62,7 +71,7 @@ class PreviewBoundary extends Component<
               this.setState((s) => ({ failed: false, attempt: s.attempt + 1 }))
             }
           >
-            Повторить
+            {this.props.retryText}
           </button>
         </div>
       </div>
@@ -84,8 +93,9 @@ const PdfViewer = dynamic(() => import("./pdf-viewer"), {
  * Запаса (rootMargin) нет намеренно: на типичном экране заголовок блока
  * выглядывает из-под первого экрана, и с запасом загрузка стартовала бы сразу.
  */
-export default function TicketPreview({ fileId, uid }: Props) {
-  const [load, setLoad] = useState(false);
+export default function TicketPreview({ fileId, uid, immediate, pageNumber, allowOpenExternal, onOpenExternal }: Props) {
+  const { t } = useI18n();
+  const [load, setLoad] = useState(Boolean(immediate));
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -107,8 +117,11 @@ export default function TicketPreview({ fileId, uid }: Props) {
   return (
     <div ref={ref}>
       {load ? (
-        <PreviewBoundary>
-          <PdfViewer src={`/api/ticket-pdf?${params}`} />
+        <PreviewBoundary
+          failedText={t("profile.preview.failed")}
+          retryText={t("profile.preview.retry")}
+        >
+          <PdfViewer key={`${fileId}:${pageNumber}`} src={`/api/ticket-pdf?${params}`} pageNumber={pageNumber} allowOpenExternal={allowOpenExternal} onOpenExternal={onOpenExternal} />
         </PreviewBoundary>
       ) : (
         <Placeholder onLoad={() => setLoad(true)} />

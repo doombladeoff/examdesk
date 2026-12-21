@@ -5,6 +5,7 @@ import { Link2 } from "lucide-react";
 import { setStudentTicketUrl } from "@/app/(pages)/admin/students/[id]/actions";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { FormError } from "@/components/ui/form-error";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/utils/cn";
 import { isValidUrl } from "@/utils/url";
 import { ACTION_ERRORS } from "./action-errors";
@@ -22,9 +23,10 @@ type Props = {
 export function AddTicketLink({
   uid,
   email,
-  label = "Добавить ссылку",
+  label,
   className,
 }: Props) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
@@ -40,7 +42,7 @@ export function AddTicketLink({
     const value = url.trim();
 
     if (!isValidUrl(value)) {
-      setError("Введите ссылку, которая начинается с http:// или https://");
+      setError(t("profile.addLink.invalid"));
       return;
     }
     setError("");
@@ -48,7 +50,7 @@ export function AddTicketLink({
     startTransition(async () => {
       const result = await setStudentTicketUrl({ uid, email, url: value });
       if (!result.ok) {
-        setError(ACTION_ERRORS[result.reason]);
+        setError(t(ACTION_ERRORS[result.reason]));
         return;
       }
       setUrl("");
@@ -64,15 +66,15 @@ export function AddTicketLink({
         onClick={show}
       >
         <Link2 size={16} aria-hidden />
-        {label}
+        {label ?? t("profile.ticket.addLink")}
       </button>
 
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
         pending={pending}
-        title="Ссылка на билет"
-        description="Ссылка сохранится студенту, которого определяют uid и email."
+        title={t("profile.addLink.title")}
+        description={t("profile.addLink.description")}
       >
         <form className={styles.form} onSubmit={submit} noValidate>
           <div className={styles.fields}>
@@ -95,7 +97,7 @@ export function AddTicketLink({
             </label>
 
             <label className="field">
-              Ссылка на билет
+              {t("profile.addLink.field")}
               <input
                 data-autofocus
                 className="input"
@@ -120,7 +122,7 @@ export function AddTicketLink({
               onClick={() => setOpen(false)}
               disabled={pending}
             >
-              Отмена
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
@@ -129,7 +131,7 @@ export function AddTicketLink({
               aria-busy={pending}
             >
               {pending && <span className="spinner" aria-hidden />}
-              Сохранить
+              {t("common.save")}
             </button>
           </DialogActions>
         </form>

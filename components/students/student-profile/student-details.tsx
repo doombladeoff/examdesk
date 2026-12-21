@@ -6,6 +6,8 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Student } from "@/types/student";
+import type { Locale } from "@/i18n/config";
+import { getTranslator } from "@/i18n/server";
 import { formatDateTime, formatRelative } from "@/utils/date";
 import styles from "./student-profile.module.css";
 
@@ -16,30 +18,32 @@ type Props = {
 };
 
 /** Данные, которых нет в шапке и в панели билета: активность и идентификатор. */
-export function StudentDetails({ student, admin }: Props) {
+export async function StudentDetails({ student, admin }: Props) {
+  const { t, locale } = await getTranslator();
   const { id, lastLoginAt, createdAt } = student;
+  const justNow = t("common.justNow");
 
   return (
     <section className={styles.panel}>
-      <h2 className="eyebrow">Данные</h2>
+      <h2 className="eyebrow">{t("profile.details.title")}</h2>
 
       <dl className={styles.list}>
-        <Row icon={Clock} label="Последний вход">
+        <Row icon={Clock} label={t("profile.details.lastLogin")}>
           {lastLoginAt ? (
-            <Moment iso={lastLoginAt} />
+            <Moment iso={lastLoginAt} locale={locale} justNow={justNow} />
           ) : (
-            "Не входил"
+            t("profile.details.never")
           )}
         </Row>
 
         {createdAt && (
-          <Row icon={CalendarCheck} label="Первый вход">
-            <Moment iso={createdAt} />
+          <Row icon={CalendarCheck} label={t("profile.details.firstLogin")}>
+            <Moment iso={createdAt} locale={locale} justNow={justNow} />
           </Row>
         )}
 
         {admin && (
-          <Row icon={Fingerprint} label="Идентификатор">
+          <Row icon={Fingerprint} label={t("profile.details.id")}>
             <span className={styles.mono}>{id}</span>
           </Row>
         )}
@@ -71,11 +75,21 @@ function Row({
 }
 
 /** Дата и, мелким шрифтом, «сколько прошло». */
-function Moment({ iso }: { iso: string }) {
+function Moment({
+  iso,
+  locale,
+  justNow,
+}: {
+  iso: string;
+  locale: Locale;
+  justNow: string;
+}) {
   return (
     <time dateTime={iso}>
-      {formatDateTime(iso)}
-      <span className={styles.sub}>{formatRelative(iso)}</span>
+      {formatDateTime(iso, locale)}
+      <span className={styles.sub}>
+        {formatRelative(iso, locale, justNow)}
+      </span>
     </time>
   );
 }

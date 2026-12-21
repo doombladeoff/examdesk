@@ -1,0 +1,85 @@
+/*
+ * Скругления вложены по правилу R_внеш = R_внутр + padding:
+ * сам чекбокс (--box-r) лежит на подложке с отступом --pad,
+ * поэтому у подложки (зона наведения и фокуса) радиус --box-r + --pad.
+ */
+.plate {
+    --box-r: 0.375rem;
+    --pad: 0.25rem;
+
+    display: grid;
+    place-items: center;
+    padding: var(--pad);
+    border-radius: calc(var(--box-r) + var(--pad));
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+@media (hover: hover) {
+    .plate:hover:has(:not(:disabled)) {
+        background: var(--tint);
+    }
+}
+
+.plate:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+}
+
+.box {
+    appearance: none;
+    display: grid;
+    place-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--box-r, 0.375rem);
+    background: var(--panel);
+    cursor: inherit;
+    transition:
+        background-color 0.15s,
+        border-color 0.15s;
+}
+
+.box:focus-visible {
+    outline: none; /* фокус показывает подложка */
+}
+
+.box:checked,
+.box:indeterminate {
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+/* Галочка */
+.box:checked::after {
+    content: "";
+    width: 0.625rem;
+    height: 0.3125rem;
+    border-bottom: 2px solid var(--on-accent);
+    border-left: 2px solid var(--on-accent);
+    rotate: -45deg;
+    translate: 0 -1px;
+}
+
+/* Чёрточка «выбрана часть» */
+.box:indeterminate::after {
+    content: "";
+    width: 0.5rem;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--on-accent);
+}
+
+.box:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plate,
+    .box {
+        transition: none;
+    }
+}
