@@ -11,9 +11,9 @@ import type { LeaveEvent } from "@/types/leave-event";
  */
 
 export type LeaveFeed = {
-  status: "idle" | "loading" | "ready" | "error";
-  /** Новые сверху. */
-  events: LeaveEvent[];
+    status: "idle" | "loading" | "ready" | "error";
+    /** Новые сверху. */
+    events: LeaveEvent[];
 };
 
 const POLL_MS = 10_000;
@@ -39,108 +39,110 @@ let denied = false; // 401/403: дальше не опрашиваем
 let failures = 0;
 
 function setFeed(next: LeaveFeed) {
-  feed = next;
-  for (const listener of listeners) listener();
+    feed = next;
+    for (const listener of listeners) listener();
 }
 
 async function poll() {
-  if (inFlight) return;
-  inFlight = true;
+    if (inFlight) return;
+    inFlight = true;
 
-  try {
-    const url =
-      cursor === EPOCH && !initialized
-        ? "/api/exam/leave-events"
-        : `/api/exam/leave-events?since=${encodeURIComponent(
-            new Date(Date.parse(cursor) - OVERLAP_MS).toISOString(),
-          )}`;
+    try {
+        const url
+            = cursor === EPOCH && !initialized
+                ? "/api/exam/leave-events"
+                : `/api/exam/leave-events?since=${encodeURIComponent(
+                    new Date(Date.parse(cursor) - OVERLAP_MS).toISOString(),
+                )}`;
 
-    const res = await fetch(url, { cache: "no-store" });
-    if (res.status === 401 || res.status === 403) {
-      denied = true;
-      setFeed({ ...feed, status: "error" });
-      return;
+        const res = await fetch(url, { cache: "no-store" });
+        if (res.status === 401 || res.status === 403) {
+            denied = true;
+            setFeed({ ...feed, status: "error" });
+            return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const { events } = (await res.json()) as { events: LeaveEvent[] };
+        failures = 0;
+
+        const fresh = events.filter(e => !seen.has(e.id));
+        for (const e of fresh) seen.add(e.id);
+        for (const e of events) if (e.at > cursor) cursor = e.at;
+
+        const merged = [...fresh, ...feed.events]
+            .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
+            .slice(0, MAX_EVENTS);
+
+        const hadData = initialized;
+        initialized = true;
+        setFeed({ status: "ready", events: merged });
+
+        if (hadData && fresh.length) {
+            const oldestFirst = [...fresh].sort((a, b) => (a.at < b.at ? -1 : 1));
+            for (const listener of arrivalListeners) listener(oldestFirst);
+        }
     }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    const { events } = (await res.json()) as { events: LeaveEvent[] };
-    failures = 0;
-
-    const fresh = events.filter((e) => !seen.has(e.id));
-    for (const e of fresh) seen.add(e.id);
-    for (const e of events) if (e.at > cursor) cursor = e.at;
-
-    const merged = [...fresh, ...feed.events]
-      .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
-      .slice(0, MAX_EVENTS);
-
-    const hadData = initialized;
-    initialized = true;
-    setFeed({ status: "ready", events: merged });
-
-    if (hadData && fresh.length) {
-      const oldestFirst = [...fresh].sort((a, b) => (a.at < b.at ? -1 : 1));
-      for (const listener of arrivalListeners) listener(oldestFirst);
+    catch {
+        failures++;
+        // Уже есть данные: молча повторяем. Данных нет: показываем ошибку
+        setFeed({ ...feed, status: feed.events.length ? "ready" : "error" });
     }
-  } catch {
-    failures++;
-    // Уже есть данные: молча повторяем. Данных нет: показываем ошибку
-    setFeed({ ...feed, status: feed.events.length ? "ready" : "error" });
-  } finally {
-    inFlight = false;
-  }
+    finally {
+        inFlight = false;
+    }
 }
 
 function nextDelay() {
-  return failures ? Math.min(POLL_MS * 2 ** failures, MAX_BACKOFF_MS) : POLL_MS;
+    return failures ? Math.min(POLL_MS * 2 ** failures, MAX_BACKOFF_MS) : POLL_MS;
 }
 
 async function tick() {
-  // Скрытая вкладка администратора не опрашивает сервер; вернётся и догонит сразу
-  if (document.visibilityState === "visible") await poll();
-  if (users > 0 && !denied) timer = setTimeout(tick, nextDelay());
+    // Скрытая вкладка администратора не опрашивает сервер; вернётся и догонит сразу
+    if (document.visibilityState === "visible") await poll();
+    if (users > 0 && !denied) timer = setTimeout(tick, nextDelay());
 }
 
 function onVisible() {
-  if (document.visibilityState !== "visible" || users === 0 || denied) return;
-  clearTimeout(timer);
-  void tick();
+    if (document.visibilityState !== "visible" || users === 0 || denied) return;
+    clearTimeout(timer);
+    void tick();
 }
 
 /** Запускает опрос (счётчик подписчиков). Возвращает функцию остановки. */
 export function startLeavePolling() {
-  users++;
-  if (users === 1) {
-    denied = false;
-    if (feed.status === "idle") setFeed({ ...feed, status: "loading" });
-    document.addEventListener("visibilitychange", onVisible);
-    void tick();
-  }
-
-  return () => {
-    users--;
-    if (users === 0) {
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
+    users++;
+    if (users === 1) {
+        denied = false;
+        if (feed.status === "idle") setFeed({ ...feed, status: "loading" });
+        document.addEventListener("visibilitychange", onVisible);
+        void tick();
     }
-  };
+
+    return () => {
+        users--;
+        if (users === 0) {
+            clearTimeout(timer);
+            document.removeEventListener("visibilitychange", onVisible);
+        }
+    };
 }
 
 /** Подписка на события, пришедшие после первой загрузки (для уведомлений). Старые сначала. */
 export function onLeaveArrivals(callback: (events: LeaveEvent[]) => void) {
-  arrivalListeners.add(callback);
-  return () => {
-    arrivalListeners.delete(callback);
-  };
+    arrivalListeners.add(callback);
+    return () => {
+        arrivalListeners.delete(callback);
+    };
 }
 
 function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+    };
 }
 
 export function useLeaveFeed(): LeaveFeed {
-  return useSyncExternalStore(subscribe, () => feed, () => SERVER_FEED);
+    return useSyncExternalStore(subscribe, () => feed, () => SERVER_FEED);
 }

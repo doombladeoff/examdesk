@@ -7,10 +7,10 @@ import { getVerifiedSession } from "@/lib/session";
 import { isValidUrl } from "@/utils/url";
 
 export type StudentActionResult =
-  | { ok: true }
-  | {
-      ok: false;
-      reason: "unauthorized" | "bad_request" | "not_found" | "email_mismatch";
+    | { ok: true }
+    | {
+        ok: false;
+        reason: "unauthorized" | "bad_request" | "not_found" | "email_mismatch";
     };
 
 type Target = { uid: string; email: string };
@@ -21,73 +21,73 @@ type Target = { uid: string; email: string };
  * Права администратора проверяются на каждый вызов: экшен можно дернуть по HTTP.
  */
 async function resolveStudent(
-  input: Target,
+    input: Target,
 ): Promise<
-  | { ok: true; ref: FirebaseFirestore.DocumentReference; uid: string }
-  | { ok: false; reason: Exclude<StudentActionResult, { ok: true }>["reason"] }
+    | { ok: true; ref: FirebaseFirestore.DocumentReference; uid: string }
+    | { ok: false; reason: Exclude<StudentActionResult, { ok: true }>["reason"] }
 > {
-  const session = await getVerifiedSession();
-  if (!session?.isAdmin) return { ok: false, reason: "unauthorized" };
+    const session = await getVerifiedSession();
+    if (!session?.isAdmin) return { ok: false, reason: "unauthorized" };
 
-  const uid = String(input?.uid ?? "").trim();
-  const email = String(input?.email ?? "")
-    .trim()
-    .toLowerCase();
-  if (!uid || uid.includes("/")) return { ok: false, reason: "bad_request" };
+    const uid = String(input?.uid ?? "").trim();
+    const email = String(input?.email ?? "")
+        .trim()
+        .toLowerCase();
+    if (!uid || uid.includes("/")) return { ok: false, reason: "bad_request" };
 
-  const ref = adminDb().collection("users").doc(uid);
-  const snap = await ref.get();
-  if (!snap.exists) return { ok: false, reason: "not_found" };
+    const ref = adminDb().collection("users").doc(uid);
+    const snap = await ref.get();
+    if (!snap.exists) return { ok: false, reason: "not_found" };
 
-  const stored = String(snap.data()?.email ?? "")
-    .trim()
-    .toLowerCase();
-  if (stored && stored !== email)
-    return { ok: false, reason: "email_mismatch" };
+    const stored = String(snap.data()?.email ?? "")
+        .trim()
+        .toLowerCase();
+    if (stored && stored !== email)
+        return { ok: false, reason: "email_mismatch" };
 
-  return { ok: true, ref, uid };
+    return { ok: true, ref, uid };
 }
 
 /** Сохраняет ссылку на билет студенту. */
 export async function setStudentTicketUrl(
-  input: Target & { url: string },
+    input: Target & { url: string },
 ): Promise<StudentActionResult> {
-  const url = String(input?.url ?? "").trim();
-  if (!isValidUrl(url)) return { ok: false, reason: "bad_request" };
+    const url = String(input?.url ?? "").trim();
+    if (!isValidUrl(url)) return { ok: false, reason: "bad_request" };
 
-  const student = await resolveStudent(input);
-  if (!student.ok) return student;
+    const student = await resolveStudent(input);
+    if (!student.ok) return student;
 
-  await student.ref.update({ ticketUrl: url });
+    await student.ref.update({ ticketUrl: url });
 
-  // Обновляет страницу студента и сбрасывает клиентский кеш роутера
-  revalidatePath(`/admin/students/${student.uid}`);
-  return { ok: true };
+    // Обновляет страницу студента и сбрасывает клиентский кеш роутера
+    revalidatePath(`/admin/students/${student.uid}`);
+    return { ok: true };
 }
 
 /** Удаляет только ссылку, сохраняя назначенный билет. */
 export async function deleteStudentTicketUrl(input: Target): Promise<StudentActionResult> {
-  const student = await resolveStudent(input);
-  if (!student.ok) return student;
-  await student.ref.update({ ticketUrl: FieldValue.delete() });
-  revalidatePath(`/admin/students/${student.uid}`);
-  revalidatePath("/admin/students");
-  return { ok: true };
+    const student = await resolveStudent(input);
+    if (!student.ok) return student;
+    await student.ref.update({ ticketUrl: FieldValue.delete() });
+    revalidatePath(`/admin/students/${student.uid}`);
+    revalidatePath("/admin/students");
+    return { ok: true };
 }
 
 /** Снимает билет со студента: номер, выбор и ссылку. Имя и группа остаются. */
 export async function deleteStudentTicket(
-  input: Target,
+    input: Target,
 ): Promise<StudentActionResult> {
-  const student = await resolveStudent(input);
-  if (!student.ok) return student;
+    const student = await resolveStudent(input);
+    if (!student.ok) return student;
 
-  await student.ref.update({
-    choice: FieldValue.delete(),
-    ticketNumber: FieldValue.delete(),
-    ticketUrl: FieldValue.delete(),
-  });
+    await student.ref.update({
+        choice: FieldValue.delete(),
+        ticketNumber: FieldValue.delete(),
+        ticketUrl: FieldValue.delete(),
+    });
 
-  revalidatePath(`/admin/students/${student.uid}`);
-  return { ok: true };
+    revalidatePath(`/admin/students/${student.uid}`);
+    return { ok: true };
 }

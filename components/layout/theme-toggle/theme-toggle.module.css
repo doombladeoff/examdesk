@@ -26,14 +26,8 @@
     background: transparent;
     color: var(--muted);
     cursor: pointer;
-    transition:
-        color 0.25s,
-        scale 0.3s var(--ease-spring-snappy);
+    transition: color 0.25s;
     -webkit-tap-highlight-color: transparent;
-}
-
-.button:active:not(:disabled) {
-    scale: 0.9;
 }
 
 @media (hover: hover) {
@@ -85,21 +79,11 @@
 .icon {
     display: grid;
     place-items: center;
-    scale: 0.9;
-}
-
-.active .icon {
-    scale: 1.1;
-}
-
-.toggle[data-animate] .icon {
-    transition: scale 0.3s var(--ease-spring-snappy);
 }
 
 @media (prefers-reduced-motion: reduce) {
     .button,
-    .toggle[data-animate] .indicator,
-    .toggle[data-animate] .icon {
+    .toggle[data-animate] .indicator {
         transition: none;
     }
 }

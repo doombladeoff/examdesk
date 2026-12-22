@@ -1,9 +1,10 @@
 import { getSession } from "@/lib/session";
 import { DashboardNav } from ".";
+import { signOutAction } from "@/app/actions";
 
 export async function DashboardNavServer() {
-  const session = await getSession();
-  if (!session?.isAdmin) return null;
+    const session = await getSession();
+    if (!session?.isAdmin) return null;
 
-  return <DashboardNav isAdmin={session.isAdmin} account={{ name: session.name, email: session.email, photo: session.picture }} />;
+    return <DashboardNav isAdmin={session.isAdmin} signOutAction={signOutAction} account={{ name: session.name, email: session.email, photo: session.picture }} />;
 }

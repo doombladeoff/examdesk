@@ -5,5 +5,5 @@ import type { CSSProperties } from "react";
  * <li className="fade-in" style={stagger(index)} />
  */
 export function stagger(index: number): CSSProperties {
-  return { "--i": index } as CSSProperties;
+    return { "--i": index } as CSSProperties;
 }

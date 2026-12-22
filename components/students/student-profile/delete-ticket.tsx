@@ -1,91 +1,94 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Typography } from "@/components/ui/typography";
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
 import { deleteStudentTicket } from "@/app/(pages)/admin/students/[id]/actions";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { FormError } from "@/components/ui/form-error";
 import { useI18n } from "@/i18n/client";
-import { cn } from "@/utils/cn";
 import { ACTION_ERRORS } from "./action-errors";
 import styles from "./delete-ticket.module.css";
 
 type Props = {
-  uid: string;
-  email: string;
-  /** Как назвать билет в тексте подтверждения, например «№ 3». */
-  ticketLabel: string;
-  className?: string;
+    uid: string;
+    email: string;
+    /** Как назвать билет в тексте подтверждения, например «№ 3». */
+    ticketLabel: string;
+    className?: string;
 };
 
 export function DeleteTicket({ uid, email, ticketLabel, className }: Props) {
-  const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState("");
-  const [pending, startTransition] = useTransition();
+    const { t } = useI18n();
+    const [open, setOpen] = useState(false);
+    const [error, setError] = useState("");
+    const [pending, startTransition] = useTransition();
 
-  const show = () => {
-    setError("");
-    setOpen(true);
-  };
+    const show = () => {
+        setError("");
+        setOpen(true);
+    };
 
-  const confirm = () => {
-    setError("");
-    startTransition(async () => {
-      const result = await deleteStudentTicket({ uid, email });
-      if (!result.ok) {
-        setError(t(ACTION_ERRORS[result.reason]));
-        return;
-      }
-      setOpen(false);
-    });
-  };
+    const confirm = () => {
+        setError("");
+        startTransition(async () => {
+            const result = await deleteStudentTicket({ uid, email });
+            if (!result.ok) {
+                setError(t(ACTION_ERRORS[result.reason]));
+                return;
+            }
+            setOpen(false);
+        });
+    };
 
-  return (
-    <>
-      <button
-        type="button"
-        className={cn("btn btn-danger", className)}
-        onClick={show}
-      >
-        <Trash2 size={16} aria-hidden />
-        {t("profile.deleteTicket.button")}
-      </button>
+    return (
+        <>
+            <Button
+                type="button"
+                variant="danger"
+                className={className}
+                onClick={show}
+            >
+                <Trash2 size={16} aria-hidden />
+                {t("profile.deleteTicket.button")}
+            </Button>
 
-      <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
-        pending={pending}
-        title={t("profile.deleteTicket.title")}
-      >
-        <p className={styles.text}>
-          {t("profile.deleteTicket.text", { ticket: ticketLabel })}
-        </p>
+            <Dialog
+                open={open}
+                onClose={() => setOpen(false)}
+                pending={pending}
+                title={t("profile.deleteTicket.title")}
+                tone="danger"
+            >
+                <Typography type="body-sm" color="muted" className={styles.text}>
+                    {t("profile.deleteTicket.text", { ticket: ticketLabel })}
+                </Typography>
 
-        <FormError>{error}</FormError>
+                <FormError>{error}</FormError>
 
-        <DialogActions>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            data-autofocus
-            onClick={() => setOpen(false)}
-            disabled={pending}
-          >
-            {t("common.cancel")}
-          </button>
-          <button
-            type="button"
-            className={cn("btn", styles.confirm)}
-            onClick={confirm}
-            disabled={pending}
-            aria-busy={pending}
-          >
-            {pending && <span className="spinner" aria-hidden />}
-            {t("common.delete")}
-          </button>
-        </DialogActions>
-      </Dialog>
-    </>
-  );
+                <DialogActions>
+                    <Button
+                        type="button"
+                        variant="tertiary"
+                        data-autofocus
+                        onClick={() => setOpen(false)}
+                        disabled={pending}
+                    >
+                        {t("common.cancel")}
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="danger"
+                        isPending={pending}
+                        onClick={confirm}
+                        disabled={pending}
+                        aria-busy={pending}
+                    >
+                        {t("common.delete")}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+        </>
+    );
 }

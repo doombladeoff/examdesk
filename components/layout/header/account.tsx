@@ -3,8 +3,8 @@ import { getSession } from "@/lib/session";
 import { AccountClient } from "./account-client";
 
 export async function Account() {
-  const session = await getSession();
-  if (!session) return null;
+    const session = await getSession();
+    if (!session || session.isAdmin) return null;
 
-  return <AccountClient signOutAction={signOutAction} />;
+    return <AccountClient signOutAction={signOutAction} />;
 }

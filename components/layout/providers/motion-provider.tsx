@@ -7,7 +7,7 @@ import { spring } from "@/utils/motion";
 // Движок анимаций подгружается отдельным чанком после гидратации:
 // первый бандл содержит только лёгкое ядро (компоненты `m`).
 const loadFeatures = () =>
-  import("@/utils/motion-features").then((mod) => mod.default);
+    import("@/utils/motion-features").then(mod => mod.default);
 
 /**
  * strict: использование полного `motion.*` вместо `m.*` бросит ошибку,
@@ -15,11 +15,11 @@ const loadFeatures = () =>
  * reducedMotion="user": при «Уменьшить движение» остаются только fade-эффекты.
  */
 export default function MotionProvider({ children }: { children: ReactNode }) {
-  return (
-    <LazyMotion features={loadFeatures} strict>
-      <MotionConfig reducedMotion="user" transition={spring.default}>
-        {children}
-      </MotionConfig>
-    </LazyMotion>
-  );
+    return (
+        <LazyMotion features={loadFeatures} strict>
+            <MotionConfig reducedMotion="user" transition={spring.default}>
+                {children}
+            </MotionConfig>
+        </LazyMotion>
+    );
 }

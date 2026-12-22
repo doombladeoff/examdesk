@@ -7,6 +7,6 @@ import { LeaveAlerts } from "./leave-alerts";
  * всё равно проверяет API (/api/exam/leave-events).
  */
 export async function LeaveAlertsGate() {
-  const session = await getSession();
-  return session?.isAdmin ? <LeaveAlerts /> : null;
+    const session = await getSession();
+    return session?.isAdmin ? <LeaveAlerts /> : null;
 }

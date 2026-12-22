@@ -4,40 +4,40 @@ import { useEffect, useRef } from "react";
 import styles from "./checkbox.module.css";
 
 type Props = {
-  checked: boolean;
-  /** Часть вариантов выбрана (чекбокс «выбрать все»). */
-  indeterminate?: boolean;
-  onChange: (checked: boolean) => void;
-  /** Подпись для скринридера: чекбокс без видимого текста. */
-  label: string;
-  disabled?: boolean;
+    checked: boolean;
+    /** Часть вариантов выбрана (чекбокс «выбрать все»). */
+    indeterminate?: boolean;
+    onChange: (checked: boolean) => void;
+    /** Подпись для скринридера: чекбокс без видимого текста. */
+    label: string;
+    disabled?: boolean;
 };
 
 export function Checkbox({
-  checked,
-  indeterminate = false,
-  onChange,
-  label,
-  disabled,
+    checked,
+    indeterminate = false,
+    onChange,
+    label,
+    disabled,
 }: Props) {
-  const ref = useRef<HTMLInputElement>(null);
+    const ref = useRef<HTMLInputElement>(null);
 
-  // indeterminate есть только как свойство DOM, атрибута у него нет
-  useEffect(() => {
-    if (ref.current) ref.current.indeterminate = indeterminate;
-  }, [indeterminate]);
+    // indeterminate есть только как свойство DOM, атрибута у него нет
+    useEffect(() => {
+        if (ref.current) ref.current.indeterminate = indeterminate;
+    }, [indeterminate]);
 
-  return (
-    <label className={styles.plate}>
-      <input
-        ref={ref}
-        type="checkbox"
-        className={styles.box}
-        checked={checked}
-        disabled={disabled}
-        aria-label={label}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-    </label>
-  );
+    return (
+        <label className={styles.plate}>
+            <input
+                ref={ref}
+                type="checkbox"
+                className={styles.box}
+                checked={checked}
+                disabled={disabled}
+                aria-label={label}
+                onChange={e => onChange(e.target.checked)}
+            />
+        </label>
+    );
 }

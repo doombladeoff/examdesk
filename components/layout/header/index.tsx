@@ -12,24 +12,25 @@ import styles from "./header.module.css";
  * навигация и аккаунт зависят от сессии и приходят потоком под скелетонами.
  */
 export function Header() {
-  return (
-    <header className={styles.header}>
-      <div className={styles.inner}>
-        <Link href="/" className={styles.brand} aria-label="ExamDesk">
-          <LogoMark />
-          <span className={styles.name}>
-            Exam<span className={styles.accent}>Desk</span>
-          </span>
-        </Link>
+    return (
+        <header className={styles.header}>
+            <div className={styles.inner}>
+                <Link href="/" className={styles.brand} aria-label="ExamDesk">
+                    <LogoMark />
+                    <span className={styles.name}>
+                        Exam
+                        <span className={styles.accent}>Desk</span>
+                    </span>
+                </Link>
 
-        <div className={styles.actions}>
-          <LanguageSwitch />
-          <ThemeToggle />
-          <Suspense fallback={<Skeleton className={sk.account} />}>
-            <Account />
-          </Suspense>
-        </div>
-      </div>
-    </header>
-  );
+                <div className={styles.actions}>
+                    <LanguageSwitch />
+                    <ThemeToggle />
+                    <Suspense fallback={<Skeleton className={sk.account} />}>
+                        <Account />
+                    </Suspense>
+                </div>
+            </div>
+        </header>
+    );
 }

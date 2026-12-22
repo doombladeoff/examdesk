@@ -59,13 +59,7 @@
     color: var(--ink);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition:
-        background-color 0.15s,
-        transform 0.1s ease-out;
-}
-
-.close:active {
-    transform: scale(0.92);
+    transition: background-color 0.15s;
 }
 
 @media (hover: hover) {
@@ -77,9 +71,5 @@
 @media (prefers-reduced-motion: reduce) {
     .close {
         transition: none;
-    }
-
-    .close:active {
-        transform: none;
     }
 }

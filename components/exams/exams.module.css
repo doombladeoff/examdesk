@@ -1,0 +1,133 @@
+.page,
+.form,
+.list {
+    display: grid;
+    gap: 1.25rem;
+    width: 100%;
+}
+
+.header,
+.row,
+.details {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.form {
+    gap: 2.5rem;
+}
+
+.form > button {
+    justify-self: start;
+}
+
+.formSection {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.sectionBody {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.sectionCard {
+    padding: 1.75rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--panel);
+}
+
+.sectionTitle {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    color: var(--ink);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.sectionTitle svg {
+    color: var(--muted);
+}
+
+.sectionNumber {
+    display: grid;
+    place-items: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.sectionBody > button {
+    justify-self: start;
+}
+
+.sectionBody > .drop {
+    justify-self: stretch;
+}
+
+.studentTable .rowNumber {
+    width: 1%;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.studentTable th:last-child,
+.studentTable td:last-child {
+    text-align: right;
+}
+
+.studentTable td:last-child:has(button) {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.backLink {
+    justify-self: start;
+    width: fit-content;
+}
+
+.drop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 9rem;
+    padding: 1.5rem;
+    border: 2px dashed var(--line);
+    border-radius: 1rem;
+    background: var(--panel);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.drop:hover,
+.drop[data-dragging="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.row {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--panel);
+}
+
+.details {
+    justify-content: flex-start;
+}

@@ -6,10 +6,12 @@ import styles from "./skeleton.module.css";
 export { styles as sk };
 
 type Props = {
-  className?: string;
-  style?: CSSProperties;
+    className?: string;
+    style?: CSSProperties;
 };
 
 export function Skeleton({ className, style }: Props) {
-  return <div className={cn(styles.bone, className)} style={style} aria-hidden />;
+    return (
+        <div className={cn(styles.bone, className)} style={style} aria-hidden />
+    );
 }

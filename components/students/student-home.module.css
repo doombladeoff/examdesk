@@ -18,6 +18,11 @@
     min-width: 0;
 }
 
+.email {
+    margin-top: 0.25rem;
+    overflow-wrap: anywhere;
+}
+
 .identity h1, .ticket h2, .empty h3, .empty p {
     margin: 0;
 }

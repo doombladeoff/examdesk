@@ -31,7 +31,9 @@
     background: var(--panel);
     color: var(--ink);
     text-decoration: none;
-    transition: border-color 0.15s, background-color 0.15s;
+    transition:
+        border-color 0.15s,
+        background-color 0.15s;
 }
 
 .actionIcon {
@@ -151,7 +153,10 @@
     min-width: 0;
     padding: 0.75rem;
     border: 1px solid var(--line);
-    border-radius: max(0px, calc(var(--outer-radius, 1.5rem) - var(--inset, 1.25rem)));
+    border-radius: max(
+        0px,
+        calc(var(--outer-radius, 1.5rem) - var(--inset, 1.25rem))
+    );
     background: var(--panel);
 }
 
@@ -161,7 +166,8 @@
     gap: 0.125rem;
 }
 
-.accountName, .accountEmail {
+.accountName,
+.accountEmail {
     overflow-wrap: anywhere;
 }
 
@@ -201,7 +207,8 @@
     margin-left: auto;
 }
 
-.examTitle, .examState {
+.examTitle,
+.examState {
     margin: 0;
 }
 

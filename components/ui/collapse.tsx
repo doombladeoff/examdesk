@@ -7,15 +7,17 @@ import MotionProvider from "@/components/layout/providers/motion-provider";
 
 /** Плавно раскрывает и скрывает содержимое. Используется внутри AnimatePresence. */
 export function Collapse({
-  children,
-  className,
+    children,
+    className,
 }: {
-  children: ReactNode;
-  className?: string;
+    children: ReactNode;
+    className?: string;
 }) {
-  return (
-    <MotionProvider><m.div className={className} style={{ overflow: "hidden" }} {...collapse}>
-      {children}
-    </m.div></MotionProvider>
-  );
+    return (
+        <MotionProvider>
+            <m.div className={className} style={{ overflow: "hidden" }} {...collapse}>
+                {children}
+            </m.div>
+        </MotionProvider>
+    );
 }

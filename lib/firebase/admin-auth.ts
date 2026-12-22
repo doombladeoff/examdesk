@@ -6,5 +6,5 @@ import { adminApp } from "./admin-app";
  * @google-cloud/firestore (gRPC, protobuf) с ним не загружается.
  */
 export function adminAuth() {
-  return getAuth(adminApp());
+    return getAuth(adminApp());
 }

@@ -1,0 +1,24 @@
+.avatar {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    corner-shape: round;
+}
+
+.name { width: min(15rem, 85%); height: clamp(1.75rem, 3.5vw, 2.75rem); }
+.email { width: min(13rem, 80%); height: 1.125rem; margin-top: 0.25rem; }
+.groupIcon, .ticketIcon { flex: none; width: 2.5rem; height: 2.5rem; }
+.groupName { width: 4.5rem; height: 1rem; }
+.label { width: 4.5rem; height: 0.75rem; }
+.examStatus { display: flex; flex-wrap: wrap; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+.examName { width: min(18rem, 80%); height: clamp(1.8rem, 3.6vw, 2.7rem); }
+.status { width: 8rem; height: 1.75rem; border-radius: 9999px; corner-shape: round; }
+.ticketIcon { border-radius: var(--radius-sm); }
+.ticketTitle { width: 6rem; height: 1.375rem; }
+.number { width: 6rem; height: clamp(3rem, 7.2vw, 5rem); }
+.action { width: 10rem; height: 3.25rem; border-radius: 9999px; corner-shape: round; }
+
+@media (max-width: 36rem) {
+    .action { width: 100%; }
+}

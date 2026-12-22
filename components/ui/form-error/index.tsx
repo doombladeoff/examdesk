@@ -1,5 +1,6 @@
 "use client";
 
+import { Typography } from "@/components/ui/typography";
 import { AnimatePresence } from "motion/react";
 import type { ReactNode } from "react";
 import { Collapse } from "../collapse";
@@ -9,15 +10,17 @@ import { Collapse } from "../collapse";
  * озвучивают сообщение в момент появления.
  */
 export function FormError({ children }: { children?: ReactNode }) {
-  return (
-    <div role="alert" aria-live="polite">
-      <AnimatePresence initial={false}>
-        {children ? (
-          <Collapse key="error">
-            <p className="form-error">{children}</p>
-          </Collapse>
-        ) : null}
-      </AnimatePresence>
-    </div>
-  );
+    return (
+        <div role="alert" aria-live="polite">
+            <AnimatePresence initial={false}>
+                {children
+                    ? (
+                            <Collapse key="error">
+                                <Typography type="body" className="form-error">{children}</Typography>
+                            </Collapse>
+                        )
+                    : null}
+            </AnimatePresence>
+        </div>
+    );
 }

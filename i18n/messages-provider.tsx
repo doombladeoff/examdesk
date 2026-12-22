@@ -8,20 +8,20 @@ import type { Namespace, PartialMessages } from "./types";
  *   <Messages ns={["students"]}><StudentsList /></Messages>
  */
 export async function Messages({
-  ns,
-  children,
+    ns,
+    children,
 }: {
-  ns: Namespace[];
-  children: ReactNode;
+    ns: Namespace[];
+    children: ReactNode;
 }) {
-  const locale = await getLocale();
-  const all = MESSAGES[locale];
-  const messages: PartialMessages = {};
-  for (const name of ns) (messages as Record<string, unknown>)[name] = all[name];
+    const locale = await getLocale();
+    const all = MESSAGES[locale];
+    const messages: PartialMessages = {};
+    for (const name of ns) (messages as Record<string, unknown>)[name] = all[name];
 
-  return (
-    <I18nProvider locale={locale} messages={messages}>
-      {children}
-    </I18nProvider>
-  );
+    return (
+        <I18nProvider locale={locale} messages={messages}>
+            {children}
+        </I18nProvider>
+    );
 }

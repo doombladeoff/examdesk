@@ -1,6 +1,6 @@
 .workspace {
     width: 100%;
-    max-width: 92rem;
+    max-width: var(--site-max);
     margin-inline: auto;
 }
 
@@ -13,5 +13,8 @@
     .workspace:has([data-nav]) {
         display: grid;
         grid-template-columns: 16.5rem minmax(0, 1fr);
+    }
+    .workspace:has([data-nav][data-collapsed="true"]) {
+        grid-template-columns: 5rem minmax(0, 1fr);
     }
 }

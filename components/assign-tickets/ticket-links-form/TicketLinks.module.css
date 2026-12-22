@@ -61,14 +61,8 @@
     background: var(--tint);
     color: var(--ink);
     cursor: pointer;
-    transition:
-        background-color 0.15s,
-        scale 0.3s var(--ease-spring-snappy);
+    transition: background-color 0.15s;
     -webkit-tap-highlight-color: transparent;
-}
-
-.stepButton:active:not(:disabled) {
-    scale: 0.92;
 }
 
 .stepButton:disabled {
@@ -342,9 +336,6 @@
         transition: none;
     }
 
-    .stepButton:active:not(:disabled) {
-        scale: 1;
-    }
 }
 
 .sharedForm {

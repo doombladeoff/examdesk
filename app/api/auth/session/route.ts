@@ -5,65 +5,67 @@ import { adminDb } from "@/lib/firebase/admin-db";
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/constants";
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null);
-  const idToken = body?.idToken;
+    const body = await request.json().catch(() => null);
+    const idToken = body?.idToken;
 
-  if (typeof idToken !== "string") {
-    return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  }
-
-  const auth = adminAuth();
-
-  try {
-    const decoded = await auth.verifyIdToken(idToken, true);
-
-    if (Date.now() / 1000 - decoded.auth_time > 5 * 60) {
-      return NextResponse.json(
-        { error: "recent_login_required" },
-        { status: 401 },
-      );
+    if (typeof idToken !== "string") {
+        return NextResponse.json({ error: "bad_request" }, { status: 400 });
     }
 
-    // Создаём или обновляем /users/{uid}. Выполняется после ответа:
-    // вход не ждёт запись. Фото и дата первого входа сохраняются здесь,
-    // чтобы страницы не обращались за ними в Firebase Auth.
-    after(async () => {
-      try {
-        const ref = adminDb().collection("users").doc(decoded.uid);
-        const snap = await ref.get();
+    const auth = adminAuth();
 
-        await ref.set(
-          {
-            email: decoded.email ?? "",
-            name: decoded.name ?? "",
-            photoURL: decoded.picture ?? "",
-            lastLoginAt: FieldValue.serverTimestamp(),
-            ...(snap.data()?.createdAt
-              ? {}
-              : { createdAt: FieldValue.serverTimestamp() }),
-          },
-          { merge: true },
-        );
-      } catch (error) {
-        console.error("User save error:", error);
-      }
-    });
+    try {
+        const decoded = await auth.verifyIdToken(idToken, true);
 
-    const sessionCookie = await auth.createSessionCookie(idToken, {
-      expiresIn: SESSION_MAX_AGE_SECONDS * 1000,
-    });
+        if (Date.now() / 1000 - decoded.auth_time > 5 * 60) {
+            return NextResponse.json(
+                { error: "recent_login_required" },
+                { status: 401 },
+            );
+        }
 
-    const response = NextResponse.json({ ok: true });
-    response.cookies.set(SESSION_COOKIE, sessionCookie, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: SESSION_MAX_AGE_SECONDS,
-    });
-    return response;
-  } catch (error) {
-    console.error("Session error:", error);
-    return NextResponse.json({ error: "invalid_token" }, { status: 401 });
-  }
+        // Создаём или обновляем /users/{uid}. Выполняется после ответа:
+        // вход не ждёт запись. Фото и дата первого входа сохраняются здесь,
+        // чтобы страницы не обращались за ними в Firebase Auth.
+        after(async () => {
+            try {
+                const ref = adminDb().collection("users").doc(decoded.uid);
+                const snap = await ref.get();
+
+                await ref.set(
+                    {
+                        email: decoded.email ?? "",
+                        name: decoded.name ?? "",
+                        photoURL: decoded.picture ?? "",
+                        lastLoginAt: FieldValue.serverTimestamp(),
+                        ...(snap.data()?.createdAt
+                            ? {}
+                            : { createdAt: FieldValue.serverTimestamp() }),
+                    },
+                    { merge: true },
+                );
+            }
+            catch (error) {
+                console.error("User save error:", error);
+            }
+        });
+
+        const sessionCookie = await auth.createSessionCookie(idToken, {
+            expiresIn: SESSION_MAX_AGE_SECONDS * 1000,
+        });
+
+        const response = NextResponse.json({ ok: true });
+        response.cookies.set(SESSION_COOKIE, sessionCookie, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/",
+            maxAge: SESSION_MAX_AGE_SECONDS,
+        });
+        return response;
+    }
+    catch (error) {
+        console.error("Session error:", error);
+        return NextResponse.json({ error: "invalid_token" }, { status: 401 });
+    }
 }
