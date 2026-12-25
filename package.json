@@ -22,7 +22,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-pdf": "^11.1.0",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "overrides": {
     "jwks-rsa": {
@@ -31,13 +31,11 @@
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "^6.1.0",
-    "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
-    "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
