@@ -55,6 +55,23 @@
     margin-right: 0.5rem;
 }
 
+/* Архив: под названием студенты и дата */
+.archived {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.restore {
+    margin-right: 0.5rem;
+}
+
+.headActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+}
+
 .error {
     grid-column: 1 / -1;
 }
@@ -92,7 +109,8 @@
         padding: 1rem;
     }
 
-    .toggle {
+    .toggle,
+    .restore {
         flex: 1;
         min-width: 0;
     }

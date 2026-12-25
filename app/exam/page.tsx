@@ -19,9 +19,8 @@ export default async function ExamPage() {
         id: exam.id,
         name: exam.name,
         active: exam.active,
-        deleting: exam.deleting,
         // Идущий экзамен можно только завершить, для этого список не нужен
-        empty: !exam.active && !exam.deleting && !(await hasStudents(exam)),
+        empty: !exam.active && !(await hasStudents(exam)),
     })));
 
     return (

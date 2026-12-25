@@ -10,7 +10,7 @@ import styles from "./admin-home.module.css";
 /** Главная администратора: что идёт прямо сейчас и переход в разделы. */
 export async function AdminHome() {
     const [{ t }, exams] = await Promise.all([getTranslator(), listExams()]);
-    const running = exams.filter(exam => exam.active && !exam.deleting);
+    const running = exams.filter(exam => exam.active);
     const sections = [
         { href: "/exam", icon: ClipboardList, tone: "blue", title: t("home.exams"), hint: t("home.examPageHint") },
         { href: "/exam/tracking", icon: Activity, tone: "orange", title: t("shell.nav.tracking"), hint: t("home.trackingHint") },

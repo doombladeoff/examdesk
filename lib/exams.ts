@@ -6,7 +6,7 @@ import { createTtlCache } from "@/lib/ttl-cache";
 import type { Student } from "@/types/student";
 import { MAX_EMAIL, isExamId, normalizeEmail } from "@/utils/exam-validation";
 
-export type Exam = { id: string; name: string; ticketUrl: string; active: boolean; deleting: boolean; createdAt: string | null; studentVersion: string | null; revision: number };
+export type Exam = { id: string; name: string; ticketUrl: string; active: boolean; deleting: boolean; archivedAt: string | null; createdAt: string | null; studentVersion: string | null; revision: number };
 
 function toExam(id: string, data: DocumentData): Exam {
     return {
@@ -15,6 +15,7 @@ function toExam(id: string, data: DocumentData): Exam {
         ticketUrl: typeof data.ticketUrl === "string" ? data.ticketUrl : "",
         active: data.active === true,
         deleting: data.deleting === true,
+        archivedAt: toDate(data.archivedAt)?.toISOString() ?? null,
         createdAt: toDate(data.createdAt)?.toISOString() ?? null,
         studentVersion: typeof data.studentVersion === "string" ? data.studentVersion : null,
         revision: typeof data.revision === "number" ? data.revision : 0,
@@ -26,17 +27,32 @@ export function studentKey(email: string, version?: string | null) {
     return version ? `${version}~${key}` : key;
 }
 
-export async function listExams(): Promise<Exam[]> {
+/** Экзамен в работе: готов, не в архиве и не удаляется. Только с такими можно что-то делать. */
+export function isCurrentExam(data: DocumentData | undefined): data is DocumentData {
+    return data?.ready === true && data.archived !== true && data.deleting !== true;
+}
+
+const newestFirst = (key: "createdAt" | "archivedAt") => (a: Exam, b: Exam) => (b[key] ?? "").localeCompare(a[key] ?? "");
+
+async function readExams(current: boolean) {
     const snap = await adminDb().collection("exam").where("ready", "==", true).get();
-    return snap.docs.map(doc => toExam(doc.id, doc.data()))
-        .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
+    return snap.docs.filter(doc => isCurrentExam(doc.data()) === current).map(doc => toExam(doc.id, doc.data()));
+}
+
+export async function listExams(): Promise<Exam[]> {
+    return (await readExams(true)).sort(newestFirst("createdAt"));
+}
+
+/** Архив. Сюда же попадают экзамены, удаление которых прервалось: его можно повторить. */
+export async function listArchivedExams(): Promise<Exam[]> {
+    return (await readExams(false)).sort(newestFirst("archivedAt"));
 }
 
 export async function findExam(id: string): Promise<Exam | null> {
     if (!isExamId(id)) return null;
     const doc = await adminDb().collection("exam").doc(id).get();
     const data = doc.data();
-    return data?.ready === true && data.deleting !== true ? toExam(doc.id, data) : null;
+    return isCurrentExam(data) ? toExam(doc.id, data) : null;
 }
 
 /**
@@ -92,7 +108,7 @@ export async function findExamStudent(id: string, email: string): Promise<{ exam
 
 export async function listStudentExams(email: string): Promise<Exam[]> {
     if (!email || email.length > MAX_EMAIL) return [];
-    const exams = (await listExams()).filter(exam => !exam.deleting);
+    const exams = await listExams();
     if (!exams.length) return [];
     const db = adminDb();
     const docs = await db.getAll(...exams.map(exam =>
@@ -111,12 +127,16 @@ export async function hasStudents(exam: Pick<Exam, "id" | "studentVersion">) {
     return !(await examStudents(exam.id, exam.studentVersion).limit(1).select().get()).empty;
 }
 
+export async function countStudents(exam: Pick<Exam, "id" | "studentVersion">) {
+    return (await examStudents(exam.id, exam.studentVersion).count().get()).data().count;
+}
+
 export async function getExamForEditing(id: string) {
     if (!isExamId(id)) return null;
     const ref = adminDb().collection("exam").doc(id);
     const doc = await ref.get();
     const data = doc.data();
-    if (data?.ready !== true || data.deleting === true) return null;
+    if (!isCurrentExam(data)) return null;
     const exam = toExam(id, data);
     const snapshot = await examStudents(id, exam.studentVersion).get();
     const students = snapshot.docs.filter(d => exam.studentVersion ? true : !d.data().version).map((d) => {

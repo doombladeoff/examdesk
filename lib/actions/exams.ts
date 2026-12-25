@@ -4,7 +4,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { assertAdmin } from "@/lib/auth";
-import { examStudents, forgetLiveExam, studentKey } from "@/lib/exams";
+import { examStudents, forgetLiveExam, isCurrentExam, studentKey } from "@/lib/exams";
 import { deleteByQuery, writeInBatches } from "@/lib/firebase/batch";
 import { getTicketCount } from "@/lib/ticket-pdf";
 import { getDriveFileId, parseTicketLink } from "@/lib/ticketPreview";
@@ -16,6 +16,7 @@ import { randomUUID } from "node:crypto";
 function refreshExam(id?: string) {
     if (id) forgetLiveExam(id);
     revalidatePath("/exam");
+    revalidatePath("/exam/archive");
     revalidatePath("/");
     revalidatePath("/student/exam/[id]", "page");
 }
@@ -102,7 +103,7 @@ export async function editExam(id: string, revision: number, name: string, ticke
         await writeInBatches(db, staged, (batch, { student, doc }) => batch.set(doc, { ...student, version }));
         previousVersion = await db.runTransaction(async (tx) => {
             const data = (await tx.get(ref)).data();
-            if (data?.ready !== true || data.deleting === true || (data.revision ?? 0) !== revision) throw new Error("Exam changed");
+            if (!isCurrentExam(data) || (data.revision ?? 0) !== revision) throw new Error("Exam changed");
             tx.update(ref, {
                 name: name.trim(),
                 ticketUrl: ticketUrl.trim(),
@@ -144,7 +145,7 @@ export async function copyExam(id: string, name: string) {
     if (!isExamId(id)) throw new Error("Invalid request");
     const db = adminDb();
     const source = (await db.collection("exam").doc(id).get()).data();
-    if (source?.ready !== true || source.deleting === true) throw new Error("Exam not found");
+    if (!isCurrentExam(source)) throw new Error("Exam not found");
     validateMetadata(name, source.ticketUrl);
     await db.collection("exam").add({
         name: name.trim(),
@@ -163,7 +164,7 @@ export async function setExamStatus(id: string, active: boolean) {
     const ref = db.collection("exam").doc(id);
     await db.runTransaction(async (tx) => {
         const data = (await tx.get(ref)).data();
-        if (data?.ready !== true || data.deleting === true) throw new Error("Exam not found");
+        if (!isCurrentExam(data)) throw new Error("Exam not found");
         // Кнопка в списке уже недоступна, но список мог измениться в другой вкладке
         if (active && (await tx.get(examStudents(id, data.studentVersion).limit(1))).empty) throw new Error("Exam has no students");
         tx.update(ref, { active, [active ? "startedAt" : "finishedAt"]: FieldValue.serverTimestamp() });
@@ -171,6 +172,40 @@ export async function setExamStatus(id: string, active: boolean) {
     refreshExam(id);
 }
 
+/** Убирает экзамен из работы: студенты его больше не видят, список и PDF сохраняются. */
+export async function archiveExam(id: string) {
+    await assertAdmin();
+    if (!isExamId(id)) throw new Error("Invalid request");
+    const db = adminDb();
+    const ref = db.collection("exam").doc(id);
+    await db.runTransaction(async (tx) => {
+        const data = (await tx.get(ref)).data();
+        if (!isCurrentExam(data)) throw new Error("Exam not found");
+        tx.update(ref, {
+            archived: true,
+            archivedAt: FieldValue.serverTimestamp(),
+            active: false,
+            ...(data.active === true ? { finishedAt: FieldValue.serverTimestamp() } : {}),
+        });
+    });
+    refreshExam(id);
+}
+
+/** Возвращает экзамен из архива остановленным, даже если его убрали во время работы. */
+export async function restoreExam(id: string) {
+    await assertAdmin();
+    if (!isExamId(id)) throw new Error("Invalid request");
+    const db = adminDb();
+    const ref = db.collection("exam").doc(id);
+    await db.runTransaction(async (tx) => {
+        const data = (await tx.get(ref)).data();
+        if (data?.archived !== true || data.deleting === true) throw new Error("Exam not found");
+        tx.update(ref, { archived: false, archivedAt: null });
+    });
+    refreshExam(id);
+}
+
+/** Удаляет навсегда. Только из архива: экзамен в работе сначала переносят туда. */
 export async function deleteExam(id: string) {
     await assertAdmin();
     if (!isExamId(id)) throw new Error("Invalid request");
@@ -179,7 +214,7 @@ export async function deleteExam(id: string) {
     const exists = await db.runTransaction(async (tx) => {
         const doc = await tx.get(ref);
         if (!doc.exists) return false;
-        if (doc.data()?.ready !== true) throw new Error("Exam not found");
+        if (doc.data()?.ready !== true || isCurrentExam(doc.data())) throw new Error("Exam is not archived");
         tx.update(ref, { deleting: true, active: false });
         return true;
     });
