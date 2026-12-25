@@ -19,6 +19,7 @@
 .chevron { width: 1.125rem; height: 1.125rem; transition: transform 160ms ease; }
 .toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
 .tableScroll {
+    container-type: inline-size;
     overflow-x: auto;
     border: 1px solid var(--panel-line);
     border-radius: var(--radius-lg);
@@ -48,6 +49,10 @@
 .absence[data-long] { color: var(--warn); font-weight: 600; }
 .when { white-space: nowrap; }
 .table td { height: 4.25rem; box-sizing: border-box; }
+/* Высота десяти строк: таблица не прыгает, когда загрузка закончилась или пришло первое событие. */
+.table .emptyCell { height: 42.5rem; padding: 0; }
+/* На телефоне таблица шире экрана, а сообщение остаётся по центру видимой части. */
+.emptyContent { position: sticky; left: 0; width: 100cqi; }
 .placeholder span {
     display: block;
     width: min(7rem, 85%);
@@ -68,7 +73,6 @@
     font-size: var(--text-md);
     font-variant-numeric: tabular-nums;
 }
-.state { padding: 1.5rem 1.25rem; border: 1px solid var(--panel-line); border-radius: var(--radius-lg); background: var(--panel); }
 @media (hover: hover) {
     .row:hover { background: var(--tint); }
     .name:hover { color: var(--accent); }

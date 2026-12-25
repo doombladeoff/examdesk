@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/actions/button";
 import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
 import { useEffect, useId, useState, useTransition } from "react";
-import { Activity, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock3, Hourglass, Trash2, UserRound } from "lucide-react";
+import { Activity, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock3, CloudOff, Hourglass, Trash2, UserRound } from "lucide-react";
 import { Dialog, DialogActions } from "@/components/ui/overlay/dialog";
+import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { FormError } from "@/components/ui/forms/form-error";
 import { useI18n } from "@/i18n/client";
 import type { LeaveEvent } from "@/types/leave-event";
@@ -42,6 +43,9 @@ export function LeaveEventsList() {
     const pages = Math.max(1, Math.ceil(events.length / PAGE_SIZE));
     const currentPage = Math.min(page, pages);
     const visibleEvents = events.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    const loading = events.length === 0 && status !== "ready" && status !== "error";
+    /** Полосы-заглушки читаются как загрузка, поэтому без событий вместо них сообщение. */
+    const empty = events.length === 0 && !loading;
     const panelId = useId();
     const titleId = useId();
 
@@ -92,19 +96,7 @@ export function LeaveEventsList() {
             </div>
 
             <div id={panelId} hidden={!open}>
-                {events.length === 0
-                    ? (
-                            <div className={styles.state} role="status">
-                                <Typography type="body-sm" color="muted">
-                                    {status === "error"
-                                        ? t("shell.alerts.listError")
-                                        : status === "ready"
-                                            ? t("shell.alerts.listEmpty")
-                                            : t("shell.alerts.listLoading")}
-                                </Typography>
-                            </div>
-                        )
-                    : null}
+                {loading && <span className="sr-only" role="status">{t("shell.alerts.listLoading")}</span>}
                 <div className={styles.tableScroll}>
                     <table className={styles.table} aria-labelledby={titleId}>
                         <thead>
@@ -143,7 +135,19 @@ export function LeaveEventsList() {
                         </thead>
                         <tbody>
                             {visibleEvents.map(event => <Row key={event.id} event={event} now={now} />)}
-                            {Array.from({ length: PAGE_SIZE - visibleEvents.length }, (_, index) => (
+                            {empty && (
+                                <tr>
+                                    <td colSpan={5} className={styles.emptyCell}>
+                                        <div className={styles.emptyContent}>
+                                            <EmptyState
+                                                icon={status === "error" ? CloudOff : Activity}
+                                                title={t(status === "error" ? "shell.alerts.listError" : "shell.alerts.listEmpty")}
+                                            />
+                                        </div>
+                                    </td>
+                                </tr>
+                            )}
+                            {!empty && Array.from({ length: PAGE_SIZE - visibleEvents.length }, (_, index) => (
                                 <tr key={`empty-${index}`} className={styles.placeholder} aria-hidden="true">
                                     <td>
                                         <span />
