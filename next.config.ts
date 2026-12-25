@@ -17,9 +17,9 @@ const nextConfig: NextConfig = {
         }
         return config;
     },
-    serverExternalPackages: ["firebase-admin", "xlsx"],
+    serverExternalPackages: ["firebase-admin"],
     experimental: {
-        serverActions: { bodySizeLimit: "12mb" },
+        serverActions: { bodySizeLimit: "4mb" },
         staleTimes: {
             dynamic: 30, // секунд: повторный переход на уже открытый раздел идёт без запроса
         },
