@@ -151,7 +151,7 @@
     .nav[data-collapsed="true"] .signOut span { display: none; }
 }
 @media (max-width: 48rem) {
-    .nav { margin: 0.75rem 1rem; padding: 0.5rem; border-radius: var(--radius-lg); }
+    .nav { margin: 0.75rem var(--page-pad); padding: 0.5rem; border-radius: var(--radius-lg); }
     .mobileToggle {
         display: flex;
         align-items: center;
