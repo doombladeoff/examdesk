@@ -37,6 +37,25 @@ export function toDate(value: unknown): Date | null {
     return null;
 }
 
+const unitFormats = new Map<string, Intl.NumberFormat>();
+
+function formatUnit(value: number, unit: "hour" | "minute" | "second", locale: Locale) {
+    const key = `${locale}|${unit}`;
+    let format = unitFormats.get(key);
+    if (!format) unitFormats.set(key, (format = new Intl.NumberFormat(INTL_TAG[locale], { style: "unit", unit, unitDisplay: "short" })));
+    return format.format(value);
+}
+
+/** «15 с», «2 мин 15 с», «1 ч 5 мин». Меньше секунды считается секундой. */
+export function formatDuration(ms: number, locale: Locale) {
+    const total = Math.max(1, Math.round(ms / 1000));
+    const [hours, minutes, seconds] = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60];
+    const parts: [number, "hour" | "minute" | "second"][] = hours
+        ? [[hours, "hour"], [minutes, "minute"]]
+        : [[minutes, "minute"], [seconds, "second"]];
+    return parts.filter(([value]) => value > 0).map(([value, unit]) => formatUnit(value, unit, locale)).join(" ");
+}
+
 const relativeFormats = new Map<Locale, Intl.RelativeTimeFormat>();
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [

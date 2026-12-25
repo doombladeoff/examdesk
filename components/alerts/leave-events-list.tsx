@@ -4,18 +4,20 @@ import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
 import { useEffect, useId, useState, useTransition } from "react";
-import { Activity, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock3, Trash2, UserRound } from "lucide-react";
+import { Activity, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock3, Hourglass, Trash2, UserRound } from "lucide-react";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { FormError } from "@/components/ui/form-error";
 import { useI18n } from "@/i18n/client";
 import type { LeaveEvent } from "@/types/leave-event";
 import { LocalTime } from "@/components/ui/local-time";
 import { clearLeaveEvents } from "@/lib/actions/leave-events";
-import { formatRelative } from "@/utils/date";
+import { formatDuration, formatRelative } from "@/utils/date";
 import { dropLeaveEvents, useLeaveFeed } from "./leave-store";
 import styles from "./leave-events-list.module.css";
 
 const PAGE_SIZE = 10;
+/** С такой длительности уход выделяется в списке. */
+const LONG_ABSENCE_MS = 30_000;
 
 /** Время для подписей «5 минут назад»: обновляется само, не только при новом событии. */
 function useNow(intervalMs: number) {
@@ -127,6 +129,12 @@ export function LeaveEventsList() {
                                 </th>
                                 <th scope="col">
                                     <span className={styles.columnTitle}>
+                                        <Hourglass aria-hidden />
+                                        {t("shell.alerts.absence")}
+                                    </span>
+                                </th>
+                                <th scope="col">
+                                    <span className={styles.columnTitle}>
                                         <Clock3 aria-hidden />
                                         {t("shell.alerts.time")}
                                     </span>
@@ -141,6 +149,7 @@ export function LeaveEventsList() {
                                         <span />
                                         <span />
                                     </td>
+                                    <td><span /></td>
                                     <td><span /></td>
                                     <td><span /></td>
                                     <td>
@@ -204,6 +213,16 @@ export function LeaveEventsList() {
     );
 }
 
+/** Секундная потеря фокуса не должна выглядеть так же, как несколько минут в другой вкладке. */
+function Absence({ event }: { event: LeaveEvent }) {
+    const { t, locale } = useI18n();
+    if (event.returnedAt === undefined) return <td className={styles.absence}>—</td>;
+    if (event.returnedAt === null) return <td className={styles.absence} data-long>{t("shell.alerts.notReturned")}</td>;
+
+    const ms = Date.parse(event.returnedAt) - Date.parse(event.at);
+    return <td className={styles.absence} data-long={ms >= LONG_ABSENCE_MS || undefined}>{formatDuration(ms, locale)}</td>;
+}
+
 function Row({ event, now }: { event: LeaveEvent; now: number }) {
     const { t, locale } = useI18n();
     const name = event.name || t("shell.alerts.unnamed");
@@ -227,6 +246,7 @@ function Row({ event, now }: { event: LeaveEvent; now: number }) {
             </td>
             <td className={styles.exam}>{event.examName || "—"}</td>
             <td className={styles.reason}>{t(`shell.alerts.reasons.${event.reason}`)}</td>
+            <Absence event={event} />
             <td className={styles.when}>
                 <LocalTime iso={event.at} seconds className={styles.time} />
                 <span className={styles.ago}>

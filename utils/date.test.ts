@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateTime, formatRelative, toDate } from "./date";
+import { formatDateTime, formatDuration, formatRelative, toDate } from "./date";
 
 describe("formatDateTime", () => {
     const iso = "2026-12-25T16:31:05.000Z";
@@ -28,4 +28,14 @@ it("toDate accepts timestamps, strings and numbers", () => {
     expect(toDate("1970-01-01T00:00:00Z")).toEqual(date);
     expect(toDate("nope")).toBeNull();
     expect(toDate(null)).toBeNull();
+});
+
+it.each([
+    [200, "1 с"],
+    [15_000, "15 с"],
+    [120_000, "2 мин"],
+    [135_400, "2 мин 15 с"],
+    [3_900_000, "1 ч 5 мин"],
+])("formatDuration turns %i ms into «%s»", (ms, text) => {
+    expect(formatDuration(ms, "ru").replace(/\s/g, " ")).toBe(text);
 });

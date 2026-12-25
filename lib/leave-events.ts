@@ -27,24 +27,25 @@ function toEvent(id: string, data: DocumentData): LeaveEvent | null {
             typeof data.ticketNumber === "number" ? data.ticketNumber : null,
         reason: data.reason,
         at: at.toISOString(),
+        returnedAt: data.returnedAt === undefined ? undefined : toDate(data.returnedAt)?.toISOString() ?? null,
     };
 }
 
 /**
  * Лента для администратора, новые сверху. Без since: последние события.
- * С since: только то, что новее этого времени (клиент передаёт курсор с запасом
+ * С since: только новые уходы и возвращения после этого времени (клиент передаёт курсор с запасом
  * и убирает повторы по id).
  */
 export async function listLeaveEvents(since?: Date): Promise<LeaveEvent[]> {
-    let query = adminDb()
-        .collection(LEAVE_COLLECTION)
-        .orderBy("at", "desc")
-        .limit(since ? POLL_PAGE : FIRST_PAGE);
+    const collection = adminDb().collection(LEAVE_COLLECTION);
+    const snaps = since
+        ? await Promise.all(["at", "returnedAt"].map(field =>
+                collection.where(field, ">", Timestamp.fromDate(since)).orderBy(field, "desc").limit(POLL_PAGE).get()))
+        : [await collection.orderBy("at", "desc").limit(FIRST_PAGE).get()];
 
-    if (since) query = query.where("at", ">", Timestamp.fromDate(since));
-
-    const snap = await query.get();
-    const events = snap.docs
+    // Короткий уход попадает в оба запроса
+    const docs = new Map(snaps.flatMap(snap => snap.docs).map(doc => [doc.id, doc]));
+    const events = [...docs.values()]
         .map(doc => toEvent(doc.id, doc.data()))
         .filter((e): e is LeaveEvent => e !== null);
 

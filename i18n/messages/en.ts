@@ -60,6 +60,8 @@ export const en: Messages = {
             student: "Student",
             exam: "Exam",
             reason: "Reason",
+            absence: "Away for",
+            notReturned: "Not back",
             clearLog: "Clear log",
             clearTitle: "Clear the event log?",
             clearDescription: "All log entries will be deleted. This cannot be undone.",

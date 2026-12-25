@@ -44,6 +44,8 @@
 .sub, .reason, .ago { color: var(--muted); font-size: var(--text-sm); }
 .exam { color: var(--ink); font-size: var(--text-md); }
 .time { display: block; color: var(--ink); font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+.absence { color: var(--muted); font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+.absence[data-long] { color: var(--warn); font-weight: 600; }
 .when { white-space: nowrap; }
 .table td { height: 4.25rem; box-sizing: border-box; }
 .placeholder span {
@@ -73,7 +75,7 @@
 }
 @media (max-width: 40rem) {
     .table th, .table td { padding: 0.625rem 0.75rem; }
-    .table { min-width: 32rem; }
+    .table { min-width: 42rem; }
 }
 @media (prefers-reduced-motion: reduce) {
     .chevron { transition: none; }

@@ -63,6 +63,8 @@ export const uk = {
             student: "Студент",
             exam: "Іспит",
             reason: "Причина",
+            absence: "Відсутність",
+            notReturned: "Не повернувся",
             clearLog: "Очистити журнал",
             clearTitle: "Очистити журнал подій?",
             clearDescription: "Усі записи журналу буде видалено. Цю дію неможливо скасувати.",

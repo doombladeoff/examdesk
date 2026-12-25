@@ -61,6 +61,8 @@ export const ru: Messages = {
             student: "Студент",
             exam: "Экзамен",
             reason: "Причина",
+            absence: "Отсутствие",
+            notReturned: "Не вернулся",
             clearLog: "Очистить журнал",
             clearTitle: "Очистить журнал событий?",
             clearDescription: "Все записи журнала будут удалены. Это действие нельзя отменить.",

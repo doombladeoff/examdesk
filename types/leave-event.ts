@@ -31,4 +31,6 @@ export type LeaveEvent = {
     reason: LeaveReason;
     /** Время на сервере, ISO. */
     at: string;
+    /** Когда вернулся. null: ещё не вернулся; undefined: запись сделана до того, как это стали сохранять. */
+    returnedAt?: string | null;
 };

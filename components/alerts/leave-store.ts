@@ -44,6 +44,13 @@ function setFeed(next: LeaveFeed) {
     for (const listener of listeners) listener();
 }
 
+/** Новые записи добавляются, известные заменяются свежей версией. */
+export function mergeLeaveEvents(known: LeaveEvent[], incoming: LeaveEvent[]) {
+    const byId = new Map(known.map(e => [e.id, e]));
+    for (const event of incoming) byId.set(event.id, event);
+    return [...byId.values()];
+}
+
 async function poll() {
     if (inFlight) return;
     inFlight = true;
@@ -69,11 +76,16 @@ async function poll() {
         if (started !== generation) return; // курсор не сдвинут, следующий опрос всё догонит
         failures = 0;
 
-        const fresh = events.filter(e => !seen.has(e.id));
-        for (const e of fresh) seen.add(e.id);
-        for (const e of events) if (e.at > cursor) cursor = e.at;
+        // Возвращение приходит как та же запись с заполненным returnedAt. Если самой записи
+        // в ленте нет, она старая: в список попадёт, но это не повод для уведомления
+        const since = new Date(Date.parse(cursor) - OVERLAP_MS).toISOString();
+        const fresh = events.filter(e => !seen.has(e.id) && e.at > since);
+        for (const e of events) {
+            seen.add(e.id);
+            for (const time of [e.at, e.returnedAt]) if (time && time > cursor) cursor = time;
+        }
 
-        const merged = [...fresh, ...feed.events]
+        const merged = mergeLeaveEvents(feed.events, events)
             .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
             .slice(0, MAX_EVENTS);
 
