@@ -19,6 +19,7 @@
     .workspace:has([data-nav]) {
         display: grid;
         grid-template-columns: 16.5rem minmax(0, 1fr);
+        padding-left: env(safe-area-inset-left, 0px);
     }
     .workspace:has([data-nav][data-collapsed="true"]) {
         grid-template-columns: 5rem minmax(0, 1fr);

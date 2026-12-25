@@ -6,7 +6,7 @@
 
 .region {
     position: fixed;
-    right: 1rem;
+    right: max(1rem, env(safe-area-inset-right, 0px));
     bottom: 1rem;
     z-index: 60; /* выше панели действий и меню */
     display: grid;
