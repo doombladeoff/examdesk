@@ -138,7 +138,7 @@ const summaries = createTtlCache<StudentsSummary>({ ttlMs: 60 * 60_000 });
 
 export async function getStudentsSummary({ id, studentVersion }: Pick<Exam, "id" | "studentVersion">): Promise<StudentsSummary> {
     const summary = await summaries.get(`${id}/${studentVersion ?? ""}`, async () => {
-        const snap = await examStudents(id, studentVersion).select("group", "ticketNumber").get();
+        const snap = await examStudents(id, studentVersion).select("name", "email", "group", "ticketNumber").get();
         return summarizeStudents(snap.docs.map(doc => doc.data()));
     });
     return summary ?? summarizeStudents([]);
