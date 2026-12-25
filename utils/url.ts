@@ -17,3 +17,8 @@ export function getHostname(value: string) {
         return null;
     }
 }
+
+/** Разрешаем только внутренние пути, чтобы не получить open redirect. */
+export function safeNextPath(next: string | undefined, fallback = "/") {
+    return next && /^\/(?![/\\])[\w\-/?=&%.]*$/.test(next) ? next : fallback;
+}

@@ -24,6 +24,6 @@ describe("parseAnswerRows", () => {
     });
 
     it("drops rows with neither a name nor an email", () => {
-        expect(parseAnswerRows([{ "Вибір": "3" }, {}])).toEqual([]);
+        expect(parseAnswerRows([{ Вибір: "3" }, {}])).toEqual([]);
     });
 });
