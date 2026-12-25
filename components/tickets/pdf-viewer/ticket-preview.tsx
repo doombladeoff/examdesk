@@ -10,14 +10,13 @@ import { cn } from "@/utils/cn";
 import styles from "./pdf-viewer.module.css";
 
 type Props = {
-    /** Id файла в Google Drive: ключ кеша, при смене ссылки браузер берёт новый PDF. */
-    fileId: string;
+    /** Отпечаток ссылки и номера билета: когда он меняется, PDF загружается заново. */
+    version: string;
     /** Id документа студента. Нужен только администратору; у студента свой билет. */
     uid?: string;
     examId?: string;
     /** Загружать сразу, без ожидания прокрутки (студент уже нажал «Открыть билет»). */
     immediate?: boolean;
-    pageNumber?: number;
     allowOpenExternal?: boolean;
     onOpenExternal?: () => void;
 };
@@ -104,7 +103,7 @@ const PdfViewer = dynamic(() => import("./pdf-viewer"), {
  * Запаса (rootMargin) нет намеренно: на типичном экране заголовок блока
  * выглядывает из-под первого экрана, и с запасом загрузка стартовала бы сразу.
  */
-export default function TicketPreview({ fileId, uid, examId, immediate, pageNumber, allowOpenExternal, onOpenExternal }: Props) {
+export default function TicketPreview({ version, uid, examId, immediate, allowOpenExternal, onOpenExternal }: Props) {
     const { t } = useI18n();
     const [load, setLoad] = useState(Boolean(immediate));
     const ref = useRef<HTMLDivElement>(null);
@@ -122,7 +121,7 @@ export default function TicketPreview({ fileId, uid, examId, immediate, pageNumb
         return () => observer.disconnect();
     }, [load]);
 
-    const params = new URLSearchParams({ v: fileId });
+    const params = new URLSearchParams();
     if (uid) params.set("uid", uid);
     if (examId) params.set("examId", examId);
 
@@ -134,7 +133,7 @@ export default function TicketPreview({ fileId, uid, examId, immediate, pageNumb
                             failedText={t("profile.preview.failed")}
                             retryText={t("profile.preview.retry")}
                         >
-                            <PdfViewer key={`${fileId}:${pageNumber}`} src={`/api/ticket-pdf?${params}`} pageNumber={pageNumber} allowOpenExternal={allowOpenExternal} onOpenExternal={onOpenExternal} />
+                            <PdfViewer key={version} src={`/api/ticket-pdf?${params}`} allowOpenExternal={allowOpenExternal} onOpenExternal={onOpenExternal} />
                         </PreviewBoundary>
                     )
                 : (

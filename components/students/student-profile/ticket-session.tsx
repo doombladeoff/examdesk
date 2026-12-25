@@ -84,13 +84,7 @@ export function OpenTicketButton({ disabled = false }: { disabled?: boolean }) {
  * Предпросмотр билета для студента. С момента открытия включается контроль окна.
  * Кнопка «Открыть в новой вкладке» здесь же: если PDF не загрузится, билет всё равно доступен.
  */
-export function StudentPreview({
-    fileId,
-    pageNumber,
-}: {
-    fileId: string;
-    pageNumber: number;
-}) {
+export function StudentPreview({ version }: { version: string }) {
     const { t } = useI18n();
     const { opened, nonce } = useTicketSession();
     const { canOpen, examId } = useExamAvailability();
@@ -121,7 +115,7 @@ export function StudentPreview({
             </div>
 
             <Typography type="body" className={styles.notice}>{t("profile.exam.notice")}</Typography>
-            <TicketPreview fileId={fileId} examId={examId} pageNumber={pageNumber} immediate allowOpenExternal={canOpen} onOpenExternal={canOpen ? reportExternal : undefined} />
+            <TicketPreview version={version} examId={examId} immediate allowOpenExternal={canOpen} onOpenExternal={canOpen ? reportExternal : undefined} />
         </section>
     );
 }

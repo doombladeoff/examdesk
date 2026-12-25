@@ -2,15 +2,19 @@ import { getSession, getVerifiedSession, verifiedEmail } from "@/lib/session";
 import { getDriveFileId } from "@/lib/ticketPreview";
 import { getUserTicket } from "@/lib/user-ticket";
 import { findExamStudent } from "@/lib/exams";
+import { TICKET_PREVIEW_HEADER } from "@/lib/constants";
+import { getTicketPage } from "@/lib/ticket-pdf";
 
 /**
- * PDF билета через сервер (Google Drive не отдаёт файл в обход CORS).
+ * PDF билета через сервер: в ответе только страница с номером билета, а не весь файл.
+ * Адрес исходного файла браузеру не сообщается. Открыть маршрут как ссылку нельзя.
  * Без параметров: билет самого пользователя.
  * ?uid=<id документа>: билет этого студента, только для администратора
- * (с проверкой отзыва сессии). ?v=<id файла> нужен только как ключ кеша:
- * при смене ссылки адрес меняется, и браузер не показывает старый PDF.
+ * (с проверкой отзыва сессии).
  */
 export async function GET(request: Request) {
+    if (!request.headers.has(TICKET_PREVIEW_HEADER)) return new Response(null, { status: 403 });
+
     const params = new URL(request.url).searchParams;
     const uid = params.get("uid");
     const examId = params.get("examId");
@@ -35,17 +39,20 @@ export async function GET(request: Request) {
     }
 
     const id = getDriveFileId(ticket?.ticketUrl);
-    if (!id) return new Response(null, { status: 404 });
+    const number = ticket?.ticketNumber;
+    if (!id || number == null) return new Response(null, { status: 404 });
 
-    const res = await fetch(
-        `https://drive.google.com/uc?export=download&id=${id}`,
-        { cache: "no-store" },
-    );
-    if (!res.ok || res.headers.get("content-type")?.includes("text/html")) {
+    let page;
+    try {
+        page = await getTicketPage(id, number);
+    }
+    catch (error) {
+        console.error("Не удалось подготовить билет:", error);
         return new Response(null, { status: 502 });
     }
+    if (!page) return new Response(null, { status: 404 });
 
-    return new Response(res.body, {
+    return new Response(Buffer.from(page), {
         headers: {
             "Content-Type": "application/pdf",
             "Content-Disposition": "inline",

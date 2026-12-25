@@ -2,9 +2,10 @@
 
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { ExternalLink, FileWarning, Maximize2, Minimize2 } from "lucide-react";
+import { TICKET_PREVIEW_HEADER } from "@/lib/constants";
 import { createPreviewPdf } from "@/lib/preview-pdf";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/utils/cn";
@@ -15,9 +16,9 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
     import.meta.url,
 ).toString();
 
-export default function PdfViewer({ src, pageNumber = 1, allowOpenExternal, onOpenExternal }: {
+/** Показывает билет: сервер присылает PDF из одной страницы, 404 значит, что страницы с этим номером нет. */
+export default function PdfViewer({ src, allowOpenExternal, onOpenExternal }: {
     src: string;
-    pageNumber?: number;
     allowOpenExternal?: boolean;
     onOpenExternal?: () => void;
 }) {
@@ -32,15 +33,14 @@ export default function PdfViewer({ src, pageNumber = 1, allowOpenExternal, onOp
     const [rendered, setRendered] = useState(false);
     const [opening, setOpening] = useState(false);
     const [openError, setOpenError] = useState(false);
-    const [pageCount, setPageCount] = useState<number | null>(null);
+    const [missingPage, setMissingPage] = useState(false);
     const [loadFailed, setLoadFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
-    const validNumber = Number.isSafeInteger(pageNumber) && pageNumber > 0;
-    const missingPage = !validNumber || (pageCount !== null && pageNumber > pageCount);
+    // Тот же объект между рендерами: иначе файл загружался бы заново
+    const file = useMemo(() => ({ url: src, httpHeaders: { [TICKET_PREVIEW_HEADER]: "1" } }), [src]);
 
     function retry() {
         setLoadFailed(false);
-        setPageCount(null);
         setRendered(false);
         dimensions.current = null;
         setAttempt(value => value + 1);
@@ -124,7 +124,8 @@ export default function PdfViewer({ src, pageNumber = 1, allowOpenExternal, onOp
             </div>
             {openError && <Typography type="body" role="alert" className="form-error">{t("profile.preview.openError")}</Typography>}
 
-            {loadFailed
+            {missingPage && <TicketError message={t("profile.preview.ticketError")} />}
+            {!missingPage && (loadFailed
                 ? (
                         <div role="alert" className={styles.pageError}>
                             <span className={styles.errorIcon} aria-hidden><FileWarning size={30} strokeWidth={1.7} /></span>
@@ -135,40 +136,36 @@ export default function PdfViewer({ src, pageNumber = 1, allowOpenExternal, onOp
                 : (
                         <Document
                             key={attempt}
-                            file={src}
-                            onLoadSuccess={pdf => setPageCount(pdf.numPages)}
-                            onLoadError={() => setLoadFailed(true)}
+                            file={file}
+                            onLoadError={(error) => {
+                                if ((error as { status?: number }).status === 404) setMissingPage(true);
+                                else setLoadFailed(true);
+                            }}
                             loading={t("profile.preview.loading")}
                             error={null}
                         >
-                            {missingPage
-                                ? <TicketError message={t("profile.preview.ticketError")} />
-                                : pageCount === null
-                                    ? null
-                                    : (
-                                            <div ref={pageRef}>
-                                                <Page
-                                                    pageNumber={pageNumber}
-                                                    onLoadSuccess={(page) => {
-                                                        const size = page.getViewport({ scale: 1 });
-                                                        dimensions.current = size;
-                                                        setAspectRatio(size.width / size.height);
-                                                    }}
-                                                    onRenderSuccess={() => setRendered(true)}
-                                                    onLoadError={() => setLoadFailed(true)}
-                                                    onRenderError={() => setLoadFailed(true)}
-                                                    devicePixelRatio={Math.min(typeof window === "undefined" ? 1 : window.devicePixelRatio || 1, 2)}
-                                                    width={(full
-                                                        ? Math.max(1, Math.min(width, 1100, (viewportHeight - 112) * aspectRatio))
-                                                        : Math.min(width, 700)) || undefined}
-                                                    className={styles.page}
-                                                    renderTextLayer={false}
-                                                    renderAnnotationLayer={false}
-                                                />
-                                            </div>
-                                        )}
+                            <div ref={pageRef}>
+                                <Page
+                                    pageNumber={1}
+                                    onLoadSuccess={(page) => {
+                                        const size = page.getViewport({ scale: 1 });
+                                        dimensions.current = size;
+                                        setAspectRatio(size.width / size.height);
+                                    }}
+                                    onRenderSuccess={() => setRendered(true)}
+                                    onLoadError={() => setLoadFailed(true)}
+                                    onRenderError={() => setLoadFailed(true)}
+                                    devicePixelRatio={Math.min(typeof window === "undefined" ? 1 : window.devicePixelRatio || 1, 2)}
+                                    width={(full
+                                        ? Math.max(1, Math.min(width, 1100, (viewportHeight - 112) * aspectRatio))
+                                        : Math.min(width, 700)) || undefined}
+                                    className={styles.page}
+                                    renderTextLayer={false}
+                                    renderAnnotationLayer={false}
+                                />
+                            </div>
                         </Document>
-                    )}
+                    ))}
         </div>
     );
 }

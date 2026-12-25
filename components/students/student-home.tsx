@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Typography } from "@/components/ui/typography";
 import { getTranslator } from "@/i18n/server";
 import { getDriveFileId, parseTicketLink } from "@/lib/ticketPreview";
@@ -12,6 +13,8 @@ export async function StudentHome({ student, ticketHidden = false }: { student: 
     const assigned = student.ticketNumber != null || !!student.choice;
     const link = assigned ? parseTicketLink(student.ticketUrl) : null;
     const fileId = assigned ? getDriveFileId(student.ticketUrl) : null;
+    // Id файла в браузер не передаём: по нему весь файл открывается прямо на Google Drive
+    const version = fileId && createHash("sha256").update(`${fileId}:${student.ticketNumber}`).digest("hex").slice(0, 16);
 
     return (
         <TicketSessionProvider>
@@ -43,7 +46,7 @@ export async function StudentHome({ student, ticketHidden = false }: { student: 
                         )}
             </section>
 
-            {fileId && link && <StudentPreview fileId={fileId} pageNumber={student.ticketNumber ?? 0} />}
+            {version && <StudentPreview version={version} />}
         </TicketSessionProvider>
     );
 }
