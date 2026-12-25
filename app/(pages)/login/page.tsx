@@ -1,10 +1,12 @@
-import { Typography } from "@/components/ui/typography";
 import { redirect } from "next/navigation";
-import { getSession, safeNextPath } from "@/lib/session";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import MotionProvider from "@/components/layout/providers/motion-provider";
+import { LogoMark } from "@/components/ui/logo-mark";
+import { Typography } from "@/components/ui/typography";
 import { Messages } from "@/i18n/messages-provider";
 import { getTranslator } from "@/i18n/server";
+import { getSession } from "@/lib/session";
+import { safeNextPath } from "@/utils/url";
 import styles from "./login.module.css";
 
 type Props = {
@@ -22,15 +24,14 @@ export default async function LoginPage({ searchParams }: Props) {
     return (
         <div className={styles.login}>
             <section className={styles.panel} aria-labelledby="login-title">
+                <LogoMark size="lg" />
                 <div className={styles.heading}>
-                    <Typography type="h1" id="login-title">{t("auth.title")}</Typography>
-                    <Typography type="body">{t("auth.lead")}</Typography>
+                    <Typography type="h1" id="login-title" className={styles.title}>{t("auth.introTitle")}</Typography>
+                    <Typography type="body" color="muted" className={styles.lead}>{t("auth.introDescription")}</Typography>
                 </div>
-                <div className={styles.action}>
-                    <Messages ns={["auth"]}>
-                        <MotionProvider><GoogleAuthButton next={target} /></MotionProvider>
-                    </Messages>
-                </div>
+                <Messages ns={["auth"]}>
+                    <MotionProvider><GoogleAuthButton next={target} /></MotionProvider>
+                </Messages>
             </section>
         </div>
     );

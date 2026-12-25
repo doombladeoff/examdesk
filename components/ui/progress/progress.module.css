@@ -27,7 +27,7 @@
 .percent {
     min-width: 3.5ch;
     color: var(--muted);
-    font-size: 0.875rem;
+    font-size: var(--text-md);
     font-variant-numeric: tabular-nums;
     text-align: right;
 }

@@ -16,5 +16,5 @@
 
 .mono {
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
 }

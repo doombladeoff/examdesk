@@ -2,21 +2,30 @@ import type { Messages } from "../types";
 
 export const en: Messages = {
     common: {
+        loading: "Loading…",
         close: "Close",
         closeMessage: "Dismiss message",
         cancel: "Cancel",
         delete: "Delete",
         save: "Save",
-        saved: "Saved",
         clearSearch: "Clear search",
         justNow: "just now",
     },
 
     shell: {
+        skip: "Skip to content",
+        error: {
+            title: "Could not load the page",
+            text: "The database may be unreachable. Please try again.",
+            retry: "Try again",
+        },
+        notFound: {
+            title: "Page not found",
+            text: "Check the address or go back to the home page.",
+            home: "Go to the home page",
+        },
         nav: {
             admin: "Administration",
-            assignAnswers: "Answers spreadsheet",
-            assignLinks: "Ticket links",
             management: "Management",
             menu: "Menu",
             collapse: "Collapse menu",
@@ -25,7 +34,6 @@ export const en: Messages = {
             home: "Home",
             exam: "Exam",
             tracking: "Tracking",
-            assign: "Assign",
             students: "Students",
         },
         theme: {
@@ -56,6 +64,7 @@ export const en: Messages = {
             clearLog: "Clear log",
             clearTitle: "Clear the event log?",
             clearDescription: "All log entries will be deleted. This cannot be undone.",
+            clearError: "Could not clear the log. Please try again.",
             region: "Window switch notifications",
             toastTitle: "A student left the window",
             reasons: {
@@ -79,7 +88,7 @@ export const en: Messages = {
 
     auth: {
         introTitle: "Exam tickets",
-        introDescription: "Sign in to access exams and your tickets.",
+        introDescription: "Sign in with Google to see your exams and open your ticket.",
         title: "Sign in",
         lead: "Sign in with your Google account to continue.",
         button: "Sign in with Google",
@@ -105,6 +114,25 @@ export const en: Messages = {
     },
 
     home: {
+        errorStudentName: "Row {n}: the name is longer than 200 characters.",
+        trackingHint: "Who left the exam window and when",
+        studentName: "Name",
+        studentEmail: "Email",
+        studentTicket: "Ticket",
+        removeStudent: "Remove student {n}",
+        studentsCount: "Students: {n}",
+        examStudentsHint: "Columns: Прізвище, Ім’я, Електронна пошта, Група, Вибір. You can also add students by hand.",
+        examLinkHint: "One PDF for all tickets: the ticket number matches the page number.",
+        errorName: "Enter the exam name.",
+        errorLink: "Enter a full link starting with https://",
+        errorEmail: "Row {n}: the email is not valid.",
+        errorDuplicate: "Row {n}: this email is already in the list.",
+        errorTicket: "Row {n}: the ticket number must be a whole number from 1.",
+        errorFile: "Could not read the spreadsheet. An Excel file with the columns listed above is required.",
+        noExamsHint: "Create the first one: you need a student list and a link to the PDF with tickets.",
+        noExamsStudent: "An exam will appear here once your teacher adds you to it.",
+        runningNow: "Running now",
+        noneRunning: "No exams are running.",
         deleteExam: "Delete exam",
         deleteExamTitle: "Delete exam?",
         deleteExamDescription: "The exam “{name}” and its student list will be deleted. This cannot be undone.",
@@ -121,17 +149,12 @@ export const en: Messages = {
         examLink: "Ticket link",
         examStudents: "Student list",
         examDrop: "Drop an XLSX file or select one",
-        examInvalid: "Check the exam name, link and filled student fields. Emails must be unique and ticket numbers positive.",
         examCreateError: "Could not create the exam. Please try again.",
         noExams: "No exams yet.",
         backExams: "Back to exams",
-        renameExam: "Rename exam",
         examName: "Exam name",
-        examNameSaved: "Saved exam: {name}",
-        examNameRequired: "Save the exam name first.",
         examTitle: "Exam",
-        examPageHint: "Manage the exam and review student window switches.",
-        currentExam: "Current exam",
+        examPageHint: "Create, start and finish exams",
         examActive: "Exam in progress",
         examInactive: "Exam not started",
         startExam: "Start exam",
@@ -139,10 +162,7 @@ export const en: Messages = {
         examError: "Could not save the exam status. Please try again.",
         title: "Personal dashboard",
         adminHeading: "Administrator dashboard",
-        adminIntro: "Manage students and tickets from one dashboard.",
-        adminRole: "Administrator",
         adminTitle: "Administration",
-        assignHint: "Upload answers and assign tickets",
         studentsHint: "View the student list and profiles",
     },
 
@@ -182,15 +202,12 @@ export const en: Messages = {
             retry: "Retry",
             fullscreen: "Full screen",
             ticketError: "Could not retrieve the ticket",
-            pageMissing: "The ticket page does not exist in this PDF.",
             openError: "Could not open the PDF.",
             openExternal: "Open in a new tab",
         },
         exam: {
             notice:
                 "Monitoring is on: if you switch to another window or tab, your teacher will be notified.",
-            warning:
-                "You left the exam window and your teacher has been notified. Switches: {n}.",
         },
         addLink: {
             title: "Ticket link",
@@ -246,7 +263,6 @@ export const en: Messages = {
         selectRow: "Select: {name}",
         columns: {
             student: "Student",
-            email: "Email",
             group: "Group",
             ticket: "Ticket",
             lastLogin: "Last sign-in",
@@ -297,119 +313,8 @@ export const en: Messages = {
         },
     },
 
-    assign: {
-        page: {
-            title: "Assign tickets",
-            step1: {
-                title: "Upload the answers spreadsheet",
-                description:
-                    "An Excel file with the students’ answers. Each student’s chosen ticket and its number are saved by email.",
-            },
-            step2: {
-                title: "Add the ticket PDF link",
-                description: "Enter one Google Drive PDF link. Each student opens the page matching their ticket number.",
-            },
-        },
-        answers: {
-            errXlsx: "An .xlsx file is required. Choose another file.",
-            errNoRows: "No rows with the required columns were found in the file.",
-            errRead: "Could not read the file. Make sure it is not corrupted.",
-            errServer: "The server rejected the request.",
-            denied:
-                "Firestore denied the write: your account has no administrator rights. Check the database rules. Processing stopped.",
-            statRecords: "Records in file",
-            statUpdated: "Updated in database",
-            statMissing: "Not found by email",
-            statErrors: "Write errors",
-            dropTitle: "Upload an Excel file",
-            dropReplace: "Drag another file here to replace it",
-            dropHint: "Drag an .xlsx file here or click to choose",
-            search: "Search by email",
-            downloadJson: "Download JSON",
-            writeDb: "Add to database",
-            writing: "Writing {done} of {total}",
-            shown: "Showing {shown} of {total}",
-            colName: "Name",
-            colEmail: "Email",
-            colGroup: "Group",
-            colChoice: "Choice",
-            colNumber: "Number",
-            colStatus: "Status",
-            empty: "Nothing found for this query.",
-            skipReason: "No email or ticket choice",
-        },
-        status: {
-            ok: "Updated",
-            missing: "Not found in database",
-            error: "Error",
-            skipped: "Skipped",
-            pending: "Pending",
-        },
-        links: {
-            sharedLabel: "Link to the ticket PDF",
-            sharedHint: "One file for all tickets. The ticket number matches the page number.",
-            sharedInvalid: "Enter a Google Drive file link.",
-            count: "Tickets",
-            paste: "Paste as list",
-            filter: "Tile filter",
-            all: "All",
-            issues: "Need attention: {n}",
-            noIssues: "No tickets need attention.",
-            sendingOf: "Sending: {done} of {total}",
-            updatedStudents: "Students updated: {n}",
-            withoutStudents: "Without students: {n}",
-            errorsCount: "Errors: {n}",
-            filled: "Filled: {filled} of {count}",
-            invalidCount: "Invalid links: {n}",
-            sending: "Sending…",
-            sendEmpty: "Send links",
-            send: {
-                one: "Send {n} link",
-                other: "Send {n} links",
-            },
-            needOne: "Enter a link for at least one ticket.",
-            checkLinks:
-                "Check the links for tickets: {list}. An address like https://... is required.",
-            denied:
-                "The server refused the write: no administrator rights or the session has expired.",
-            rejected: "The server rejected the request. Check the links.",
-            network: "Could not reach the server. Please try again.",
-        },
-        tile: {
-            urlLabel: "Link for ticket {n}",
-            sending: "Sending",
-            queued: "Queued",
-            updated: "Updated: {n}",
-            noStudents: "No students",
-            noStudentsTitle: "No students have this ticket number",
-            error: "Error",
-            errorCode: "Error code: {code}",
-            invalid: "An address like https://... is required",
-            valid: "Link is valid",
-        },
-        stepper: {
-            label: "Number of tickets",
-            decrease: "Decrease the number of tickets",
-            increase: "Increase the number of tickets",
-        },
-        bulk: {
-            title: "Paste links as a list",
-            description:
-                "One link per line: the first line goes to the ticket number below, the next line to the next ticket, and so on. An empty line skips a ticket.",
-            startAt: "Start at ticket no.",
-            links: "Links",
-            hintEmpty: "Paste a column of links from a spreadsheet.",
-            hintOver:
-                "Tickets {from}–{to} will be filled. There are more lines than tickets up to {max}: the rest are discarded.",
-            hintOne: "Ticket {n} will be filled.",
-            hintRange: "Tickets {from}–{to} will be filled.",
-            apply: "Apply",
-        },
-    },
-
     meta: {
         students: "Students",
         student: "Student",
-        assign: "Assign tickets",
     },
 };

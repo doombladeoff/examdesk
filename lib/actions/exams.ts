@@ -1,0 +1,157 @@
+"use server";
+
+import { FieldValue } from "firebase-admin/firestore";
+import { revalidatePath } from "next/cache";
+import { adminDb } from "@/lib/firebase/admin-db";
+import { assertAdmin } from "@/lib/auth";
+import { forgetLiveExam, studentKey } from "@/lib/exams";
+import { deleteByQuery, writeInBatches } from "@/lib/firebase/batch";
+import { parseTicketLink } from "@/lib/ticketPreview";
+import type { Answer } from "@/types/answer";
+import { MAX_EXAM_NAME, MAX_EXAM_STUDENTS, findStudentRowError, isExamId, normalizeEmail } from "@/utils/exam-validation";
+import { randomUUID } from "node:crypto";
+
+/** Страницы, на которых виден экзамен. */
+function refreshExam(id?: string) {
+    if (id) forgetLiveExam(id);
+    revalidatePath("/exam");
+    revalidatePath("/");
+    revalidatePath("/student/exam/[id]", "page");
+}
+
+function validateMetadata(name: string, ticketUrl: string) {
+    if (typeof name !== "string" || !name.trim() || name.trim().length > MAX_EXAM_NAME
+        || typeof ticketUrl !== "string" || ticketUrl.length > 2048 || !parseTicketLink(ticketUrl)) {
+        throw new Error("Invalid exam");
+    }
+}
+
+function validateStudents(students: Answer[]) {
+    if (!Array.isArray(students) || students.length > MAX_EXAM_STUDENTS) throw new Error("Invalid students");
+    if (findStudentRowError(students)) throw new Error("Invalid student");
+    return students.map(student => ({
+        email: normalizeEmail(student?.email),
+        name: typeof student?.name === "string" ? student.name.trim() : "",
+        group: typeof student?.group === "string" ? student.group.trim().slice(0, 100) : "",
+        ticketNumber: student?.ticketNumber ?? null,
+    }));
+}
+
+function assignmentKey(email: string, version?: string | null) {
+    if (email) return studentKey(email, version);
+    const key = `unassigned~${randomUUID()}`;
+    return version ? `${version}~${key}` : key;
+}
+
+export async function createExam(name: string, ticketUrl: string, students: Answer[]) {
+    await assertAdmin();
+    validateMetadata(name, ticketUrl);
+    const normalized = validateStudents(students);
+    const db = adminDb();
+    const ref = db.collection("exam").doc();
+    await ref.set({
+        name: name.trim(),
+        ticketUrl: ticketUrl.trim(),
+        active: false,
+        ready: false,
+        createdAt: FieldValue.serverTimestamp(),
+    });
+    try {
+        await writeInBatches(db, normalized, (batch, student) =>
+            batch.set(ref.collection("students").doc(assignmentKey(student.email)), student));
+        await ref.update({ ready: true });
+    }
+    catch (error) {
+        // Incomplete exams remain hidden and cannot be started.
+        console.error("Exam creation failed", ref.id, error);
+        throw new Error("Could not create exam");
+    }
+    refreshExam();
+    return ref.id;
+}
+
+export async function editExam(id: string, revision: number, name: string, ticketUrl: string, students: Answer[] | null) {
+    await assertAdmin();
+    if (!isExamId(id) || !Number.isSafeInteger(revision) || revision < 0) throw new Error("Invalid request");
+    validateMetadata(name, ticketUrl);
+    const normalized = students === null ? [] : validateStudents(students);
+    const db = adminDb();
+    const ref = db.collection("exam").doc(id);
+    const version = students ? randomUUID() : null;
+    const staged = version
+        ? normalized.map(student => ({ student, doc: ref.collection("students").doc(assignmentKey(student.email, version)) }))
+        : [];
+    let committed = false;
+    let previousVersion: string | null = null;
+    try {
+        await writeInBatches(db, staged, (batch, { student, doc }) => batch.set(doc, { ...student, version }));
+        previousVersion = await db.runTransaction(async (tx) => {
+            const data = (await tx.get(ref)).data();
+            if (data?.ready !== true || data.deleting === true || (data.revision ?? 0) !== revision) throw new Error("Exam changed");
+            tx.update(ref, {
+                name: name.trim(),
+                ticketUrl: ticketUrl.trim(),
+                revision: revision + 1,
+                ...(version ? { studentVersion: version } : {}),
+                updatedAt: FieldValue.serverTimestamp(),
+            });
+            return typeof data.studentVersion === "string" ? data.studentVersion : null;
+        });
+        committed = true;
+    }
+    finally {
+        if (!committed && staged.length) {
+            try {
+                // A failed response can follow a successful transaction.
+                if ((await ref.get()).data()?.studentVersion === version) throw new Error("Version is already in use");
+                await writeInBatches(db, staged, (batch, { doc }) => batch.delete(doc));
+            }
+            catch (error) { console.error("Could not remove staged students", error); }
+        }
+    }
+    if (version) {
+        try {
+            const collection = ref.collection("students");
+            const old = previousVersion
+                ? await collection.where("version", "==", previousVersion).get()
+                : await collection.get();
+            const docs = old.docs.filter(doc => previousVersion ? true : !doc.data().version);
+            await writeInBatches(db, docs, (batch, doc) => batch.delete(doc.ref));
+        }
+        catch (error) { console.error("Could not remove previous students", error); }
+    }
+    refreshExam(id);
+}
+
+export async function setExamStatus(id: string, active: boolean) {
+    await assertAdmin();
+    if (!isExamId(id) || typeof active !== "boolean") throw new Error("Invalid request");
+    const db = adminDb();
+    const ref = db.collection("exam").doc(id);
+    await db.runTransaction(async (tx) => {
+        const doc = await tx.get(ref);
+        if (doc.data()?.ready !== true || doc.data()?.deleting === true) throw new Error("Exam not found");
+        tx.update(ref, { active, [active ? "startedAt" : "finishedAt"]: FieldValue.serverTimestamp() });
+    });
+    refreshExam(id);
+}
+
+export async function deleteExam(id: string) {
+    await assertAdmin();
+    if (!isExamId(id)) throw new Error("Invalid request");
+    const db = adminDb();
+    const ref = db.collection("exam").doc(id);
+    const exists = await db.runTransaction(async (tx) => {
+        const doc = await tx.get(ref);
+        if (!doc.exists) return false;
+        if (doc.data()?.ready !== true) throw new Error("Exam not found");
+        tx.update(ref, { deleting: true, active: false });
+        return true;
+    });
+    if (exists) {
+        // Keep the parent until all student documents have been removed so deletion can be retried.
+        await deleteByQuery(db, ref.collection("students"));
+        await ref.delete();
+    }
+    refreshExam(id);
+}

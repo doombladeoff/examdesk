@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MonitorOff, X } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import type { LeaveEvent } from "@/types/leave-event";
-import { formatDateTimeLocal } from "@/utils/date";
+import { LocalTime } from "@/components/ui/local-time";
 import { onLeaveArrivals, startLeavePolling } from "./leave-store";
 import styles from "./leave-alerts.module.css";
 
@@ -50,7 +50,7 @@ export function LeaveAlerts() {
 }
 
 function Toast({ event, onClose }: { event: LeaveEvent; onClose: (id: string) => void }) {
-    const { t, locale } = useI18n();
+    const { t } = useI18n();
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
     const paused = hovered || focused;
@@ -84,15 +84,20 @@ function Toast({ event, onClose }: { event: LeaveEvent; onClose: (id: string) =>
             <div className={styles.content}>
                 <Typography type="body" className={styles.title}>{t("shell.alerts.toastTitle")}</Typography>
 
-                <Link
-                    href={`/admin/students/${encodeURIComponent(event.studentId)}`}
-                    prefetch={false}
-                    className={styles.name}
-                    onClick={() => onClose(event.id)}
-                    title={t("shell.alerts.openStudent")}
-                >
-                    {event.name || t("shell.alerts.unnamed")}
-                </Link>
+                {/* Студент из списка экзамена не имеет своей страницы в «Студентах» */}
+                {event.examId
+                    ? <span className={styles.name}>{event.name || t("shell.alerts.unnamed")}</span>
+                    : (
+                            <Link
+                                href={`/admin/students/${encodeURIComponent(event.studentId)}`}
+                                prefetch={false}
+                                className={styles.name}
+                                onClick={() => onClose(event.id)}
+                                title={t("shell.alerts.openStudent")}
+                            >
+                                {event.name || t("shell.alerts.unnamed")}
+                            </Link>
+                        )}
 
                 <dl className={styles.meta}>
                     <dt>{t("shell.alerts.email")}</dt>
@@ -101,9 +106,7 @@ function Toast({ event, onClose }: { event: LeaveEvent; onClose: (id: string) =>
                     <dd className={styles.mono}>{event.uid}</dd>
                     <dt>{t("shell.alerts.time")}</dt>
                     <dd>
-                        <time dateTime={event.at}>
-                            {formatDateTimeLocal(event.at, locale)}
-                        </time>
+                        <LocalTime iso={event.at} seconds />
                     </dd>
                 </dl>
 

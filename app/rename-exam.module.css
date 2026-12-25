@@ -1,8 +1,0 @@
-.form {
-    display: grid;
-    gap: 1rem;
-}
-
-.form :global(.input) {
-    min-height: 2.875rem;
-}

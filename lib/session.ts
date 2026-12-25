@@ -27,29 +27,7 @@ async function readSession(checkRevoked: boolean) {
 export const getSession = cache(() => readSession(false)); // меню, главная
 export const getVerifiedSession = cache(() => readSession(true)); // админка
 
-export function safeNextPath(next: string | undefined, fallback = "/") {
-    return next && /^\/(?![/\\])[\w\-/?=&%.]*$/.test(next) ? next : fallback;
+/** Почта, по которой ищутся экзамены студента. Неподтверждённая не даёт доступа. */
+export function verifiedEmail(session: { email?: string; emailVerified: boolean }) {
+    return session.emailVerified ? session.email ?? "" : "";
 }
-
-// /**
-//  * Серверная проверка сессии. Вызывается в серверных компонентах.
-//  * checkRevoked = true: отозванные сессии отклоняются сразу.
-//  */
-// export const getSession = cache(async () => {
-//   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-//   if (!token) return null;
-
-//   try {
-//     return await adminAuth().verifySessionCookie(token, false);
-//   } catch {
-//     return null;
-//   }
-// });
-
-// /** Разрешаем только внутренние пути, чтобы не получить open redirect. */
-// export function safeNextPath(value: string | undefined, fallback = "/") {
-//   if (!value || !value.startsWith("/") || value.startsWith("//")) {
-//     return fallback;
-//   }
-//   return value;
-// }

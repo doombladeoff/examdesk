@@ -15,13 +15,6 @@
 
 /* ---------- Шапка: навигация и аккаунт ---------- */
 
-.navCapsule {
-    width: 20rem; /* три пункта меню: Профиль, Назначение, Студенты */
-    height: 2.75rem;
-    border-radius: 999px;
-    corner-shape: round;
-}
-
 .account {
     width: 11rem;
     height: 2.75rem;
@@ -36,11 +29,6 @@
 }
 
 /* На телефоне навигация внизу: скелетон там не нужен */
-@media (max-width: 48rem) {
-    .navCapsule {
-        display: none;
-    }
-}
 
 /* ---------- Билет ---------- */
 
@@ -95,9 +83,6 @@
     height: 1.5rem;
     border-radius: 999px;
     corner-shape: round;
-}
-
-@media (max-width: 48rem) {
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -169,4 +154,34 @@
         width: 4rem;
         height: 4rem;
     }
+}
+
+/* ---------- Любая страница ---------- */
+
+.page {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.pageTitle {
+    width: min(18rem, 70%);
+    height: 2.5rem;
+}
+
+.pageCard {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background: var(--panel);
+}
+
+.pageRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem;
+}
+
+.pageRow + .pageRow {
+    border-top: 1px solid var(--line);
 }

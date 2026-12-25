@@ -37,6 +37,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let inFlight = false;
 let denied = false; // 401/403: дальше не опрашиваем
 let failures = 0;
+let generation = 0; // растёт при очистке: ответ, запрошенный до неё, уже неверен
 
 function setFeed(next: LeaveFeed) {
     feed = next;
@@ -46,6 +47,7 @@ function setFeed(next: LeaveFeed) {
 async function poll() {
     if (inFlight) return;
     inFlight = true;
+    const started = generation;
 
     try {
         const url
@@ -64,6 +66,7 @@ async function poll() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const { events } = (await res.json()) as { events: LeaveEvent[] };
+        if (started !== generation) return; // курсор не сдвинут, следующий опрос всё догонит
         failures = 0;
 
         const fresh = events.filter(e => !seen.has(e.id));
@@ -91,6 +94,12 @@ async function poll() {
     finally {
         inFlight = false;
     }
+}
+
+/** Убирает из ленты события, удалённые из базы (не новее cutoff). */
+export function dropLeaveEvents(cutoff: string) {
+    generation++;
+    setFeed({ ...feed, events: feed.events.filter(e => e.at > cutoff) });
 }
 
 function nextDelay() {

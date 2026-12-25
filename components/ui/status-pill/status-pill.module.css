@@ -1,0 +1,34 @@
+.pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.4375rem;
+    width: fit-content;
+    padding: 0.1875rem 0.625rem;
+    border-radius: 999px;
+    corner-shape: round;
+    background: var(--tint);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.pill i {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    corner-shape: round;
+    background: currentColor;
+}
+
+.pill[data-tone="ok"] {
+    background: var(--ok-soft);
+    color: var(--ok);
+}
+
+.pill[data-tone="danger"] {
+    background: var(--danger-soft);
+    color: var(--danger);
+}

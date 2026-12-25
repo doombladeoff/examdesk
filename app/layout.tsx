@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Golos_Text } from "next/font/google";
 import "./globals.css";
 import "./typography.css";
 import { Suspense } from "react";
@@ -6,9 +7,19 @@ import { LeaveAlertsGate } from "@/components/alerts/leave-alerts-gate";
 import { Header } from "@/components/layout/header";
 import ThemeProvider from "@/components/layout/providers/theme-provider";
 import { Messages } from "@/i18n/messages-provider";
-import { getLocale } from "@/i18n/server";
+import { getLocale, getTranslator } from "@/i18n/server";
 import { DashboardNavServer } from "@/components/layout/dashboard-nav/dashboard-nav-server";
 import styles from "./layout.module.css";
+
+const golos = Golos_Text({ subsets: ["cyrillic", "latin"], variable: "--font-golos", display: "swap" });
+
+export const viewport: Viewport = {
+    viewportFit: "cover",
+    themeColor: [
+        { media: "(prefers-color-scheme: light)", color: "#f5f5f7" },
+        { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    ],
+};
 
 export const metadata: Metadata = {
     title: { default: "ExamDesk", template: "%s · ExamDesk" },
@@ -21,20 +32,22 @@ export default async function RootLayout({
     children: React.ReactNode;
 }) {
     const locale = await getLocale();
+    const { t } = await getTranslator();
 
     return (
-        <html lang={locale} suppressHydrationWarning>
+        <html lang={locale} className={golos.variable} suppressHydrationWarning>
             <body>
                 <ThemeProvider>
                     {/* Общие тексты для клиентских компонентов шапки и диалогов;
                 страницы дополняют их своими разделами */}
                     <Messages ns={["common", "shell"]}>
+                        <a href="#main" className="skip-link">{t("shell.skip")}</a>
                         <Header />
                         <div className={styles.workspace}>
                             <Suspense fallback={null}>
                                 <DashboardNavServer />
                             </Suspense>
-                            <main id="main" className={`${styles.main} content`}>
+                            <main id="main" tabIndex={-1} className={`${styles.main} content`}>
                                 {children}
                             </main>
                         </div>

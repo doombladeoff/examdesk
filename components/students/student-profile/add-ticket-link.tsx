@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { useState, useTransition } from "react";
 import { Link2 } from "lucide-react";
-import { setStudentTicketUrl } from "@/app/(pages)/admin/students/[id]/actions";
+import { setStudentTicketUrl } from "@/lib/actions/students";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { FormError } from "@/components/ui/form-error";
 import { useI18n } from "@/i18n/client";

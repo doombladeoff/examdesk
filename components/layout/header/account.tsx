@@ -1,4 +1,4 @@
-import { signOutAction } from "@/app/actions";
+import { signOutAction } from "@/lib/actions/auth";
 import { getSession } from "@/lib/session";
 import { AccountClient } from "./account-client";
 

@@ -2,22 +2,14 @@ import { Skeleton, sk } from "@/components/ui/skeleton";
 import styles from "./student-profile.module.css";
 
 /** Те же контейнеры, что у StudentProfile: размеры совпадают, прыжка нет. */
-export function StudentProfileSkeleton({
-    admin = true,
-    label,
-}: {
-    /** В личном кабинете нет ссылки «Студенты». */
-    admin?: boolean;
-    /** Подпись для скринридера (перевод «Загрузка студента»). */
-    label: string;
-}) {
+export function StudentProfileSkeleton({ label }: { /** Подпись для скринридера. */ label: string }) {
     return (
         <div
             className={styles.root}
             aria-busy="true"
             aria-label={label}
         >
-            {admin && <Skeleton className={sk.backLink} />}
+            <Skeleton className={sk.backLink} />
 
             <section className={styles.hero}>
                 <Skeleton className={sk.heroAvatar} />
@@ -34,7 +26,7 @@ export function StudentProfileSkeleton({
                 <section className={styles.panel}>
                     <Skeleton className={sk.ticketLabel} />
                     <div className={styles.list}>
-                        {Array.from({ length: admin ? 3 : 2 }, (_, i) => (
+                        {Array.from({ length: 3 }, (_, i) => (
                             <div key={i} className={styles.row}>
                                 <Skeleton className={sk.rowLabel} />
                                 <Skeleton className={sk.rowValue} />

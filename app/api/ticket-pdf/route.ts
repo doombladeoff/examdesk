@@ -1,4 +1,4 @@
-import { getSession, getVerifiedSession } from "@/lib/session";
+import { getSession, getVerifiedSession, verifiedEmail } from "@/lib/session";
 import { getDriveFileId } from "@/lib/ticketPreview";
 import { getUserTicket } from "@/lib/user-ticket";
 import { findExamStudent } from "@/lib/exams";
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
 
     let ticket;
     if (examId !== null) {
-        const assignment = await findExamStudent(examId, session.emailVerified ? session.email ?? "" : "");
+        const assignment = await findExamStudent(examId, verifiedEmail(session));
         if (!assignment || !assignment.exam.active || uid) return new Response(null, { status: 403 });
         ticket = assignment.student;
     }

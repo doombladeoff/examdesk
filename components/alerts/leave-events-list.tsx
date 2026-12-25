@@ -3,13 +3,16 @@
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
-import { Activity, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock3, PanelsTopLeft, Trash2, UserRound } from "lucide-react";
+import { useEffect, useId, useState, useTransition } from "react";
+import { Activity, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock3, Trash2, UserRound } from "lucide-react";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
+import { FormError } from "@/components/ui/form-error";
 import { useI18n } from "@/i18n/client";
 import type { LeaveEvent } from "@/types/leave-event";
-import { formatDateTimeLocal, formatRelative } from "@/utils/date";
-import { useLeaveFeed } from "./leave-store";
+import { LocalTime } from "@/components/ui/local-time";
+import { clearLeaveEvents } from "@/lib/actions/leave-events";
+import { formatRelative } from "@/utils/date";
+import { dropLeaveEvents, useLeaveFeed } from "./leave-store";
 import styles from "./leave-events-list.module.css";
 
 const PAGE_SIZE = 10;
@@ -31,6 +34,8 @@ export function LeaveEventsList() {
     const now = useNow(30_000);
     const [open, setOpen] = useState(true);
     const [confirmOpen, setConfirmOpen] = useState(false);
+    const [clearing, startClearing] = useTransition();
+    const [clearFailed, setClearFailed] = useState(false);
     const [page, setPage] = useState(1);
     const pages = Math.max(1, Math.ceil(events.length / PAGE_SIZE));
     const currentPage = Math.min(page, pages);
@@ -38,22 +43,42 @@ export function LeaveEventsList() {
     const panelId = useId();
     const titleId = useId();
 
+    const clear = () => startClearing(async () => {
+        setClearFailed(false);
+        try {
+            dropLeaveEvents(await clearLeaveEvents());
+            setPage(1);
+            setConfirmOpen(false);
+        }
+        catch { setClearFailed(true); }
+    });
+
     return (
         <section className={styles.panel} aria-labelledby={titleId}>
             <div className={styles.toolbar}>
-                <div className={styles.head}>
-                    <span className={styles.sectionIcon} aria-hidden><PanelsTopLeft size={22} /></span>
-                    <div className={styles.headText}>
-                        <div className={styles.titleLine}>
-                            <Typography type="h4" as="h2" id={titleId} className={styles.title}>{t("shell.alerts.listTitle")}</Typography>
-                            <span className={styles.count}>{events.length}</span>
-                        </div>
-                        <span className={styles.hint}>{t("shell.alerts.listHint")}</span>
+                <div className={styles.headText}>
+                    <div className={styles.titleLine}>
+                        <Typography type="h4" as="h2" id={titleId}>{t("shell.alerts.listTitle")}</Typography>
+                        <span className={styles.count}>{events.length}</span>
                     </div>
+                    <span className={styles.hint}>{t("shell.alerts.listHint")}</span>
+                </div>
+                <div className={styles.tools}>
+                    {events.length > 0 && (
+                        <Button
+                            variant="danger-soft"
+                            onClick={() => {
+                                setClearFailed(false);
+                                setConfirmOpen(true);
+                            }}
+                        >
+                            <Trash2 size={16} aria-hidden />
+                            {t("shell.alerts.clearLog")}
+                        </Button>
+                    )}
                     <Button
                         variant="default"
-                        type="button"
-                        className={styles.toggleLabel}
+                        className={styles.toggle}
                         aria-expanded={open}
                         aria-controls={panelId}
                         onClick={() => setOpen(!open)}
@@ -62,12 +87,6 @@ export function LeaveEventsList() {
                         <ChevronDown className={styles.chevron} aria-hidden />
                     </Button>
                 </div>
-                {events.length > 0 && (
-                    <Button type="button" variant="danger" onClick={() => setConfirmOpen(true)}>
-                        <Trash2 size={16} aria-hidden />
-                        {t("shell.alerts.clearLog")}
-                    </Button>
-                )}
             </div>
 
             <div id={panelId} hidden={!open}>
@@ -167,14 +186,16 @@ export function LeaveEventsList() {
                 onClose={() => setConfirmOpen(false)}
                 title={t("shell.alerts.clearTitle")}
                 tone="danger"
+                pending={clearing}
                 description={t("shell.alerts.clearDescription")}
             >
+                <FormError>{clearFailed && t("shell.alerts.clearError")}</FormError>
                 <DialogActions>
-                    <Button type="button" variant="tertiary" data-autofocus onClick={() => setConfirmOpen(false)}>
+                    <Button type="button" variant="tertiary" data-autofocus disabled={clearing} onClick={() => setConfirmOpen(false)}>
                         {t("common.cancel")}
                     </Button>
-                    <Button type="button" variant="danger" onClick={() => setConfirmOpen(false)}>
-                        <Trash2 size={16} aria-hidden />
+                    <Button type="button" variant="danger" isPending={clearing} onClick={clear}>
+                        {!clearing && <Trash2 size={16} aria-hidden />}
                         {t("shell.alerts.clearLog")}
                     </Button>
                 </DialogActions>
@@ -207,9 +228,7 @@ function Row({ event, now }: { event: LeaveEvent; now: number }) {
             <td className={styles.exam}>{event.examName || "—"}</td>
             <td className={styles.reason}>{t(`shell.alerts.reasons.${event.reason}`)}</td>
             <td className={styles.when}>
-                <time dateTime={event.at} className={styles.time}>
-                    {formatDateTimeLocal(event.at, locale)}
-                </time>
+                <LocalTime iso={event.at} seconds className={styles.time} />
                 <span className={styles.ago}>
                     {formatRelative(event.at, locale, t("common.justNow"), now)}
                 </span>

@@ -2,7 +2,9 @@ import "server-only";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { toDate } from "@/utils/date";
 import type { DocumentData } from "firebase-admin/firestore";
+import { createTtlCache } from "@/lib/ttl-cache";
 import type { Student } from "@/types/student";
+import { MAX_EMAIL, isExamId, normalizeEmail } from "@/utils/exam-validation";
 
 export type Exam = { id: string; name: string; ticketUrl: string; active: boolean; deleting: boolean; createdAt: string | null; studentVersion: string | null; revision: number };
 
@@ -20,7 +22,7 @@ function toExam(id: string, data: DocumentData): Exam {
 }
 
 export function studentKey(email: string, version?: string | null) {
-    const key = encodeURIComponent(email.trim().toLowerCase());
+    const key = encodeURIComponent(normalizeEmail(email));
     return version ? `${version}~${key}` : key;
 }
 
@@ -31,14 +33,43 @@ export async function listExams(): Promise<Exam[]> {
 }
 
 export async function findExam(id: string): Promise<Exam | null> {
-    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id)) return null;
+    if (!isExamId(id)) return null;
     const doc = await adminDb().collection("exam").doc(id).get();
     const data = doc.data();
     return data?.ready === true && data.deleting !== true ? toExam(doc.id, data) : null;
 }
 
+/**
+ * Открытая страница экзамена спрашивает статус каждые 5 секунд у каждого студента.
+ * Экзамен один на всех, а назначение меняется только вместе с версией списка,
+ * поэтому оба значения недолго хранятся в памяти. Билет, PDF и запись событий
+ * этим кешем не пользуются: там права всегда проверяются по базе.
+ */
+const liveExams = createTtlCache<Exam>({ ttlMs: 4_000 });
+const assignments = createTtlCache<true>({ ttlMs: 60_000, maxEntries: 10_000 });
+
+/** Сбросить после изменения экзамена. В других процессах данные обновятся за ttlMs. */
+export function forgetLiveExam(id: string) {
+    liveExams.delete(id);
+}
+
+/** Экзамен для опроса статуса. email: проверить, что студент в списке; null: администратор. */
+export async function getLiveExam(id: string, email: string | null): Promise<Exam | null> {
+    if (!isExamId(id)) return null;
+    const exam = await liveExams.get(id, () => findExam(id));
+    if (!exam || email === null) return exam;
+    if (!email || email.length > MAX_EMAIL) return null;
+
+    const key = studentKey(email, exam.studentVersion);
+    const assigned = await assignments.get(`${id}/${key}`, async () => {
+        const doc = await adminDb().collection("exam").doc(id).collection("students").doc(key).get();
+        return doc.exists || null;
+    });
+    return assigned ? exam : null;
+}
+
 export async function findExamStudent(id: string, email: string): Promise<{ exam: Exam; student: Student } | null> {
-    if (!email || email.length > 254) return null;
+    if (!email || email.length > MAX_EMAIL) return null;
     const exam = await findExam(id);
     if (!exam) return null;
     const doc = await adminDb().collection("exam").doc(id).collection("students").doc(studentKey(email, exam.studentVersion)).get();
@@ -60,7 +91,7 @@ export async function findExamStudent(id: string, email: string): Promise<{ exam
 }
 
 export async function listStudentExams(email: string): Promise<Exam[]> {
-    if (!email || email.length > 254) return [];
+    if (!email || email.length > MAX_EMAIL) return [];
     const exams = (await listExams()).filter(exam => !exam.deleting);
     if (!exams.length) return [];
     const db = adminDb();
@@ -70,7 +101,7 @@ export async function listStudentExams(email: string): Promise<Exam[]> {
 }
 
 export async function getExamForEditing(id: string) {
-    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id)) return null;
+    if (!isExamId(id)) return null;
     const ref = adminDb().collection("exam").doc(id);
     const doc = await ref.get();
     const data = doc.data();
@@ -89,5 +120,5 @@ export async function getExamForEditing(id: string) {
             choice: "",
         };
     });
-    return { id, name: exam.name, ticketUrl: exam.ticketUrl, students, revision: typeof data.revision === "number" ? data.revision : 0 };
+    return { id, name: exam.name, ticketUrl: exam.ticketUrl, students, revision: exam.revision };
 }

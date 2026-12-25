@@ -9,17 +9,16 @@ import type { ReactNode } from "react";
 import type { Student } from "@/types/student";
 import type { Locale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/server";
-import { formatDateTime, formatRelative } from "@/utils/date";
+import { LocalTime } from "@/components/ui/local-time";
+import { formatRelative } from "@/utils/date";
 import styles from "./student-profile.module.css";
 
 type Props = {
     student: Student;
-    /** Идентификатор нужен только администратору. */
-    admin: boolean;
 };
 
 /** Данные, которых нет в шапке и в панели билета: активность и идентификатор. */
-export async function StudentDetails({ student, admin }: Props) {
+export async function StudentDetails({ student }: Props) {
     const { t, locale } = await getTranslator();
     const { id, lastLoginAt, createdAt } = student;
     const justNow = t("common.justNow");
@@ -45,11 +44,9 @@ export async function StudentDetails({ student, admin }: Props) {
                     </Row>
                 )}
 
-                {admin && (
-                    <Row icon={Fingerprint} label={t("profile.details.id")}>
-                        <span className={styles.mono}>{id}</span>
-                    </Row>
-                )}
+                <Row icon={Fingerprint} label={t("profile.details.id")}>
+                    <span className={styles.mono}>{id}</span>
+                </Row>
             </dl>
         </section>
     );
@@ -88,11 +85,11 @@ function Moment({
     justNow: string;
 }) {
     return (
-        <time dateTime={iso}>
-            {formatDateTime(iso, locale)}
+        <>
+            <LocalTime iso={iso} />
             <span className={styles.sub}>
                 {formatRelative(iso, locale, justNow)}
             </span>
-        </time>
+        </>
     );
 }

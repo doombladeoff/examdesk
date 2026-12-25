@@ -2,14 +2,20 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { StatusPill } from "@/components/ui/status-pill";
+import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
-import styles from "./student-profile.module.css";
+import styles from "../student-home.module.css";
 
 type ExamStatus = { active: boolean; name: string; revision?: number };
-type Availability = ExamStatus & { canOpen: boolean; examId?: string };
-const Context = createContext<Availability>({ active: false, name: "", canOpen: false });
+type Availability = ExamStatus & { canOpen: boolean; examId: string };
+const Context = createContext<Availability>({ active: false, name: "", canOpen: false, examId: "" });
 
-export function ExamAvailability({ initial, assignedName, examId, children }: { initial: ExamStatus; assignedName?: string | null; examId?: string; children: ReactNode }) {
+export function examStatusUrl(examId: string) {
+    return `/api/exam/status?examId=${encodeURIComponent(examId)}`;
+}
+
+export function ExamAvailability({ initial, assignedName, examId, children }: { initial: ExamStatus; assignedName?: string | null; examId: string; children: ReactNode }) {
     const [status, setStatus] = useState(initial);
     const lastName = useRef(initial.name);
     const lastActive = useRef(initial.active);
@@ -23,7 +29,7 @@ export function ExamAvailability({ initial, assignedName, examId, children }: { 
             if (document.visibilityState === "hidden" || inFlight) return;
             inFlight = true;
             try {
-                const res = await fetch(examId ? `/api/exam/status?examId=${encodeURIComponent(examId)}` : "/api/exam/status", { cache: "no-store", signal: controller.signal });
+                const res = await fetch(examStatusUrl(examId), { cache: "no-store", signal: controller.signal });
                 if (!res.ok) throw new Error();
                 const next = await res.json() as ExamStatus;
                 if (live && (next.name !== lastName.current || next.active !== lastActive.current || next.revision !== lastRevision.current)) {
@@ -69,12 +75,11 @@ export function StudentExamStatus({ assignedName }: { assignedName?: string | nu
     const { active, name } = useExamAvailability();
     const { t } = useI18n();
     return (
-        <div className={styles.examStatus} role="status" data-active={active}>
-            <strong>{name || assignedName || t("home.examTitle")}</strong>
-            <span>
-                <i aria-hidden />
-                {active ? t("home.examActive") : t("home.examInactive")}
-            </span>
+        <div className={styles.exam} role="status">
+            <Typography type="h1" className={styles.examName}>{name || assignedName || t("home.examTitle")}</Typography>
+            <StatusPill tone={active ? "ok" : "neutral"}>
+                {t(active ? "home.examActive" : "home.examInactive")}
+            </StatusPill>
         </div>
     );
 }
@@ -84,7 +89,7 @@ export function ExternalTicketLink({ href }: { href: string }) {
     const { t } = useI18n();
     return (
         <a
-            className="btn btn-primary"
+            className="btn btn-primary btn-lg"
             href={canOpen ? href : undefined}
             aria-disabled={!canOpen}
             target="_blank"

@@ -4,17 +4,26 @@
     padding: 0;
     overflow: auto;
     border: 1px solid var(--line);
-    border-radius: 1.5rem;
+    border-radius: var(--radius-xl);
     corner-shape: squircle;
     background: var(--panel);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
     color: var(--ink);
 }
 
-/* Только fade, без сдвигов */
-.dialog[open],
-.dialog[open]::backdrop {
-    animation: appear 0.2s ease-out;
+/* Появление и закрытие: display и overlay ждут конца перехода */
+.dialog,
+.dialog::backdrop {
+    opacity: 0;
+    transition:
+        opacity 0.18s var(--ease-out),
+        transform 0.18s var(--ease-out),
+        overlay 0.18s allow-discrete,
+        display 0.18s allow-discrete;
+}
+
+.dialog {
+    transform: scale(0.97);
 }
 
 .dialog::backdrop {
@@ -23,9 +32,20 @@
     backdrop-filter: blur(8px);
 }
 
-@keyframes appear {
-    from {
+.dialog[open],
+.dialog[open]::backdrop {
+    opacity: 1;
+    transform: none;
+}
+
+@starting-style {
+    .dialog[open],
+    .dialog[open]::backdrop {
         opacity: 0;
+    }
+
+    .dialog[open] {
+        transform: scale(0.97);
     }
 }
 
@@ -38,9 +58,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dialog[open],
-    .dialog[open]::backdrop {
-        animation-duration: 0.01s;
+    .dialog {
+        transform: none;
+    }
+
+    .dialog,
+    .dialog::backdrop {
+        transition-duration: 0.01s;
     }
 }
 
@@ -74,12 +98,12 @@
 }
 
 .danger {
-    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    background: var(--danger-soft);
     color: var(--danger);
 }
 
 .warning {
-    background: color-mix(in srgb, var(--warn) 14%, transparent);
+    background: var(--warn-soft);
     color: var(--warn);
 }
 

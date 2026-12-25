@@ -1,4 +1,4 @@
-import type { StudentActionResult } from "@/app/(pages)/admin/students/[id]/actions";
+import type { StudentActionResult } from "@/lib/actions/students";
 import type { MessageKey } from "@/i18n/types";
 
 type Reason = Extract<StudentActionResult, { ok: false }>["reason"];

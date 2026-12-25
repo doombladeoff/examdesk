@@ -2,7 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { LEAVE_COLLECTION } from "@/lib/leave-events";
 import { errorCode } from "@/lib/pool";
-import { getSession } from "@/lib/session";
+import { getSession, verifiedEmail } from "@/lib/session";
 import { isLeaveReason } from "@/types/leave-event";
 import { findExamStudent } from "@/lib/exams";
 
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     if (!isLeaveReason(reason)) return new Response(null, { status: 400 });
 
     if (typeof examId !== "string") return new Response(null, { status: 400 });
-    const assignment = await findExamStudent(examId, session.emailVerified ? session.email ?? "" : "");
+    const assignment = await findExamStudent(examId, verifiedEmail(session));
     if (!assignment || !assignment.exam.active) return new Response(null, { status: 403 });
     const student = assignment.student;
     const assigned = student.ticketNumber != null || !!student.choice;

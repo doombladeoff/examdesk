@@ -2,7 +2,7 @@
 
 import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
-import { useDeferredValue, useMemo, useState } from "react";
+import { memo, useCallback, useDeferredValue, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
     Check,
@@ -21,11 +21,11 @@ import {
 import { Avatar } from "@/components/ui/avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/ui/empty-state";
+import { LocalTime } from "@/components/ui/local-time";
 import { SearchInput } from "@/components/ui/search-input";
 import { useI18n } from "@/i18n/client";
 import type { StudentListItem } from "@/types/student";
 import { cn } from "@/utils/cn";
-import { formatDateTime } from "@/utils/date";
 import { matchesTokens, tokenize } from "@/utils/search";
 import { SelectionBar } from "./selection-bar";
 import { type RowStatus, useClearTicketLinks } from "./use-clear-ticket-links";
@@ -60,18 +60,19 @@ export function StudentsList({ students }: { students: StudentListItem[] }) {
     const withLink = selectedRows.filter(s => s.hasTicketUrl);
 
     // Любое действие с выбором убирает итог прошлого запуска
-    const touchSelection = (next: (prev: ReadonlySet<string>) => Set<string>) => {
-        if (run?.phase === "finished") reset();
+    const finished = run?.phase === "finished";
+    const touchSelection = useCallback((next: (prev: ReadonlySet<string>) => Set<string>) => {
+        if (finished) reset();
         setSelected(prev => next(prev));
-    };
+    }, [finished, reset]);
 
-    const toggle = (id: string, checked: boolean) =>
+    const toggle = useCallback((id: string, checked: boolean) =>
         touchSelection((prev) => {
             const next = new Set(prev);
             if (checked) next.add(id);
             else next.delete(id);
             return next;
-        });
+        }), [touchSelection]);
 
     const allShown = filtered.length > 0 && selectedRows.length === filtered.length;
     const toggleAll = (checked: boolean) =>
@@ -229,7 +230,7 @@ export function StudentsList({ students }: { students: StudentListItem[] }) {
                                                         selected={selected.has(s.id)}
                                                         locked={running}
                                                         status={rows[s.id]}
-                                                        onToggle={checked => toggle(s.id, checked)}
+                                                        onToggle={toggle}
                                                     />
                                                 ))}
                                             </tbody>
@@ -271,17 +272,18 @@ type RowProps = {
     /** Идёт удаление: выбор менять нельзя. */
     locked: boolean;
     status?: RowStatus;
-    onToggle: (checked: boolean) => void;
+    onToggle: (id: string, checked: boolean) => void;
 };
 
-function StudentRow({
+/** memo: при выборе одной строки остальные не перерисовываются. */
+const StudentRow = memo(function StudentRow({
     student: s,
     selected,
     locked,
     status,
     onToggle,
 }: RowProps) {
-    const { t, locale } = useI18n();
+    const { t } = useI18n();
     const name = s.name || s.email || t("students.noName");
 
     return (
@@ -289,7 +291,7 @@ function StudentRow({
             <td className={styles.checkCell}>
                 <Checkbox
                     checked={selected}
-                    onChange={onToggle}
+                    onChange={checked => onToggle(s.id, checked)}
                     disabled={locked}
                     label={t("students.selectRow", { name })}
                 />
@@ -332,9 +334,7 @@ function StudentRow({
                 <span className={styles.mobileLabel}>{t("students.columns.lastLogin")}</span>
                 {s.lastLoginAt
                     ? (
-                            <time className={styles.time} dateTime={s.lastLoginAt}>
-                                {formatDateTime(s.lastLoginAt, locale)}
-                            </time>
+                            <LocalTime iso={s.lastLoginAt} className={styles.time} />
                         )
                     : (
                             <span className={styles.never}>
@@ -350,7 +350,7 @@ function StudentRow({
             </td>
         </tr>
     );
-}
+});
 
 /** Номер билета и отметка, что у студента есть ссылка на билет. */
 function TicketCell({ student: s }: { student: StudentListItem }) {

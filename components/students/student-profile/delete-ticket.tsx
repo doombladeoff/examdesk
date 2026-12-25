@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
-import { deleteStudentTicket } from "@/app/(pages)/admin/students/[id]/actions";
+import { deleteStudentTicket } from "@/lib/actions/students";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { FormError } from "@/components/ui/form-error";
 import { useI18n } from "@/i18n/client";

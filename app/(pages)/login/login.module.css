@@ -1,60 +1,38 @@
 .login {
-    position: relative;
-    isolation: isolate;
     display: grid;
     place-items: center;
     min-height: calc(var(--main-height) - 2 * var(--content-pad));
-    padding-block: var(--content-pad);
-}
-
-.login::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    width: min(42rem, 100%);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--accent-soft), transparent 68%);
-    pointer-events: none;
 }
 
 .panel {
-    position: relative;
-    width: min(100%, 28rem);
-    overflow: hidden;
-    padding: clamp(1.5rem, 4vw, 2.5rem);
+    display: grid;
+    justify-items: start;
+    gap: 1.75rem;
+    width: min(100%, 27rem);
+    padding: clamp(1.5rem, 6vw, 2.5rem);
     border: 1px solid var(--line);
-    border-radius: 1.5rem;
+    border-radius: var(--radius-xl);
     background: var(--panel);
-    box-shadow: var(--shadow-md);
 }
 
-.panel::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+.heading {
+    display: grid;
+    gap: 0.625rem;
 }
 
-.heading h1 {
-    margin: 0;
-    color: var(--ink);
+.title {
+    text-wrap: balance;
 }
 
-.heading p {
-    margin: 0.75rem 0 0;
-    color: var(--muted);
-    font-size: 1rem;
+.lead {
     line-height: 1.55;
 }
 
-.action {
-    margin-top: 1.75rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--line);
-}
-
+/* Телефон: карточка не нужна, экран и есть карточка */
 @media (max-width: 32rem) {
-    .panel { border-radius: 1.25rem; }
+    .panel {
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
 }

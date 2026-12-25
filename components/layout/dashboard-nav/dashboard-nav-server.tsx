@@ -1,6 +1,6 @@
 import { getSession } from "@/lib/session";
 import { DashboardNav } from ".";
-import { signOutAction } from "@/app/actions";
+import { signOutAction } from "@/lib/actions/auth";
 
 export async function DashboardNavServer() {
     const session = await getSession();

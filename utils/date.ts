@@ -1,17 +1,22 @@
 import { INTL_TAG, type Locale } from "@/i18n/config";
 
-// UTC: одинаковый результат на сервере и в браузере (нет ошибки гидратации)
-const dateTimeFormats = new Map<Locale, Intl.DateTimeFormat>();
+const dateTimeFormats = new Map<string, Intl.DateTimeFormat>();
 
-export function formatDateTime(value: string | Date, locale: Locale) {
-    let format = dateTimeFormats.get(locale);
+/** Дата и время. Без timeZone берётся пояс среды: в браузере это пояс пользователя. */
+export function formatDateTime(
+    value: string | Date,
+    locale: Locale,
+    { seconds = false, timeZone }: { seconds?: boolean; timeZone?: string } = {},
+) {
+    const key = `${locale}|${seconds}|${timeZone ?? ""}`;
+    let format = dateTimeFormats.get(key);
     if (!format) {
         format = new Intl.DateTimeFormat(INTL_TAG[locale], {
             dateStyle: "medium",
-            timeStyle: "short",
-            timeZone: "UTC",
+            timeStyle: seconds ? "medium" : "short",
+            timeZone,
         });
-        dateTimeFormats.set(locale, format);
+        dateTimeFormats.set(key, format);
     }
     return format.format(typeof value === "string" ? new Date(value) : value);
 }
@@ -64,23 +69,4 @@ export function formatRelative(
         if (abs >= size) return relative.format(Math.round(seconds / size), unit);
     }
     return justNow;
-}
-
-const localFormats = new Map<Locale, Intl.DateTimeFormat>();
-
-/**
- * Дата и время с секундами в часовом поясе браузера. Только для данных, которые
- * показываются после загрузки в браузере (нет серверного рендера, значит нет
- * расхождения при гидратации).
- */
-export function formatDateTimeLocal(value: string | Date, locale: Locale) {
-    let format = localFormats.get(locale);
-    if (!format) {
-        format = new Intl.DateTimeFormat(INTL_TAG[locale], {
-            dateStyle: "medium",
-            timeStyle: "medium",
-        });
-        localFormats.set(locale, format);
-    }
-    return format.format(typeof value === "string" ? new Date(value) : value);
 }

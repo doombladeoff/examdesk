@@ -1,0 +1,102 @@
+.panel,
+.sections {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background: var(--panel);
+}
+
+.panel {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.5rem;
+}
+
+.running {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.running li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.875rem;
+    min-width: 0;
+}
+
+.examName {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.sections {
+    display: grid;
+    overflow: hidden;
+}
+
+.section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1.125rem 1.5rem;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.section + .section {
+    border-top: 1px solid var(--line);
+}
+
+.section:focus-visible {
+    outline-offset: -3px;
+}
+
+.icon {
+    flex: none;
+    color: var(--accent);
+}
+
+.text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.4;
+}
+
+.text strong {
+    font-weight: 600;
+}
+
+.text span {
+    color: var(--muted);
+    font-size: var(--text-md);
+}
+
+.arrow {
+    flex: none;
+    color: var(--muted);
+}
+
+@media (hover: hover) {
+    .section:hover {
+        background: var(--tint);
+    }
+}
+
+@media (max-width: 36rem) {
+    .panel,
+    .section {
+        padding-inline: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .section {
+        transition: none;
+    }
+}

@@ -17,7 +17,7 @@ import TicketPreview from "@/components/tickets/pdf-viewer/ticket-preview";
 import { useI18n } from "@/i18n/client";
 import { useLeaveGuard } from "./use-leave-guard";
 import styles from "./student-profile.module.css";
-import { useExamAvailability } from "./exam-availability";
+import { examStatusUrl, useExamAvailability } from "./exam-availability";
 
 type Session = {
     opened: boolean;
@@ -65,7 +65,7 @@ export function OpenTicketButton({ disabled = false }: { disabled?: boolean }) {
             disabled={disabled || !canOpen}
             onClick={async () => {
                 try {
-                    const res = await fetch(examId ? `/api/exam/status?examId=${encodeURIComponent(examId)}` : "/api/exam/status", { cache: "no-store" });
+                    const res = await fetch(examStatusUrl(examId), { cache: "no-store" });
                     if (res.ok) {
                         const status = await res.json();
                         if (status.active === true && status.name === name) open();
