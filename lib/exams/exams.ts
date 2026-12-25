@@ -3,10 +3,11 @@ import { adminDb } from "@/lib/firebase/admin-db";
 import { toDate } from "@/utils/date/date";
 import type { DocumentData, Query } from "firebase-admin/firestore";
 import { createTtlCache } from "@/lib/cache/ttl-cache";
+import { summarizeStudents, type StudentsSummary } from "@/utils/exams/summarize-students";
 import type { Student } from "@/types/student";
 import { MAX_EMAIL, isExamId, normalizeEmail } from "@/utils/validation/exam-validation";
 
-export type Exam = { id: string; name: string; ticketUrl: string; active: boolean; deleting: boolean; archivedAt: string | null; createdAt: string | null; studentVersion: string | null; revision: number };
+export type Exam = { id: string; name: string; ticketUrl: string; active: boolean; deleting: boolean; archivedAt: string | null; createdAt: string | null; startedAt: string | null; finishedAt: string | null; studentVersion: string | null; revision: number };
 
 function toExam(id: string, data: DocumentData): Exam {
     return {
@@ -17,6 +18,8 @@ function toExam(id: string, data: DocumentData): Exam {
         deleting: data.deleting === true,
         archivedAt: toDate(data.archivedAt)?.toISOString() ?? null,
         createdAt: toDate(data.createdAt)?.toISOString() ?? null,
+        startedAt: toDate(data.startedAt)?.toISOString() ?? null,
+        finishedAt: toDate(data.finishedAt)?.toISOString() ?? null,
         studentVersion: typeof data.studentVersion === "string" ? data.studentVersion : null,
         revision: typeof data.revision === "number" ? data.revision : 0,
     };
@@ -127,9 +130,18 @@ export function examStudents(id: string, version?: string | null): Query {
     return version ? students.where("version", "==", version) : students;
 }
 
-/** Есть ли в экзамене хотя бы один студент: без них его нельзя запустить. */
-export async function hasStudents(exam: Pick<Exam, "id" | "studentVersion">) {
-    return !(await examStudents(exam.id, exam.studentVersion).limit(1).select().get()).empty;
+/**
+ * Сводке нужны все документы списка, а это чтение базы на каждого студента. Список меняется
+ * только вместе с версией, поэтому сводка одной версии хранится долго.
+ */
+const summaries = createTtlCache<StudentsSummary>({ ttlMs: 60 * 60_000 });
+
+export async function getStudentsSummary({ id, studentVersion }: Pick<Exam, "id" | "studentVersion">): Promise<StudentsSummary> {
+    const summary = await summaries.get(`${id}/${studentVersion ?? ""}`, async () => {
+        const snap = await examStudents(id, studentVersion).select("group", "ticketNumber").get();
+        return summarizeStudents(snap.docs.map(doc => doc.data()));
+    });
+    return summary ?? summarizeStudents([]);
 }
 
 export async function countStudents(exam: Pick<Exam, "id" | "studentVersion">) {

@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { Archive, CircleAlert, ClipboardList, Pencil, Play, Plus, Square } from "lucide-react";
+import { Archive, CircleAlert, ClipboardList, Clock3, Layers, Pencil, Play, Plus, Square, Ticket, Users } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
+import { ElapsedTime } from "@/components/ui/data/elapsed-time";
+import { LocalTime } from "@/components/ui/data/local-time";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { FormError } from "@/components/ui/forms/form-error";
 import { PageHeader } from "@/components/ui/layout/page-header";
@@ -13,14 +15,18 @@ import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
 import { archiveExam, setExamStatus } from "@/lib/actions/exams";
 import type { Exam } from "@/lib/exams/exams";
+import type { StudentsSummary } from "@/utils/exams/summarize-students";
 import { ConfirmAction } from "@/components/ui/overlay/confirm-action";
 import { pollLeavesNow } from "@/components/tracking/leave-store";
 import { CopyExam } from "./copy-exam";
 import styles from "./exam-list.module.css";
 
-export type ExamListItem = Pick<Exam, "id" | "name" | "active"> & {
-    /** В экзамене нет студентов: запускать нечего. */
-    empty: boolean;
+export type ExamListItem = Pick<Exam, "id" | "name" | "active" | "createdAt" | "startedAt" | "finishedAt"> & {
+    students: StudentsSummary;
+    /** Ссылка на PDF с билетами. null: ссылка в экзамене испорчена. */
+    ticketsHref: string | null;
+    /** Название набора билетов с тем же PDF. */
+    ticketSet: string | null;
 };
 
 export function ExamList({ exams }: { exams: ExamListItem[] }) {
@@ -59,13 +65,68 @@ export function ExamList({ exams }: { exams: ExamListItem[] }) {
     );
 }
 
+function ExamDetails({ exam }: { exam: ExamListItem }) {
+    const { t } = useI18n();
+    const { active, createdAt, startedAt, finishedAt, students, ticketsHref, ticketSet } = exam;
+
+    return (
+        <ul className={styles.details}>
+            <li>
+                <Users aria-hidden />
+                {t("home.studentsCount", { n: students.total })}
+            </li>
+            {students.groups.length > 0 && (
+                <li>
+                    <Layers aria-hidden />
+                    <span>{t("home.examGroups", { groups: students.groups.join(", ") })}</span>
+                </li>
+            )}
+            {students.withoutTicket > 0 && (
+                <li className={styles.warning}>
+                    <CircleAlert aria-hidden />
+                    {t("home.examWithoutTicket", { n: students.withoutTicket })}
+                </li>
+            )}
+            {ticketsHref && (
+                <li>
+                    <Ticket aria-hidden />
+                    <a href={ticketsHref} target="_blank" rel="noreferrer">{ticketSet || t("home.examTickets")}</a>
+                </li>
+            )}
+            {active && startedAt
+                ? (
+                        <li>
+                            <Clock3 aria-hidden />
+                            <span>
+                                {t("home.examRunning")}
+                                {" "}
+                                <ElapsedTime since={startedAt} />
+                            </span>
+                        </li>
+                    )
+                : (finishedAt || createdAt) && (
+                        <li>
+                            <Clock3 aria-hidden />
+                            <span>
+                                {t(finishedAt ? "home.examFinishedAt" : "home.examCreatedAt")}
+                                {" "}
+                                <LocalTime iso={(finishedAt || createdAt)!} />
+                            </span>
+                        </li>
+                    )}
+        </ul>
+    );
+}
+
 function ExamRow({ exam }: { exam: ExamListItem }) {
     const { t } = useI18n();
     const router = useRouter();
     const reasonId = useId();
     const [failed, setFailed] = useState(false);
     const [pending, startTransition] = useTransition();
-    const { active, empty } = exam;
+    const { active, students } = exam;
+    // Без студентов запускать нечего, но идущий экзамен завершить можно всегда
+    const empty = !active && students.total === 0;
 
     // Новое состояние приходит с сервера: действие обновляет страницу
     const toggle = () => startTransition(async () => {
@@ -83,11 +144,14 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
 
     return (
         <li className={styles.row}>
-            <div className={styles.info}>
-                <Typography type="h5" as="h2" className={styles.name}>{exam.name}</Typography>
-                <StatusPill tone={active ? "ok" : "neutral"}>
-                    {t(active ? "home.examActive" : "home.examInactive")}
-                </StatusPill>
+            <div className={styles.summary}>
+                <div className={styles.info}>
+                    <Typography type="h5" as="h2" className={styles.name}>{exam.name}</Typography>
+                    <StatusPill tone={active ? "ok" : "neutral"}>
+                        {t(active ? "home.examActive" : exam.finishedAt ? "home.examFinished" : "home.examInactive")}
+                    </StatusPill>
+                </div>
+                <ExamDetails exam={exam} />
             </div>
 
             <div className={styles.actions}>
