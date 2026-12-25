@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FileSpreadsheet, Save, Upload, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
 import { FormError } from "@/components/ui/forms/form-error";
+import { Select } from "@/components/ui/forms/select";
 import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/types";
@@ -125,22 +126,19 @@ export function ExamForm({ initial, ticketSets }: { initial?: InitialExam; ticke
                     <div id={`${id}-name-error`}><FormError>{errors.name && t("home.errorName")}</FormError></div>
                 </div>
                 {ticketSets.length > 0 && (
-                    <div className={styles.fieldGroup}>
-                        <label className="field" htmlFor={`${id}-set`}>{t("home.ticketSet")}</label>
-                        <select
-                            id={`${id}-set`}
-                            className="input"
-                            value={ticketSets.find(set => set.url === url.trim())?.id ?? ""}
-                            disabled={pending}
-                            onChange={(e) => {
-                                setUrl(ticketSets.find(set => set.id === e.target.value)?.url ?? "");
-                                setErrors(prev => prev.link ? { ...prev, link: false } : prev);
-                            }}
-                        >
-                            <option value="">{t("home.ticketSetOwn")}</option>
-                            {ticketSets.map(set => <option key={set.id} value={set.id}>{set.name}</option>)}
-                        </select>
-                    </div>
+                    <Select
+                        label={t("home.ticketSet")}
+                        value={ticketSets.find(set => set.url === url.trim())?.id ?? ""}
+                        options={[
+                            { value: "", label: t("home.ticketSetOwn") },
+                            ...ticketSets.map(set => ({ value: set.id, label: set.name })),
+                        ]}
+                        disabled={pending}
+                        onChange={(value) => {
+                            setUrl(ticketSets.find(set => set.id === value)?.url ?? "");
+                            setErrors(prev => prev.link ? { ...prev, link: false } : prev);
+                        }}
+                    />
                 )}
                 <div className={styles.fieldGroup}>
                     <label className="field" htmlFor={`${id}-link`}>{t("home.examLink")}</label>

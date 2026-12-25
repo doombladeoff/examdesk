@@ -1,0 +1,129 @@
+.field {
+    display: grid;
+    gap: 0.375rem;
+    min-width: 0;
+}
+
+.root {
+    position: relative;
+    min-width: 0;
+}
+
+.trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.trigger:disabled {
+    cursor: not-allowed;
+}
+
+.value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chevron {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--muted);
+    transition: rotate 0.25s var(--ease-spring-snappy);
+}
+
+.trigger[aria-expanded="true"] .chevron {
+    rotate: 180deg;
+}
+
+/* Те же размеры и движение, что у меню языка, но во всю ширину поля */
+.menu {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    right: 0;
+    left: 0;
+    z-index: 5;
+    display: none;
+    gap: 0.125rem;
+    max-height: 18rem;
+    padding: 0.375rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-lg);
+    background: var(--elevated);
+    box-shadow: var(--shadow-lg);
+    transform-origin: top;
+    transform: scale(0.97);
+    opacity: 0;
+    transition:
+        opacity 0.15s,
+        transform 0.25s var(--ease-spring-snappy),
+        display 0.25s allow-discrete;
+}
+
+.menu[data-open="true"] {
+    display: grid;
+    transform: none;
+    opacity: 1;
+}
+
+@starting-style {
+    .menu[data-open="true"] {
+        transform: scale(0.97);
+        opacity: 0;
+    }
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.75rem;
+    border: 0;
+    border-radius: max(0px, calc(var(--radius-lg) - 0.375rem));
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9375rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.option svg {
+    flex: none;
+}
+
+.option[aria-selected="true"] {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* Внутрь: снаружи рамку обрезала бы прокрутка меню */
+.option:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) {
+    .option:hover {
+        background: var(--fill);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chevron {
+        transition: none;
+    }
+
+    .menu,
+    .menu[data-open="true"] {
+        transform: none;
+    }
+}
