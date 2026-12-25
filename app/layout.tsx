@@ -24,6 +24,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
     title: { default: "ExamDesk", template: "%s · ExamDesk" },
     robots: { index: false, follow: false },
+    // Запасной app/favicon.ico Next.js подключает сам
+    icons: {
+        icon: { url: "/site-icon.svg", sizes: "any", type: "image/svg+xml" },
+        apple: { url: "/site-icon.png", sizes: "180x180", type: "image/png" },
+    },
 };
 
 export default async function RootLayout({
