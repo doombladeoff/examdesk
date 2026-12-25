@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
-import { Activity, ChevronDown, ClipboardList, House, Menu, PanelLeftClose, PanelLeftOpen, Users, type LucideIcon } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { Activity, ClipboardList, House, PanelLeftClose, PanelLeftOpen, Users, type LucideIcon } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { Avatar } from "@/components/ui/avatar";
 import { AccountClient } from "@/components/layout/header/account-client";
@@ -54,7 +54,6 @@ export function DashboardNav({ isAdmin, account, signOutAction }: {
 }) {
     const { t } = useI18n();
     const pathname = usePathname();
-    const [mobileOpen, setMobileOpen] = useState(false);
     const collapsed = useSyncExternalStore(subscribeCollapsed, getCollapsed, getServerCollapsed);
 
     function changeCollapsed(value: boolean) {
@@ -73,9 +72,8 @@ export function DashboardNav({ isAdmin, account, signOutAction }: {
                 aria-label={t(label)}
                 title={collapsed ? t(label) : undefined}
                 aria-current={active ? "page" : undefined}
-                onClick={() => setMobileOpen(false)}
             >
-                <span className={styles.linkIcon}><Icon size={19} aria-hidden /></span>
+                <span className={styles.linkIcon}><Icon size={20} aria-hidden /></span>
                 <span className={styles.linkLabel}>{t(label)}</span>
             </Link>
         );
@@ -83,21 +81,8 @@ export function DashboardNav({ isAdmin, account, signOutAction }: {
 
     return (
         <nav className={styles.nav} aria-label={t("shell.nav.aria")} data-nav data-collapsed={collapsed}>
-            <Button
-                variant="ghost"
-                unstyled
-                type="button"
-                className={styles.mobileToggle}
-                aria-expanded={mobileOpen}
-                onClick={() => setMobileOpen(value => !value)}
-            >
-                <Menu size={19} aria-hidden />
-                {" "}
-                <span>{t("shell.nav.menu")}</span>
-                <ChevronDown className={styles.chevron} size={17} aria-hidden />
-            </Button>
             {isAdmin && (
-                <div className={styles.items} data-open={mobileOpen}>
+                <div className={styles.items}>
                     <div className={styles.primary}>
                         {link(home)}
                         <Button

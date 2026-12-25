@@ -60,7 +60,7 @@ export function LanguageSwitch() {
                 aria-label={t("shell.lang.label")}
                 aria-haspopup="menu"
                 aria-expanded={open}
-                aria-controls={open ? menuId : undefined}
+                aria-controls={menuId}
                 disabled={pending}
                 onClick={() => setOpen(!open)}
             >
@@ -68,30 +68,28 @@ export function LanguageSwitch() {
                 {LOCALE_LABEL[locale].short}
                 <ChevronDown className={styles.chevron} aria-hidden />
             </Button>
-            {open && (
-                <div id={menuId} className={styles.menu} role="menu" aria-label={t("shell.lang.label")}>
-                    {LOCALES.map(code => (
-                        <Button
-                            variant="ghost"
-                            unstyled
-                            key={code}
-                            type="button"
-                            role="menuitemradio"
-                            aria-checked={locale === code}
-                            className={styles.option}
-                            lang={code}
-                            onClick={() => {
-                                setOpen(false);
-                                trigger.current?.focus();
-                                if (code !== locale) startTransition(() => setLocale(code));
-                            }}
-                        >
-                            <span>{LOCALE_LABEL[code].name}</span>
-                            {locale === code && <Check size={16} aria-hidden />}
-                        </Button>
-                    ))}
-                </div>
-            )}
+            <div id={menuId} className={styles.menu} data-open={open} role="menu" aria-label={t("shell.lang.label")}>
+                {LOCALES.map(code => (
+                    <Button
+                        variant="ghost"
+                        unstyled
+                        key={code}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={locale === code}
+                        className={styles.option}
+                        lang={code}
+                        onClick={() => {
+                            setOpen(false);
+                            trigger.current?.focus();
+                            if (code !== locale) startTransition(() => setLocale(code));
+                        }}
+                    >
+                        <span>{LOCALE_LABEL[code].name}</span>
+                        {locale === code && <Check size={16} aria-hidden />}
+                    </Button>
+                ))}
+            </div>
         </div>
     );
 }

@@ -30,7 +30,6 @@ export const uk = {
         nav: {
             admin: "Адміністрування",
             management: "Керування",
-            menu: "Меню",
             collapse: "Згорнути меню",
             expand: "Розгорнути меню",
             aria: "Розділи",

@@ -1,10 +1,12 @@
 import { signOutAction } from "@/lib/actions/auth";
 import { getSession } from "@/lib/session";
 import { AccountClient } from "./account-client";
+import styles from "./header.module.css";
 
 export async function Account() {
     const session = await getSession();
-    if (!session || session.isAdmin) return null;
+    if (!session) return null;
 
-    return <AccountClient signOutAction={signOutAction} />;
+    const account = <AccountClient signOutAction={signOutAction} />;
+    return session.isAdmin ? <div className={styles.phoneOnly}>{account}</div> : account;
 }

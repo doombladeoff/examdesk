@@ -1,12 +1,7 @@
-/*
- * Панель по правилу R_внеш = R_внутр + padding:
- * кнопки внутри имеют радиус --r-inner, панель отстоит от них на --pad
- * и на толщину своей рамки --bw, значит её радиус их сумма.
- */
+/* Плавающая панель: полупрозрачный слой поверх списка */
 .bar {
     --pad: 0.375rem;
     --bw: 1px;
-    --r-inner: var(--radius-md);
 
     position: fixed;
     bottom: 1.5rem;
@@ -20,14 +15,15 @@
     gap: 0.5rem 1rem;
     width: min(40rem, calc(100% - 2rem));
     padding: var(--pad) var(--pad) var(--pad) 1rem;
-    border: var(--bw) solid var(--line);
-    border-radius: calc(var(--r-inner) + var(--pad) + var(--bw));
-    background: var(--panel);
-    box-shadow: var(--shadow-md);
+    border: var(--bw) solid transparent;
+    border-radius: var(--radius-xl);
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    box-shadow: var(--glass-shadow);
     animation: bar-in 0.2s ease-out;
 }
 
-/* Кнопки панели: радиус --r-inner вместо капсулы, высота под отступы панели */
 .actions {
     display: flex;
     gap: var(--pad);
@@ -35,8 +31,6 @@
 
 .actions :global(.btn) {
     min-height: 2.25rem;
-    border-radius: var(--r-inner);
-    corner-shape: squircle;
 }
 
 .info {
@@ -80,12 +74,33 @@
 /* Над нижним меню на телефоне */
 @media (max-width: 48rem) {
     .bar {
-        bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem + var(--tabbar-space));
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .bar {
         animation: none;
+    }
+}
+
+/* Телефон: кнопки отдельной строкой, делят её по длине подписи */
+@media (max-width: 36rem) {
+    .bar {
+        --pad: 0.5rem;
+
+        padding: 0.75rem;
+    }
+
+    .actions {
+        width: 100%;
+    }
+
+    .actions :global(.btn) {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding-inline: 0.75rem;
+        font-size: var(--text-md);
     }
 }

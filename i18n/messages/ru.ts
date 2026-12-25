@@ -28,7 +28,6 @@ export const ru: Messages = {
         nav: {
             admin: "Администрирование",
             management: "Управление",
-            menu: "Меню",
             collapse: "Свернуть меню",
             expand: "Развернуть меню",
             aria: "Разделы",

@@ -9,7 +9,7 @@
     border: 0;
     border-radius: 999px;
     corner-shape: round;
-    background: var(--panel);
+    background: var(--fill);
 }
 
 .button {
@@ -38,7 +38,7 @@
 
 .active,
 .active:hover {
-    color: var(--accent);
+    color: var(--ink);
 }
 
 .button:disabled {
@@ -62,7 +62,8 @@
     height: var(--size);
     border-radius: 999px;
     corner-shape: round;
-    background: var(--accent-soft);
+    background: var(--thumb);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
     translate: calc(var(--i, 0) * (var(--size) + var(--space))) 0;
     opacity: 0; /* пока тема неизвестна (до гидратации), плашки нет */
     pointer-events: none;

@@ -1,175 +1,273 @@
+/*
+ * Одно меню в двух видах: на компьютере боковая панель, на телефоне нижняя
+ * панель вкладок. В обоих случаях это полупрозрачный слой поверх страницы.
+ */
 .nav {
     min-width: 0;
-    padding: 0.75rem 0.625rem;
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    box-shadow: var(--glass-shadow);
 }
-.collapseToggle {
-    display: none;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    corner-shape: round;
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
+
+.link {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    color: var(--ink);
+    text-decoration: none;
+    touch-action: manipulation;
+    transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-spring-snappy);
 }
+
+.link:active {
+    transform: scale(0.97);
+    transition-duration: 0.08s;
+}
+
+.link[data-active="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+}
+
 .linkIcon {
     display: grid;
     flex: none;
     place-items: center;
 }
-.items, .group { display: grid; gap: 0.25rem; }
-.accountFooter {
-    display: grid;
-    gap: 0.625rem;
-    margin-top: auto;
-}
-.account {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
+
+.linkLabel {
     min-width: 0;
-    padding: 1rem 0.375rem 0;
-    border-top: 1px solid var(--line);
-}
-.signOut {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-    min-height: 2.75rem;
-    padding: 0.375rem 1rem;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--muted);
-    font: inherit;
-    font-size: 0.9375rem;
-    cursor: pointer;
-    transition: background-color 160ms ease, color 160ms ease, border-radius 160ms ease;
 }
 
-.signOut svg { flex: none; }
-
-@media (hover: hover) {
-    .signOut:hover {
-        border-radius: 9999px;
-        corner-shape: round;
-        background: var(--danger-soft);
-        color: var(--danger);
-    }
+.accountText {
+    display: grid;
+    min-width: 0;
+    line-height: 1.35;
 }
-.accountText { display: grid; gap: 0.125rem; min-width: 0; }
-.accountText strong, .accountText span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.accountText strong { color: var(--ink); font-size: var(--text-md); font-weight: 600; }
-.accountText span { color: var(--muted); font-size: var(--text-xs); }
-.primary { display: flex; align-items: center; gap: 0.25rem; padding-bottom: 1rem; }
-.primary .link { flex: 1; }
-.section { border-top: 1px solid var(--line); padding-top: 1rem; }
-.sectionLabel {
-    margin: 0 0 0.625rem;
-    padding-inline: 0.625rem;
+
+.accountText strong,
+.accountText span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.accountText strong {
+    font-size: var(--text-md);
+    font-weight: 600;
+}
+
+.accountText span {
     color: var(--muted);
     font-size: var(--text-xs);
-    font-weight: 650;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
 }
-.link {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    min-width: 0;
-    min-height: 2.75rem;
-    padding: 0.375rem 0.625rem;
-    border-radius: var(--radius-md);
-    color: var(--muted);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: background-color 160ms ease, color 160ms ease, border-radius 160ms ease;
-}
-.linkIcon {
-    width: 1.875rem;
-    height: 1.875rem;
-    border-radius: var(--radius-sm);
-}
-.link[data-active="true"] {
-    border-radius: 9999px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-weight: 650;
-}
-.link[data-active="true"] .linkIcon {
-    color: var(--accent);
-}
-.linkLabel { min-width: 0; overflow-wrap: anywhere; }
-.link { corner-shape: round; }
-.mobileToggle {
-    display: grid;
-    place-items: center;
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-}
-.chevron { transition: transform 160ms ease; }
-.mobileToggle { display: none; }
-@media (hover: hover) {
-    .collapseToggle:hover { background: var(--tint); color: var(--ink); }
-    .link:not([data-active="true"]):hover {
-        border-radius: 9999px;
-        background: var(--tint);
-        color: var(--ink);
-    }
-}
+
+/* ---------- Компьютер: боковая панель ---------- */
+
 @media (min-width: 48.01rem) {
     .nav {
         position: sticky;
-        top: calc(var(--header-h) + 1rem);
+        top: var(--header-h);
         align-self: start;
         display: flex;
         flex-direction: column;
-        height: calc(100dvh - var(--header-h) - 2rem);
-        margin: 1rem 0 1rem 1rem;
-        border-right: 1px solid var(--line);
+        height: calc(100dvh - var(--header-h) - 1rem);
+        margin-left: 1rem;
+        padding: 0.75rem;
+        border-radius: var(--radius-xl);
     }
-    .collapseToggle { display: grid; flex: none; width: 2.25rem; height: 2.25rem; }
-    .items { display: flex; flex: 1; flex-direction: column; min-height: 0; }
-    .nav[data-collapsed="true"] { padding-inline: 0.375rem; }
-    .nav[data-collapsed="true"] .primary { flex-direction: column; }
-    .nav[data-collapsed="true"] .primary .link { width: 100%; }
-    .nav[data-collapsed="true"] .link { justify-content: center; padding-inline: 0.375rem; }
-    .nav[data-collapsed="true"] .linkLabel,
-    .nav[data-collapsed="true"] .sectionLabel,
-    .nav[data-collapsed="true"] .accountText { display: none; }
-    .nav[data-collapsed="true"] .account { justify-content: center; padding-inline: 0; }
-    .nav[data-collapsed="true"] .signOut { justify-content: center; padding-inline: 0; }
-    .nav[data-collapsed="true"] .signOut span { display: none; }
-}
-@media (max-width: 48rem) {
-    .nav { margin: 0.75rem var(--page-pad); padding: 0.5rem; border-radius: var(--radius-lg); }
-    .mobileToggle {
+
+    .items {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 1.25rem;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .primary {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .primary .link {
+        flex: 1;
+    }
+
+    .group {
+        display: grid;
+        gap: 0.125rem;
+    }
+
+    .sectionLabel {
+        margin: 0 0 0.375rem;
+        padding-inline: 0.75rem;
+        font-size: var(--text-sm);
+        font-weight: 600;
+    }
+
+    .link {
+        gap: 0.75rem;
+        min-height: 2.75rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 999px;
+        corner-shape: round;
+        font-size: 0.9375rem;
+    }
+
+    .linkIcon {
+        color: var(--accent);
+    }
+
+    .collapseToggle {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        corner-shape: round;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+    }
+
+    .accountFooter {
+        display: grid;
+        gap: 0.25rem;
+        margin-top: auto;
+    }
+
+    .account {
         display: flex;
         align-items: center;
         gap: 0.625rem;
-        width: 100%;
-        min-height: 2.5rem;
-        padding: 0.5rem 0.625rem;
-        border-radius: var(--radius-md);
-        color: var(--ink);
-        font: inherit;
-        font-weight: 600;
+        min-width: 0;
+        padding: 0.5rem 0.75rem;
     }
-    .mobileToggle .chevron { margin-left: auto; }
-    .mobileToggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-    .items { padding-top: 0.5rem; }
-    .account { margin-top: 0.5rem; padding: 0.75rem 0.375rem 0.25rem; }
-    .items[data-open="false"] { display: none; }
+
+    .signOut {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        min-height: 2.75rem;
+        padding: 0.375rem 0.75rem;
+        border: 0;
+        border-radius: 999px;
+        corner-shape: round;
+        background: transparent;
+        color: var(--danger);
+        font: inherit;
+        font-size: 0.9375rem;
+        cursor: pointer;
+        transition: background-color 0.15s;
+    }
+
+    .signOut svg {
+        flex: none;
+    }
+
+    .nav[data-collapsed="true"] {
+        padding-inline: 0.5rem;
+    }
+
+    .nav[data-collapsed="true"] .primary {
+        flex-direction: column;
+    }
+
+    .nav[data-collapsed="true"] .primary .link {
+        width: 100%;
+    }
+
+    .nav[data-collapsed="true"] :is(.link, .account, .signOut) {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    .nav[data-collapsed="true"] :is(.linkLabel, .sectionLabel, .accountText),
+    .nav[data-collapsed="true"] .signOut span {
+        display: none;
+    }
 }
+
+@media (min-width: 48.01rem) and (hover: hover) {
+    .link:not([data-active="true"]):hover,
+    .collapseToggle:hover {
+        background: var(--fill);
+    }
+
+    .signOut:hover {
+        background: var(--danger-soft);
+    }
+}
+
+/* ---------- Телефон: нижняя панель вкладок ---------- */
+
+@media (max-width: 48rem) {
+    .nav {
+        position: fixed;
+        right: var(--page-pad);
+        bottom: calc(env(safe-area-inset-bottom, 0px) * 0.6 + 0.75rem);
+        left: var(--page-pad);
+        z-index: 20;
+        display: flex;
+        max-width: 26rem;
+        margin-inline: auto;
+        padding: 0.25rem;
+        border-radius: 999px;
+        corner-shape: round;
+    }
+
+    /* Вложенные группы нужны только боковой панели */
+    .items,
+    .primary,
+    .section,
+    .group {
+        display: contents;
+    }
+
+    .collapseToggle,
+    .sectionLabel,
+    .accountFooter {
+        display: none;
+    }
+
+    .link {
+        flex: 1 1 0;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.0625rem;
+        min-height: 3.25rem;
+        padding: 0.25rem;
+        border-radius: 999px;
+        corner-shape: round;
+        font-size: 0.6875rem;
+        font-weight: 500;
+        letter-spacing: 0.005em;
+    }
+
+    .linkLabel {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .link, .chevron, .signOut { transition: none; }
+    .link,
+    .signOut {
+        transition: none;
+    }
+
+    .link:active {
+        transform: none;
+    }
 }

@@ -3,11 +3,11 @@
     max-height: calc(100dvh - 2rem);
     padding: 0;
     overflow: auto;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-xl);
+    border: 1px solid var(--panel-line);
+    border-radius: 1.75rem;
     corner-shape: squircle;
-    background: var(--panel);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+    background: var(--elevated);
+    box-shadow: var(--shadow-lg);
     color: var(--ink);
 }
 
@@ -16,20 +16,20 @@
 .dialog::backdrop {
     opacity: 0;
     transition:
-        opacity 0.18s var(--ease-out),
-        transform 0.18s var(--ease-out),
-        overlay 0.18s allow-discrete,
-        display 0.18s allow-discrete;
+        opacity 0.2s var(--ease-out),
+        transform 0.35s var(--ease-spring),
+        overlay 0.35s allow-discrete,
+        display 0.35s allow-discrete;
 }
 
 .dialog {
-    transform: scale(0.97);
+    --away: scale(0.94);
+
+    transform: var(--away);
 }
 
 .dialog::backdrop {
-    background: rgba(0, 0, 0, 0.35);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background: rgba(0, 0, 0, 0.4);
 }
 
 .dialog[open],
@@ -45,26 +45,44 @@
     }
 
     .dialog[open] {
-        transform: scale(0.97);
+        transform: var(--away);
     }
 }
 
-@media (prefers-reduced-transparency: reduce) {
-    .dialog::backdrop {
-        background: rgba(0, 0, 0, 0.6);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
+/* Телефон: окно выезжает снизу, к большому пальцу, и уходит туда же */
+@media (max-width: 36rem) {
+    .dialog {
+        --away: translateY(calc(100% + 1rem));
+
+        width: auto;
+        max-width: none;
+        margin: auto 0.5rem calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+        opacity: 1;
+    }
+
+    @starting-style {
+        .dialog[open] {
+            opacity: 1;
+        }
     }
 }
 
+/* Меньше движения: только плавное появление */
 @media (prefers-reduced-motion: reduce) {
     .dialog {
-        transform: none;
+        --away: none;
+
+        opacity: 0;
     }
 
-    .dialog,
-    .dialog::backdrop {
-        transition-duration: 0.01s;
+    .dialog[open] {
+        opacity: 1;
+    }
+
+    @starting-style {
+        .dialog[open] {
+            opacity: 0;
+        }
     }
 }
 
@@ -131,7 +149,7 @@
     border: 0;
     border-radius: 50%;
     corner-shape: round;
-    background: var(--tint);
+    background: var(--fill);
     color: var(--muted);
     cursor: pointer;
 }
@@ -144,18 +162,13 @@
 
 .actions {
     display: flex;
-    justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 0.625rem;
-    padding-top: 0.875rem;
-    border-top: 1px solid var(--line);
+    padding-top: 0.25rem;
 }
 
-@media (max-width: 30rem) {
-    .actions {
-        flex-wrap: wrap;
-    }
-
-    .actions > * {
-        flex: 1;
-    }
+/* Кнопки одной ширины во всю строку, как в системных окнах */
+.actions > * {
+    flex: 1 1 8rem;
+    min-height: 3rem;
 }

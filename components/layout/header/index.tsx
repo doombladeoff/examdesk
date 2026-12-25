@@ -17,10 +17,7 @@ export function Header() {
             <div className={styles.inner}>
                 <Link href="/" className={styles.brand} aria-label="ExamDesk">
                     <LogoMark />
-                    <span className={styles.name}>
-                        Exam
-                        <span className={styles.accent}>Desk</span>
-                    </span>
+                    <span className={styles.name}>ExamDesk</span>
                 </Link>
 
                 <div className={styles.actions}>

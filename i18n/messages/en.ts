@@ -27,7 +27,6 @@ export const en: Messages = {
         nav: {
             admin: "Administration",
             management: "Management",
-            menu: "Menu",
             collapse: "Collapse menu",
             expand: "Expand menu",
             aria: "Sections",

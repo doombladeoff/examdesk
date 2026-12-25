@@ -16,7 +16,7 @@
 }
 
 .toast {
-    --r-inner: var(--radius-md);
+    --r-inner: 0.875rem;
     --pad: 0.5rem;
     --bw: 1px;
 
@@ -27,10 +27,12 @@
     align-items: start;
     gap: 0.75rem;
     padding: var(--pad);
-    border: var(--bw) solid var(--line);
+    border: var(--bw) solid transparent;
     border-radius: calc(var(--r-inner) + var(--pad) + var(--bw));
-    background: var(--panel);
-    box-shadow: var(--shadow-md);
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    box-shadow: var(--glass-shadow);
     pointer-events: auto;
     animation: toast-in 0.25s var(--ease-spring-snappy);
 }
@@ -75,8 +77,6 @@
     color: var(--muted);
     font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
 }
 
 .name {
@@ -165,7 +165,7 @@
 /* Над нижним меню на телефоне */
 @media (max-width: 48rem) {
     .region {
-        bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem + var(--tabbar-space));
     }
 }
 
