@@ -29,10 +29,14 @@ export type ExamListItem = Pick<Exam, "id" | "name" | "active" | "createdAt" | "
     ticketSet: string | null;
 };
 
+/**
+ * У ссылок списка выключена предзагрузка: она стоит двух запросов на ссылку, растёт вместе
+ * с числом экзаменов, а данные страниц всё равно не загружает.
+ */
 export function ExamList({ exams }: { exams: ExamListItem[] }) {
     const { t } = useI18n();
     const create = (
-        <Link className="btn btn-primary" href="/exam/create">
+        <Link className="btn btn-primary" href="/exam/create" prefetch={false}>
             <Plus size={18} aria-hidden />
             {t("home.createExam")}
         </Link>
@@ -44,7 +48,7 @@ export function ExamList({ exams }: { exams: ExamListItem[] }) {
                 title={t("home.exams")}
                 action={(
                     <div className={styles.headActions}>
-                        <Link className="btn btn-secondary" href="/exam/archive">
+                        <Link className="btn btn-secondary" href="/exam/archive" prefetch={false}>
                             <Archive size={18} aria-hidden />
                             {t("home.archive")}
                         </Link>
@@ -116,6 +120,7 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
                 </Button>
                 <Link
                     href={`/exam/${exam.id}/edit`}
+                    prefetch={false}
                     className="btn btn-ghost btn-icon"
                     aria-label={`${t("home.editExam")}: ${exam.name}`}
                     title={t("home.editExam")}
@@ -141,7 +146,7 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
                     <span>
                         <span id={reasonId}>{t("home.startUnavailable")}</span>
                         {" "}
-                        <Link href={`/exam/${exam.id}/edit`}>{t("home.addStudents")}</Link>
+                        <Link href={`/exam/${exam.id}/edit`} prefetch={false}>{t("home.addStudents")}</Link>
                     </span>
                 </Typography>
             )}
