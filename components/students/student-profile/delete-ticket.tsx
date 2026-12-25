@@ -46,7 +46,7 @@ export function DeleteTicket({ uid, email, ticketLabel, className }: Props) {
         <>
             <Button
                 type="button"
-                variant="danger"
+                variant="danger-soft"
                 className={className}
                 onClick={show}
             >
