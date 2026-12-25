@@ -51,8 +51,8 @@ export const uk = {
             signingOut: "Виходимо...",
         },
         routeError: {
-            forbiddenTitle: "Немає доступу до адмінпанелі",
-            forbiddenText: "У вашого акаунта немає прав адміністратора.",
+            forbiddenTitle: "Сторінка недоступна",
+            forbiddenText: "Ваш акаунт не має доступу до цієї сторінки.",
         },
         alerts: {
             pagination: "Сторінки журналу",

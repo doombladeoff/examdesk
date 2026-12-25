@@ -19,7 +19,7 @@ type Props = {
 };
 
 /**
- * Встроенное сообщение об ошибке (стиль danger) с крестиком справа.
+ * Встроенное сообщение об ошибке: обычная панель с красным значком и крестиком справа.
  * Не модальное: по HIG alert прерывает работу, а здесь информация,
  * поэтому сообщение стоит в потоке страницы и не блокирует её.
  */
@@ -39,7 +39,7 @@ export function Alert({ title, children, onClose }: Props) {
                     {/* Отступ внутри Collapse: он схлопывается вместе с блоком */}
                     <div className={styles.wrap}>
                         <div className={styles.alert} role="alert">
-                            <CircleAlert className={styles.icon} size={22} aria-hidden />
+                            <span className={styles.icon} aria-hidden><CircleAlert size={22} /></span>
 
                             <div className={styles.body}>
                                 <Typography type="body" className={styles.title}>{title}</Typography>

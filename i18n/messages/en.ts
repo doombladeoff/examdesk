@@ -48,8 +48,8 @@ export const en: Messages = {
             signingOut: "Signing out...",
         },
         routeError: {
-            forbiddenTitle: "No access to the admin panel",
-            forbiddenText: "Your account does not have administrator rights.",
+            forbiddenTitle: "Page unavailable",
+            forbiddenText: "Your account does not have access to this page.",
         },
         alerts: {
             pagination: "Log pages",

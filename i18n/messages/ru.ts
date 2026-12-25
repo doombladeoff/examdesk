@@ -49,8 +49,8 @@ export const ru: Messages = {
             signingOut: "Выходим...",
         },
         routeError: {
-            forbiddenTitle: "Нет доступа к админ-панели",
-            forbiddenText: "У вашего аккаунта нет прав администратора.",
+            forbiddenTitle: "Страница недоступна",
+            forbiddenText: "У вашего аккаунта нет доступа к этой странице.",
         },
         alerts: {
             pagination: "Страницы журнала",
