@@ -9,7 +9,7 @@
     gap: 1rem;
     min-width: 0;
     padding: clamp(1rem, 3vw, 1.75rem);
-    border: 1px solid var(--line);
+    border: 1px solid var(--panel-line);
     border-radius: var(--radius-xl);
     background: var(--panel);
 }
@@ -34,9 +34,9 @@
     gap: 0.75rem;
     min-height: 5.5rem;
     padding: 1rem;
-    border: 1.5px dashed var(--border-strong);
-    border-radius: var(--radius-md);
-    background: transparent;
+    border: 1.5px dashed transparent;
+    border-radius: var(--radius-lg);
+    background: var(--fill);
     color: var(--ink);
     font-weight: 500;
     line-height: 1.4;
@@ -106,8 +106,7 @@
 
 @media (hover: hover) {
     .drop:hover:not(:disabled) {
-        border-color: var(--accent);
-        background: var(--accent-soft);
+        background: var(--fill-hover);
     }
 }
 

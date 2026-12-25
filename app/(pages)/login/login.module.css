@@ -6,13 +6,14 @@
 
 .panel {
     display: grid;
-    justify-items: start;
+    justify-items: center;
     gap: 1.75rem;
-    width: min(100%, 27rem);
+    width: min(100%, 25rem);
     padding: clamp(1.5rem, 6vw, 2.5rem);
-    border: 1px solid var(--line);
+    border: 1px solid var(--panel-line);
     border-radius: var(--radius-xl);
     background: var(--panel);
+    text-align: center;
 }
 
 .heading {
@@ -25,7 +26,7 @@
 }
 
 .lead {
-    line-height: 1.55;
+    text-wrap: balance;
 }
 
 /* Телефон: карточка не нужна, экран и есть карточка */

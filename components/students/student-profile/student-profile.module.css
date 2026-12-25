@@ -22,15 +22,9 @@
     align-items: center;
     gap: 1.5rem;
     padding: clamp(1.25rem, 3vw, 2rem);
-    border: 1px solid var(--line);
+    border: 1px solid var(--panel-line);
     border-radius: var(--radius-xl);
-    background:
-        radial-gradient(
-            120% 160% at 0% 0%,
-            var(--accent-soft),
-            transparent 60%
-        ),
-        var(--panel);
+    background: var(--panel);
 }
 
 .heroBody {
@@ -47,9 +41,8 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin: 0.5rem 0 0;
+    margin: 0.25rem 0 0;
     color: var(--muted);
-    font-size: 1.0625rem;
     overflow-wrap: anywhere;
 }
 
@@ -76,7 +69,7 @@
     gap: 0.75rem;
     min-width: 0;
     padding: var(--inset);
-    border: 1px solid var(--line);
+    border: 1px solid var(--panel-line);
     border-radius: var(--outer-radius);
     background: var(--panel);
 }
@@ -115,13 +108,15 @@
     align-items: center;
     gap: 0.75rem;
     flex-shrink: 0;
-    color: var(--muted);
+    color: var(--ink);
 }
 
 .row dd {
     min-width: 0;
     margin: 0;
+    color: var(--muted);
     text-align: right;
+    text-wrap: balance;
     overflow-wrap: anywhere;
 }
 
@@ -133,8 +128,8 @@
     width: 1.75rem;
     height: 1.75rem;
     border-radius: var(--radius-sm);
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--fill);
+    color: var(--muted);
 }
 
 .rowIcon svg {

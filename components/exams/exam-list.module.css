@@ -2,7 +2,7 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    border: 1px solid var(--line);
+    border: 1px solid var(--panel-line);
     border-radius: var(--radius-xl);
     background: var(--panel);
     list-style: none;
@@ -13,11 +13,22 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 0 1.5rem;
-    padding: 1rem 1rem 1rem 1.5rem;
+    padding: 0.875rem 0.875rem 0.875rem 1.25rem;
 }
 
 .row + .row {
-    border-top: 1px solid var(--line);
+    position: relative;
+}
+
+/* Разделитель начинается от текста, как в системных списках */
+.row + .row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 1.25rem;
+    height: 1px;
+    background: var(--line);
 }
 
 .info {

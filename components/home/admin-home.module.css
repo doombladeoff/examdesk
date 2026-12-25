@@ -1,6 +1,6 @@
 .panel,
 .sections {
-    border: 1px solid var(--line);
+    border: 1px solid var(--panel-line);
     border-radius: var(--radius-xl);
     background: var(--panel);
 }
@@ -42,24 +42,47 @@
     align-items: center;
     gap: 1rem;
     min-width: 0;
-    padding: 1.125rem 1.5rem;
+    min-height: 4.25rem;
+    padding: 0.875rem 1.25rem;
     color: var(--ink);
     text-decoration: none;
     transition: background-color 0.15s;
 }
 
 .section + .section {
-    border-top: 1px solid var(--line);
+    position: relative;
+}
+
+/* Разделитель начинается от текста, как в системных списках */
+.section + .section::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 4.75rem;
+    height: 1px;
+    background: var(--line);
 }
 
 .section:focus-visible {
     outline-offset: -3px;
 }
 
+/* Цветная плитка, как в «Настройках»: раздел узнаётся по цвету */
 .icon {
+    display: grid;
     flex: none;
-    color: var(--accent);
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.6875rem;
+    background: var(--tile);
+    color: #fff;
 }
+
+.icon[data-tone="blue"] { --tile: #0a7aff; }
+.icon[data-tone="orange"] { --tile: #ff9500; }
+.icon[data-tone="green"] { --tile: #34c759; }
 
 .text {
     display: grid;
@@ -79,7 +102,7 @@
 
 .arrow {
     flex: none;
-    color: var(--muted);
+    color: var(--border-strong);
 }
 
 @media (hover: hover) {
@@ -88,10 +111,19 @@
     }
 }
 
+.section:active {
+    background: var(--fill);
+    transition-duration: 0s;
+}
+
 @media (max-width: 36rem) {
     .panel,
     .section {
         padding-inline: 1rem;
+    }
+
+    .section + .section::before {
+        left: 4.5rem;
     }
 }
 

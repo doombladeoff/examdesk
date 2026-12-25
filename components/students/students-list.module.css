@@ -17,7 +17,7 @@
     gap: 0.875rem;
     min-width: 0;
     padding: var(--inset);
-    border: 1px solid var(--line);
+    border: 1px solid var(--panel-line);
     border-radius: var(--outer-radius);
     background: var(--panel);
 }
@@ -28,7 +28,7 @@
     flex: none;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: max(0px, calc(var(--outer-radius) - var(--inset)));
+    border-radius: var(--radius-md);
     background: var(--accent-soft);
     color: var(--accent);
 }
@@ -57,7 +57,7 @@
 .panel {
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--line);
+    border: 1px solid var(--panel-line);
     border-radius: var(--radius-xl);
     background: var(--panel);
 }
@@ -68,8 +68,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1rem;
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--line);
+    padding: 1rem 1.25rem 0.75rem;
 }
 
 .summary {
@@ -82,7 +81,7 @@
 .listTitle {
     margin: 0;
     font-size: 1.125rem;
-    font-weight: 650;
+    font-weight: 600;
 }
 
 .chip {
@@ -132,8 +131,7 @@
 }
 
 .table th {
-    padding-block: 0.75rem;
-    background: var(--surface);
+    padding-block: 0.5rem;
 }
 
 .table tbody tr:last-child td {
@@ -211,8 +209,12 @@
     outline-offset: -2px;
 }
 
-.email, .muted, .never, .go {
+.email, .muted, .never {
     color: var(--muted);
+}
+
+.go {
+    color: var(--border-strong);
 }
 
 .email {

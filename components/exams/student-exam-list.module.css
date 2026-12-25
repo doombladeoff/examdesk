@@ -30,14 +30,25 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    border: 1px solid var(--line);
+    border: 1px solid var(--panel-line);
     border-radius: var(--radius-xl);
     background: var(--panel);
     list-style: none;
 }
 
 .list li + li {
-    border-top: 1px solid var(--line);
+    position: relative;
+}
+
+/* Разделитель начинается от текста, как в системных списках */
+.list li + li::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 1.25rem;
+    height: 1px;
+    background: var(--line);
 }
 
 .exam {
@@ -45,7 +56,7 @@
     align-items: center;
     gap: 1rem;
     min-height: 4.5rem;
-    padding: 1rem 1.25rem 1rem 1.5rem;
+    padding: 0.875rem 1rem 0.875rem 1.25rem;
     color: var(--ink);
     text-decoration: none;
     transition: background-color 0.15s;
@@ -67,7 +78,6 @@
 
 .examName {
     min-width: 0;
-    font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.35;
     overflow-wrap: anywhere;
@@ -75,13 +85,18 @@
 
 .arrow {
     flex: none;
-    color: var(--muted);
+    color: var(--border-strong);
 }
 
 @media (hover: hover) {
     .exam:hover {
         background: var(--tint);
     }
+}
+
+.exam:active {
+    background: var(--fill);
+    transition-duration: 0s;
 }
 
 @media (max-width: 36rem) {
