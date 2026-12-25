@@ -1,5 +1,5 @@
 import "server-only";
-import { extractPdfPage } from "@/lib/pdf-page";
+import { countPdfPages, extractPdfPage } from "@/lib/pdf-page";
 import { createTtlCache } from "@/lib/ttl-cache";
 
 /**
@@ -14,6 +14,12 @@ async function download(fileId: string) {
         throw new Error(`Drive did not return a file: HTTP ${res.status}`);
     }
     return new Uint8Array(await res.arrayBuffer());
+}
+
+/** Сколько билетов в файле: одна страница — один билет. */
+export async function getTicketCount(fileId: string) {
+    const source = await sources.get(fileId, () => download(fileId));
+    return source && countPdfPages(source);
 }
 
 /** PDF из одной страницы с номером билета или null, если такой страницы нет. */

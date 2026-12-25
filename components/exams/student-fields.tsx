@@ -48,6 +48,17 @@ export const StudentFields = memo(function StudentFields({ index, student, disab
                     onChange={e => onChange(index, { email: e.target.value })}
                 />
             </td>
+            <td className={styles.cellGroup}>
+                <input
+                    className="input"
+                    aria-label={t("home.studentGroup")}
+                    placeholder={t("home.studentGroup")}
+                    value={student.group}
+                    maxLength={100}
+                    disabled={disabled}
+                    onChange={e => onChange(index, { group: e.target.value })}
+                />
+            </td>
             <td className={styles.cellTicket}>
                 <input
                     className="input"

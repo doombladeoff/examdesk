@@ -13,6 +13,7 @@ import { parseTicketLink } from "@/lib/ticketPreview";
 import type { Answer } from "@/types/answer";
 import { MAX_EXAM_NAME, MAX_EXAM_STUDENTS, findStudentRowError, type StudentRowError } from "@/utils/exam-validation";
 import { readAnswersFile } from "@/utils/read-answers-file";
+import { RandomTickets } from "./random-tickets";
 import { StudentFields } from "./student-fields";
 import styles from "./exam-form.module.css";
 
@@ -38,6 +39,8 @@ export function ExamForm({ initial }: { initial?: InitialExam }) {
     const [students, setStudents] = useState<Answer[]>(initial?.students ?? []);
     const [studentsChanged, setStudentsChanged] = useState(false);
     const [filename, setFilename] = useState("");
+    /** Скольким студентам только что розданы билеты. */
+    const [distributed, setDistributed] = useState(0);
     const [dragging, setDragging] = useState(false);
     const [errors, setErrors] = useState<Errors>({});
     const [pending, startTransition] = useTransition();
@@ -54,6 +57,7 @@ export function ExamForm({ initial }: { initial?: InitialExam }) {
             setStudents(rows);
             setStudentsChanged(true);
             setFilename(file.name);
+            setDistributed(0);
         }
         catch {
             if (version === readVersion.current) setErrors(prev => ({ ...prev, file: true }));
@@ -187,6 +191,7 @@ export function ExamForm({ initial }: { initial?: InitialExam }) {
                                 <th scope="col">#</th>
                                 <th scope="col">{t("home.studentName")}</th>
                                 <th scope="col">{t("home.studentEmail")}</th>
+                                <th scope="col">{t("home.studentGroup")}</th>
                                 <th scope="col">{t("home.studentTicket")}</th>
                                 <th scope="col"><span className="sr-only">{t("common.delete")}</span></th>
                             </tr>
@@ -207,18 +212,33 @@ export function ExamForm({ initial }: { initial?: InitialExam }) {
                     </table>
                 )}
                 <FormError>{rowError}</FormError>
-                <Button
-                    variant="secondary"
-                    className={styles.add}
-                    disabled={pending || students.length >= MAX_EXAM_STUDENTS}
-                    onClick={() => {
-                        setStudents(current => [...current, { name: "", email: "", group: "", choice: "", ticketNumber: null }]);
-                        setStudentsChanged(true);
-                    }}
-                >
-                    <UserPlus size={16} aria-hidden />
-                    {t("home.addStudent")}
-                </Button>
+                <div className={styles.tools}>
+                    <Button
+                        variant="secondary"
+                        disabled={pending || students.length >= MAX_EXAM_STUDENTS}
+                        onClick={() => {
+                            setStudents(current => [...current, { name: "", email: "", group: "", choice: "", ticketNumber: null }]);
+                            setStudentsChanged(true);
+                        }}
+                    >
+                        <UserPlus size={16} aria-hidden />
+                        {t("home.addStudent")}
+                    </Button>
+                    <RandomTickets
+                        students={students}
+                        ticketUrl={url}
+                        disabled={pending || reading}
+                        onDistribute={(rows, assigned) => {
+                            setStudents(rows);
+                            setStudentsChanged(true);
+                            setDistributed(assigned);
+                            setErrors(prev => ({ ...prev, row: undefined }));
+                        }}
+                    />
+                </div>
+                <Typography type="body-sm" color="muted" role="status" className={styles.status}>
+                    {distributed > 0 && t("home.randomDone", { n: distributed })}
+                </Typography>
             </section>
 
             <div className={styles.footer}>

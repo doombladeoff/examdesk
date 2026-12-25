@@ -86,16 +86,32 @@
     font-variant-numeric: tabular-nums;
 }
 
+.cellGroup {
+    width: 9rem;
+}
+
 .cellTicket {
-    width: 7rem;
+    width: 6rem;
 }
 
 .cellRemove {
     width: 3rem;
 }
 
-.add {
-    justify-self: start;
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+}
+
+.status:empty {
+    display: none;
+}
+
+.warning {
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-md);
+    background: var(--warn-soft);
 }
 
 .footer {
@@ -156,9 +172,17 @@
         grid-row: 2;
     }
 
+    .students .cellGroup {
+        grid-column: 2 / 4;
+        grid-row: 3;
+    }
+
+    .tools > button {
+        flex: 1 1 100%;
+    }
+
     .footer,
-    .footer > button,
-    .add {
+    .footer > button {
         width: 100%;
         justify-self: stretch;
         justify-items: stretch;

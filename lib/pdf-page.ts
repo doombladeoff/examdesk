@@ -96,6 +96,10 @@ function cleanPage(page: PDFPage) {
     page.node.set(PDFName.of("Annots"), page.node.context.obj(safe));
 }
 
+export async function countPdfPages(source: Uint8Array) {
+    return (await PDFDocument.load(source, { updateMetadata: false })).getPageCount();
+}
+
 /**
  * Новый PDF только с одной страницей исходного файла. null, если такой страницы нет.
  * Номер страницы считается с единицы и совпадает с номером билета.

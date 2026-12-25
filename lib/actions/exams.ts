@@ -6,7 +6,8 @@ import { adminDb } from "@/lib/firebase/admin-db";
 import { assertAdmin } from "@/lib/auth";
 import { forgetLiveExam, studentKey } from "@/lib/exams";
 import { deleteByQuery, writeInBatches } from "@/lib/firebase/batch";
-import { parseTicketLink } from "@/lib/ticketPreview";
+import { getTicketCount } from "@/lib/ticket-pdf";
+import { getDriveFileId, parseTicketLink } from "@/lib/ticketPreview";
 import type { Answer } from "@/types/answer";
 import { MAX_EXAM_NAME, MAX_EXAM_STUDENTS, findStudentRowError, isExamId, normalizeEmail } from "@/utils/exam-validation";
 import { randomUUID } from "node:crypto";
@@ -41,6 +42,20 @@ function assignmentKey(email: string, version?: string | null) {
     if (email) return studentKey(email, version);
     const key = `unassigned~${randomUUID()}`;
     return version ? `${version}~${key}` : key;
+}
+
+/** Сколько билетов (страниц) в PDF по ссылке. null: файл недоступен или это не Google Drive. */
+export async function countTickets(ticketUrl: string): Promise<number | null> {
+    await assertAdmin();
+    const fileId = getDriveFileId(ticketUrl);
+    if (!fileId) return null;
+    try {
+        return await getTicketCount(fileId);
+    }
+    catch (error) {
+        console.error("Could not count tickets", error);
+        return null;
+    }
 }
 
 export async function createExam(name: string, ticketUrl: string, students: Answer[]) {
