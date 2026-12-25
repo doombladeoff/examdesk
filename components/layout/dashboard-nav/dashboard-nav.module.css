@@ -70,6 +70,7 @@
     .nav {
         position: sticky;
         top: var(--header-h);
+        z-index: 31; /* над шапкой: её размытие заходит ниже и затемняло бы верх меню */
         align-self: start;
         display: flex;
         flex-direction: column;
