@@ -10,14 +10,10 @@
     overflow: hidden;
     border-radius: 50%;
     corner-shape: round;
-    background: linear-gradient(
-        145deg,
-        var(--accent),
-        color-mix(in srgb, var(--accent) 55%, #5e5ce6)
-    );
+    background: linear-gradient(#9aa0ae, #6f7482); /* как инициалы в «Контактах» */
     color: var(--on-accent);
     font-size: calc(var(--size) * 0.36);
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.01em;
     user-select: none;
 }
@@ -36,8 +32,8 @@
 
 /* Спокойный вариант для длинных списков */
 .soft {
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--fill);
+    color: var(--muted);
 }
 
 /* Фото лежит поверх инициалов: пока оно грузится, виден фон с буквами */

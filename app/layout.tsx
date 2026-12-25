@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Golos_Text } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import "./typography.css";
 import { Suspense } from "react";
@@ -11,12 +11,12 @@ import { getLocale, getTranslator } from "@/i18n/server";
 import { DashboardNavServer } from "@/components/layout/dashboard-nav/dashboard-nav-server";
 import styles from "./layout.module.css";
 
-const golos = Golos_Text({ subsets: ["cyrillic", "latin"], variable: "--font-golos", display: "swap" });
+const inter = Inter({ subsets: ["cyrillic", "latin"], variable: "--font-inter", display: "swap" });
 
 export const viewport: Viewport = {
     viewportFit: "cover",
     themeColor: [
-        { media: "(prefers-color-scheme: light)", color: "#f5f5f7" },
+        { media: "(prefers-color-scheme: light)", color: "#f2f2f7" },
         { media: "(prefers-color-scheme: dark)", color: "#000000" },
     ],
 };
@@ -35,7 +35,7 @@ export default async function RootLayout({
     const { t } = await getTranslator();
 
     return (
-        <html lang={locale} className={golos.variable} suppressHydrationWarning>
+        <html lang={locale} className={inter.variable} suppressHydrationWarning>
             <body>
                 <ThemeProvider>
                     {/* Общие тексты для клиентских компонентов шапки и диалогов;

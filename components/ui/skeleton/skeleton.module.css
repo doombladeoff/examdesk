@@ -169,7 +169,7 @@
 }
 
 .pageCard {
-    border: 1px solid var(--line);
+    border: 1px solid var(--panel-line);
     border-radius: var(--radius-xl);
     background: var(--panel);
 }

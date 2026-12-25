@@ -9,7 +9,7 @@
 
     /* Каркас */
     --header-h: 4rem;
-    --tabbar-h: 4rem; /* нижняя панель навигации на телефоне */
+    --tabbar-space: 0rem; /* место под нижнюю панель вкладок; задаёт app/layout.module.css */
     --site-max: 2560px;
     --content-max: var(--site-max);
     --content-pad: clamp(1.5rem, 3vw, 2.5rem);
@@ -78,22 +78,31 @@
     );
 
     /* Backgrounds */
-    --bg: #f5f5f7;
-    --surface: #ebebed;
+    --bg: #f2f2f7;
+    --surface: #e9e9ee;
     --panel: #ffffff;
-    --field: #ffffff;
+    --elevated: #ffffff; /* окна и меню: на ступень выше панелей */
+    --fill: rgba(120, 120, 128, 0.12); /* кнопки и поля без рамок */
+    --fill-hover: rgba(120, 120, 128, 0.2);
+    --field: var(--fill);
+
+    /* Полупрозрачный материал: только шапка, меню и панели поверх содержимого */
+    --glass: rgba(255, 255, 255, 0.72);
+    --glass-filter: blur(24px) saturate(180%);
+    --glass-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.7), 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 6px 24px rgba(0, 0, 0, 0.08);
 
     /* Text */
     --ink: #1d1d1f;
     --ink-hover: #000000;
-    --muted: #6e6e73;
+    --muted: #68686d;
 
     /* Borders */
-    --line: #d2d2d7;
+    --line: rgba(60, 60, 67, 0.18);
     --border-strong: #aeaeb2;
+    --panel-line: transparent; /* группы отделяет цвет фона, рамка нужна только при повышенном контрасте */
 
     /* Accent */
-    --accent: #0071e3;
+    --accent: #0066cc;
     --accent-fill: #0071e3; /* фон под белым текстом */
     --accent-hover: #0064c9;
     --accent-soft: rgba(0, 113, 227, 0.09);
@@ -110,13 +119,15 @@
     --warn-soft: color-mix(in srgb, var(--warn) 14%, transparent);
 
     /* Other */
-    --tint: rgba(0, 0, 0, 0.035);
+    --tint: rgba(120, 120, 128, 0.08);
 
     /* Aliases */
     --border: var(--line);
 
     /* Shadows */
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 16px 48px rgba(0, 0, 0, 0.18);
+    --thumb: #ffffff; /* бегунок переключателя */
 
     /* Радиус вложенной поверхности = max(0px, радиус контейнера − padding).
        Круги и капсулы сохраняют собственную геометрию. */
@@ -132,24 +143,29 @@
 
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-    /* Golos Text (next/font) выглядит одинаково на Windows, macOS и телефонах */
-    --font-main: var(--font-golos), system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    /* На устройствах Apple это San Francisco; на остальных Inter, ближайший к нему свободный шрифт */
+    --font-main: -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 :root[data-theme="dark"] {
     color-scheme: dark;
 
     --bg: #000000;
-    --surface: #1c1c1e;
-    --panel: #2c2c2e;
-    --field: #1c1c1e;
+    --surface: #2c2c2e;
+    --panel: #1c1c1e;
+    --elevated: #2c2c2e;
+    --fill: rgba(120, 120, 128, 0.24);
+    --fill-hover: rgba(120, 120, 128, 0.36);
+
+    --glass: rgba(44, 44, 46, 0.68);
+    --glass-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 6px 24px rgba(0, 0, 0, 0.4);
 
     --ink: #f5f5f7;
     --ink-hover: #ffffff;
     --muted: #98989d;
 
-    --line: #38383a;
-    --border-strong: #545458;
+    --line: rgba(84, 84, 88, 0.6);
+    --border-strong: #636366;
 
     --accent: #47a6ff;
     --accent-fill: #0071e3;
@@ -163,9 +179,11 @@
     --danger-hover: #e6192c;
     --warn: #ffd60a;
 
-    --tint: rgba(255, 255, 255, 0.055);
+    --tint: rgba(120, 120, 128, 0.16);
 
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.25);
+    --shadow-lg: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 16px 48px rgba(0, 0, 0, 0.6);
+    --thumb: #636366;
 }
 
 /* Повышенный контраст: границы заметнее */
@@ -173,7 +191,24 @@
     :root,
     :root[data-theme="dark"] {
         --line: var(--border-strong);
+        --panel-line: var(--border-strong);
         --muted: var(--ink);
+        --glass: var(--elevated);
+        --glass-shadow: 0 0 0 1px var(--border-strong);
+    }
+
+    .input,
+    .btn {
+        border-color: var(--border-strong);
+    }
+}
+
+/* Без прозрачности: те же слои, но сплошные */
+@media (prefers-reduced-transparency: reduce) {
+    :root,
+    :root[data-theme="dark"] {
+        --glass: var(--elevated);
+        --glass-filter: none;
     }
 }
 
@@ -226,8 +261,9 @@
     body {
         overflow-x: clip;
         font-family: var(--font-main);
-        font-size: 1rem;
-        line-height: 1.75;
+        font-size: 1.0625rem;
+        line-height: 1.47;
+        letter-spacing: -0.011em;
         color: var(--ink);
         background: var(--bg);
     }
@@ -273,10 +309,9 @@
     .eyebrow {
         margin: 0;
         color: var(--muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-md);
         font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        letter-spacing: 0;
     }
 
     .muted {
@@ -288,7 +323,7 @@
 
     .card {
         padding: clamp(1rem, 3vw, 1.5rem);
-        border: 1px solid var(--line);
+        border: 1px solid var(--panel-line);
         border-radius: var(--radius-xl);
         background: var(--panel);
     }
@@ -320,11 +355,13 @@
             border-color 0.15s,
             color 0.15s,
             opacity 0.15s,
-            transform 0.16s var(--ease-out);
+            transform 0.3s var(--ease-spring-snappy);
     }
 
     .btn:active:not(:disabled, [aria-disabled="true"]) {
+        opacity: 0.8;
         transform: scale(0.97);
+        transition-duration: 0.08s; /* отклик в момент нажатия */
     }
 
     .btn:disabled,
@@ -343,13 +380,11 @@
     }
 
     .btn-secondary {
-        border-color: var(--border-strong);
-        background: var(--panel);
+        background: var(--fill);
     }
 
     .btn-danger {
-        border-color: color-mix(in srgb, var(--danger) 30%, transparent);
-        background: var(--panel);
+        background: var(--danger-soft);
         color: var(--danger);
     }
 
@@ -379,11 +414,8 @@
         width: 100%;
     }
     .btn-default {
-        background: var(--surface);
+        background: var(--fill);
         color: var(--ink);
-    }
-    .btn-default:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--surface) 35%, var(--panel));
     }
     .btn-icon {
         aspect-ratio: 1;
@@ -397,13 +429,7 @@
         color: var(--muted);
     }
     .btn-tertiary {
-        background: var(--surface);
-    }
-    .btn-outline:hover:not(:disabled),
-    .btn-ghost:hover:not(:disabled),
-    .btn-tertiary:hover:not(:disabled) {
-        background: var(--tint);
-        color: var(--ink);
+        background: var(--fill);
     }
     .btn-spinner {
         width: 1em;
@@ -430,15 +456,20 @@
             background: var(--accent-hover);
         }
 
-        .btn-secondary:hover:not(:disabled) {
-            border-color: var(--accent);
-            background: var(--accent-soft);
-            color: var(--accent);
+        .btn-default:hover:not(:disabled),
+        .btn-secondary:hover:not(:disabled),
+        .btn-tertiary:hover:not(:disabled) {
+            background: var(--fill-hover);
+        }
+
+        .btn-outline:hover:not(:disabled),
+        .btn-ghost:hover:not(:disabled) {
+            background: var(--fill);
+            color: var(--ink);
         }
 
         .btn-danger:hover:not(:disabled) {
-            border-color: var(--danger);
-            background: color-mix(in srgb, var(--danger) 10%, var(--panel));
+            background: color-mix(in srgb, var(--danger) 20%, transparent);
         }
 
         .btn-danger-fill:hover:not(:disabled) {
@@ -463,9 +494,9 @@
     .input {
         width: 100%;
         min-width: 0;
-        min-height: 2.5rem;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid var(--line);
+        min-height: 2.75rem;
+        padding: 0.5rem 0.875rem;
+        border: 1px solid transparent;
         border-radius: var(--radius-md);
         background: var(--field);
         color: var(--ink);
@@ -586,7 +617,7 @@
     }
 
     .table thead th {
-        background: var(--surface);
+        background: transparent;
         white-space: nowrap;
     }
 
