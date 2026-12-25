@@ -117,6 +117,15 @@ export const uk = {
     },
 
     home: {
+        copyExam: "Створити копію",
+        copyExamTitle: "Створити копію іспиту?",
+        copyExamDescription: "Новий іспит візьме PDF із квитками з «{name}». Список студентів буде порожнім: додайте їх перед запуском.",
+        copyExamField: "Назва копії",
+        copyExamName: "{name} (копія)",
+        copyExamApply: "Створити копію",
+        copyExamError: "Не вдалося створити копію. Спробуйте ще раз.",
+        startUnavailable: "Запуск недоступний: в іспиті немає студентів.",
+        addStudents: "Додати студентів",
         studentGroup: "Група",
         noGroup: "Без групи",
         randomTickets: "Роздати квитки випадково",

@@ -115,6 +115,15 @@ export const ru: Messages = {
     },
 
     home: {
+        copyExam: "Создать копию",
+        copyExamTitle: "Создать копию экзамена?",
+        copyExamDescription: "Новый экзамен возьмёт PDF с билетами из «{name}». Список студентов будет пустым: добавьте их перед запуском.",
+        copyExamField: "Название копии",
+        copyExamName: "{name} (копия)",
+        copyExamApply: "Создать копию",
+        copyExamError: "Не удалось создать копию. Попробуйте ещё раз.",
+        startUnavailable: "Запуск недоступен: в экзамене нет студентов.",
+        addStudents: "Добавить студентов",
         studentGroup: "Группа",
         noGroup: "Без группы",
         randomTickets: "Раздать билеты случайно",

@@ -4,7 +4,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { assertAdmin } from "@/lib/auth";
-import { forgetLiveExam, studentKey } from "@/lib/exams";
+import { examStudents, forgetLiveExam, studentKey } from "@/lib/exams";
 import { deleteByQuery, writeInBatches } from "@/lib/firebase/batch";
 import { getTicketCount } from "@/lib/ticket-pdf";
 import { getDriveFileId, parseTicketLink } from "@/lib/ticketPreview";
@@ -138,14 +138,34 @@ export async function editExam(id: string, revision: number, name: string, ticke
     refreshExam(id);
 }
 
+/** Новый экзамен с тем же PDF и пустым списком студентов. */
+export async function copyExam(id: string, name: string) {
+    await assertAdmin();
+    if (!isExamId(id)) throw new Error("Invalid request");
+    const db = adminDb();
+    const source = (await db.collection("exam").doc(id).get()).data();
+    if (source?.ready !== true || source.deleting === true) throw new Error("Exam not found");
+    validateMetadata(name, source.ticketUrl);
+    await db.collection("exam").add({
+        name: name.trim(),
+        ticketUrl: source.ticketUrl,
+        active: false,
+        ready: true,
+        createdAt: FieldValue.serverTimestamp(),
+    });
+    refreshExam();
+}
+
 export async function setExamStatus(id: string, active: boolean) {
     await assertAdmin();
     if (!isExamId(id) || typeof active !== "boolean") throw new Error("Invalid request");
     const db = adminDb();
     const ref = db.collection("exam").doc(id);
     await db.runTransaction(async (tx) => {
-        const doc = await tx.get(ref);
-        if (doc.data()?.ready !== true || doc.data()?.deleting === true) throw new Error("Exam not found");
+        const data = (await tx.get(ref)).data();
+        if (data?.ready !== true || data.deleting === true) throw new Error("Exam not found");
+        // Кнопка в списке уже недоступна, но список мог измениться в другой вкладке
+        if (active && (await tx.get(examStudents(id, data.studentVersion).limit(1))).empty) throw new Error("Exam has no students");
         tx.update(ref, { active, [active ? "startedAt" : "finishedAt"]: FieldValue.serverTimestamp() });
     });
     refreshExam(id);

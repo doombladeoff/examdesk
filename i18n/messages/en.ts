@@ -113,6 +113,15 @@ export const en: Messages = {
     },
 
     home: {
+        copyExam: "Make a copy",
+        copyExamTitle: "Make a copy of this exam?",
+        copyExamDescription: "The new exam will use the ticket PDF from “{name}”. Its student list will be empty: add students before you start it.",
+        copyExamField: "Name of the copy",
+        copyExamName: "{name} (copy)",
+        copyExamApply: "Make a copy",
+        copyExamError: "The exam could not be copied. Try again.",
+        startUnavailable: "This exam cannot start: it has no students.",
+        addStudents: "Add students",
         studentGroup: "Group",
         noGroup: "No group",
         randomTickets: "Assign tickets at random",

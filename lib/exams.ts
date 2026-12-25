@@ -1,7 +1,7 @@
 import "server-only";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { toDate } from "@/utils/date";
-import type { DocumentData } from "firebase-admin/firestore";
+import type { DocumentData, Query } from "firebase-admin/firestore";
 import { createTtlCache } from "@/lib/ttl-cache";
 import type { Student } from "@/types/student";
 import { MAX_EMAIL, isExamId, normalizeEmail } from "@/utils/exam-validation";
@@ -100,6 +100,17 @@ export async function listStudentExams(email: string): Promise<Exam[]> {
     return exams.filter((_, i) => docs[i].exists);
 }
 
+/** Действующий список студентов: после правки старые версии удаляются не сразу. */
+export function examStudents(id: string, version?: string | null): Query {
+    const students = adminDb().collection("exam").doc(id).collection("students");
+    return version ? students.where("version", "==", version) : students;
+}
+
+/** Есть ли в экзамене хотя бы один студент: без них его нельзя запустить. */
+export async function hasStudents(exam: Pick<Exam, "id" | "studentVersion">) {
+    return !(await examStudents(exam.id, exam.studentVersion).limit(1).select().get()).empty;
+}
+
 export async function getExamForEditing(id: string) {
     if (!isExamId(id)) return null;
     const ref = adminDb().collection("exam").doc(id);
@@ -107,9 +118,7 @@ export async function getExamForEditing(id: string) {
     const data = doc.data();
     if (data?.ready !== true || data.deleting === true) return null;
     const exam = toExam(id, data);
-    const snapshot = exam.studentVersion
-        ? await ref.collection("students").where("version", "==", exam.studentVersion).get()
-        : await ref.collection("students").get();
+    const snapshot = await examStudents(id, exam.studentVersion).get();
     const students = snapshot.docs.filter(d => exam.studentVersion ? true : !d.data().version).map((d) => {
         const student = d.data();
         return {

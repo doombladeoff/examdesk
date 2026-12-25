@@ -4,7 +4,7 @@ import { ExamList } from "@/components/exams/exam-list";
 import { PageStack } from "@/components/ui/page-header";
 import { Messages } from "@/i18n/messages-provider";
 import { getTranslator } from "@/i18n/server";
-import { listExams } from "@/lib/exams";
+import { hasStudents, listExams } from "@/lib/exams";
 import { getSession } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,13 +14,20 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ExamPage() {
     if (!(await getSession())?.isAdmin) redirect("/");
-    const exams = await listExams();
+    // В браузер уходит только то, что нужно списку
+    const exams = await Promise.all((await listExams()).map(async exam => ({
+        id: exam.id,
+        name: exam.name,
+        active: exam.active,
+        deleting: exam.deleting,
+        // Идущий экзамен можно только завершить, для этого список не нужен
+        empty: !exam.active && !exam.deleting && !(await hasStudents(exam)),
+    })));
 
     return (
         <Messages ns={["home"]}>
             <PageStack>
-                {/* В браузер уходит только то, что нужно списку */}
-                <ExamList exams={exams.map(({ id, name, active, deleting }) => ({ id, name, active, deleting }))} />
+                <ExamList exams={exams} />
             </PageStack>
         </Messages>
     );

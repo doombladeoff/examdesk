@@ -59,6 +59,21 @@
     grid-column: 1 / -1;
 }
 
+/* Почему экзамен нельзя запустить */
+.reason {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.625rem;
+}
+
+.reason svg {
+    flex: none;
+    margin-top: 0.125rem;
+    color: var(--warn);
+}
+
 @media (hover: hover) {
     .actions .delete:hover:not(:disabled) {
         background: var(--danger-soft);
@@ -76,6 +91,10 @@
     .toggle {
         flex: 1;
         min-width: 0;
+    }
+
+    .reason {
+        margin-top: 0;
     }
 
     .error:not(:has(p)) {

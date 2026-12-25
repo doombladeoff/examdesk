@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { ClipboardList, Pencil, Play, Plus, Square, Trash2 } from "lucide-react";
+import { useId, useState, useTransition } from "react";
+import { CircleAlert, ClipboardList, Pencil, Play, Plus, Square, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -14,9 +14,13 @@ import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
 import { deleteExam, setExamStatus } from "@/lib/actions/exams";
 import type { Exam } from "@/lib/exams";
+import { CopyExam } from "./copy-exam";
 import styles from "./exam-list.module.css";
 
-export type ExamListItem = Pick<Exam, "id" | "name" | "active" | "deleting">;
+export type ExamListItem = Pick<Exam, "id" | "name" | "active" | "deleting"> & {
+    /** В экзамене нет студентов: запускать нечего. */
+    empty: boolean;
+};
 
 export function ExamList({ exams }: { exams: ExamListItem[] }) {
     const { t } = useI18n();
@@ -45,9 +49,11 @@ export function ExamList({ exams }: { exams: ExamListItem[] }) {
 
 function ExamRow({ exam }: { exam: ExamListItem }) {
     const { t } = useI18n();
+    const router = useRouter();
+    const reasonId = useId();
     const [failed, setFailed] = useState(false);
     const [pending, startTransition] = useTransition();
-    const { active, deleting } = exam;
+    const { active, deleting, empty } = exam;
 
     // Новое состояние приходит с сервера: действие обновляет страницу
     const toggle = () => startTransition(async () => {
@@ -55,7 +61,11 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
         try {
             await setExamStatus(exam.id, !active);
         }
-        catch { setFailed(true); }
+        catch {
+            setFailed(true);
+            // Список мог измениться в другой вкладке
+            router.refresh();
+        }
     });
 
     return (
@@ -74,6 +84,8 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
                             variant={active ? "danger" : "primary"}
                             className={styles.toggle}
                             isPending={pending}
+                            disabled={empty}
+                            aria-describedby={empty ? reasonId : undefined}
                             onClick={toggle}
                         >
                             {!pending && (active ? <Square size={16} aria-hidden /> : <Play size={16} aria-hidden />)}
@@ -87,11 +99,22 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
                         >
                             <Pencil size={18} aria-hidden />
                         </Link>
+                        <CopyExam exam={exam} disabled={pending} />
                     </>
                 )}
                 <DeleteExam exam={exam} disabled={pending} />
             </div>
 
+            {empty && (
+                <Typography type="body-sm" color="muted" className={styles.reason}>
+                    <CircleAlert size={16} aria-hidden />
+                    <span>
+                        <span id={reasonId}>{t("home.startUnavailable")}</span>
+                        {" "}
+                        <Link href={`/exam/${exam.id}/edit`}>{t("home.addStudents")}</Link>
+                    </span>
+                </Typography>
+            )}
             <div className={styles.error}><FormError>{failed && t("home.examError")}</FormError></div>
         </li>
     );
