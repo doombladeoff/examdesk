@@ -82,6 +82,7 @@
 
 .icon[data-tone="blue"] { --tile: #0a7aff; }
 .icon[data-tone="orange"] { --tile: #ff9500; }
+.icon[data-tone="purple"] { --tile: #af52de; }
 .icon[data-tone="green"] { --tile: #34c759; }
 
 .text {

@@ -5,7 +5,7 @@ import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { Activity, ClipboardList, House, PanelLeftClose, PanelLeftOpen, Users, type LucideIcon } from "lucide-react";
+import { Activity, ClipboardList, House, PanelLeftClose, PanelLeftOpen, Ticket, Users, type LucideIcon } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { Avatar } from "@/components/ui/avatar";
 import { AccountClient } from "@/components/layout/header/account-client";
@@ -16,6 +16,7 @@ type Item = { href: string; label: MessageKey; icon: LucideIcon };
 const home: Item = { href: "/", label: "shell.nav.home", icon: House };
 const exam: Item = { href: "/exam", label: "shell.nav.exam", icon: ClipboardList };
 const tracking: Item = { href: "/exam/tracking", label: "shell.nav.tracking", icon: Activity };
+const tickets: Item = { href: "/admin/ticket-sets", label: "shell.nav.tickets", icon: Ticket };
 const students: Item = { href: "/admin/students", label: "shell.nav.students", icon: Users };
 
 const collapseKey = "dashboard-nav-collapsed";
@@ -103,6 +104,7 @@ export function DashboardNav({ isAdmin, account, signOutAction }: {
                         <div className={styles.group}>
                             {link(exam)}
                             {link(tracking)}
+                            {link(tickets)}
                             {link(students)}
                         </div>
                     </div>

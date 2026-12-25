@@ -7,9 +7,9 @@ import { assertAdmin } from "@/lib/auth";
 import { examStudents, forgetLiveExam, isCurrentExam, studentKey } from "@/lib/exams";
 import { deleteByQuery, writeInBatches } from "@/lib/firebase/batch";
 import { getTicketCount } from "@/lib/ticket-pdf";
-import { getDriveFileId, parseTicketLink } from "@/lib/ticketPreview";
+import { getDriveFileId } from "@/lib/ticketPreview";
 import type { Answer } from "@/types/answer";
-import { MAX_EXAM_NAME, MAX_EXAM_STUDENTS, findStudentRowError, isExamId, normalizeEmail } from "@/utils/exam-validation";
+import { MAX_EXAM_STUDENTS, findStudentRowError, isExamId, isTicketLink, isValidName, normalizeEmail } from "@/utils/exam-validation";
 import { randomUUID } from "node:crypto";
 
 /** Страницы, на которых виден экзамен. */
@@ -22,10 +22,7 @@ function refreshExam(id?: string) {
 }
 
 function validateMetadata(name: string, ticketUrl: string) {
-    if (typeof name !== "string" || !name.trim() || name.trim().length > MAX_EXAM_NAME
-        || typeof ticketUrl !== "string" || ticketUrl.length > 2048 || !parseTicketLink(ticketUrl)) {
-        throw new Error("Invalid exam");
-    }
+    if (!isValidName(name) || !isTicketLink(ticketUrl)) throw new Error("Invalid exam");
 }
 
 function validateStudents(students: Answer[]) {

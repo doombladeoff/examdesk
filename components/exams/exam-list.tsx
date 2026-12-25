@@ -13,7 +13,7 @@ import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
 import { archiveExam, setExamStatus } from "@/lib/actions/exams";
 import type { Exam } from "@/lib/exams";
-import { ConfirmAction } from "./confirm-action";
+import { ConfirmAction } from "@/components/ui/confirm-action";
 import { CopyExam } from "./copy-exam";
 import styles from "./exam-list.module.css";
 

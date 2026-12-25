@@ -11,7 +11,7 @@ import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
 import { deleteExam, restoreExam } from "@/lib/actions/exams";
 import type { Exam } from "@/lib/exams";
-import { ConfirmAction } from "./confirm-action";
+import { ConfirmAction } from "@/components/ui/confirm-action";
 import styles from "./exam-list.module.css";
 
 export type ArchivedExam = Pick<Exam, "id" | "name" | "deleting" | "archivedAt"> & { students: number };

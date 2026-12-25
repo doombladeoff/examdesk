@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { useState } from "react";
 import { Trash2, X } from "lucide-react";
+import { ActionBar } from "@/components/ui/action-bar";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { useI18n } from "@/i18n/client";
@@ -37,55 +38,52 @@ export function SelectionBar({
     const running = run?.phase === "running";
 
     return (
-        <div
-            className={styles.bar}
-            role="region"
-            aria-label={t("students.bar.region")}
-        >
-            <div className={styles.info} aria-live="polite">
-                {run
-                    ? (
-                            <>
-                                <span className={styles.title}>
-                                    {running ? t("students.bar.deleting") : t("students.bar.done")}
-                                    <span className={styles.count}>
-                                        {" "}
-                                        {running
-                                            ? t("students.bar.progress", {
-                                                    done: run.done + run.failed,
-                                                    total: run.total,
-                                                })
-                                            : run.failed
-                                                ? t("students.bar.resultErrors", {
-                                                        done: run.done,
-                                                        failed: run.failed,
+        <>
+            <ActionBar
+                label={t("students.bar.region")}
+                info={
+                    run
+                        ? (
+                                <>
+                                    <span>
+                                        {running ? t("students.bar.deleting") : t("students.bar.done")}
+                                        <span className={styles.count}>
+                                            {" "}
+                                            {running
+                                                ? t("students.bar.progress", {
+                                                        done: run.done + run.failed,
+                                                        total: run.total,
                                                     })
-                                                : t("students.bar.resultDone", { done: run.done })}
+                                                : run.failed
+                                                    ? t("students.bar.resultErrors", {
+                                                            done: run.done,
+                                                            failed: run.failed,
+                                                        })
+                                                    : t("students.bar.resultDone", { done: run.done })}
+                                        </span>
                                     </span>
+                                    {running && (
+                                        <div className={styles.progress}>
+                                            <Progress done={run.done + run.failed} total={run.total} />
+                                        </div>
+                                    )}
+                                </>
+                            )
+                        : (
+                                <span>
+                                    {t("students.bar.selected")}
+                                    {" "}
+                                    <b>{selected}</b>
+                                    {withLink < selected && (
+                                        <span className={styles.count}>
+                                            {" · "}
+                                            {t("students.bar.withLink", { n: withLink })}
+                                        </span>
+                                    )}
                                 </span>
-                                {running && (
-                                    <div className={styles.progress}>
-                                        <Progress done={run.done + run.failed} total={run.total} />
-                                    </div>
-                                )}
-                            </>
-                        )
-                    : (
-                            <span className={styles.title}>
-                                {t("students.bar.selected")}
-                                {" "}
-                                <b>{selected}</b>
-                                {withLink < selected && (
-                                    <span className={styles.count}>
-                                        {" · "}
-                                        {t("students.bar.withLink", { n: withLink })}
-                                    </span>
-                                )}
-                            </span>
-                        )}
-            </div>
-
-            <div className={styles.actions}>
+                            )
+                }
+            >
                 {run
                     ? (
                             !running && (
@@ -118,7 +116,7 @@ export function SelectionBar({
                                 </Button>
                             </>
                         )}
-            </div>
+            </ActionBar>
 
             <Dialog
                 open={confirmOpen}
@@ -155,6 +153,6 @@ export function SelectionBar({
                     </Button>
                 </DialogActions>
             </Dialog>
-        </div>
+        </>
     );
 }

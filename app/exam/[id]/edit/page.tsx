@@ -7,6 +7,7 @@ import { Messages } from "@/i18n/messages-provider";
 import { getTranslator } from "@/i18n/server";
 import { getExamForEditing } from "@/lib/exams";
 import { getVerifiedSession } from "@/lib/session";
+import { listTicketSets } from "@/lib/ticket-sets";
 
 export async function generateMetadata(): Promise<Metadata> {
     const { t } = await getTranslator();
@@ -25,7 +26,7 @@ export default async function EditExamPage({ params }: { params: Promise<{ id: s
             <PageStack>
                 <BackLink href="/exam">{t("home.exams")}</BackLink>
                 <PageHeader title={t("home.editExam")} />
-                <ExamForm initial={exam} />
+                <ExamForm initial={exam} ticketSets={(await listTicketSets()).map(({ id, name, url }) => ({ id, name, url }))} />
             </PageStack>
         </Messages>
     );

@@ -1,3 +1,4 @@
+import { parseTicketLink } from "@/lib/ticketPreview";
 import type { Answer } from "@/types/answer";
 
 /** Одни и те же правила для формы экзамена и для серверных экшенов. */
@@ -7,14 +8,28 @@ export const MAX_EMAIL = 254;
 const MAX_STUDENT_NAME = 200;
 
 const EMAIL = /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/;
-const EXAM_ID = /^[a-zA-Z0-9_-]{1,128}$/;
+const MAX_LINK = 2048;
+export const MAX_TICKET_SETS_DELETE = 1000;
+const DOC_ID = /^[a-zA-Z0-9_-]{1,128}$/;
 
 export function normalizeEmail(value: unknown) {
     return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
 
-export function isExamId(value: unknown): value is string {
-    return typeof value === "string" && EXAM_ID.test(value);
+/** Id документа, который создала база: годится для пути без экранирования. */
+export function isDocId(value: unknown): value is string {
+    return typeof value === "string" && DOC_ID.test(value);
+}
+
+export const isExamId = isDocId;
+
+/** Название экзамена или набора билетов. */
+export function isValidName(value: unknown) {
+    return typeof value === "string" && value.trim().length > 0 && value.trim().length <= MAX_EXAM_NAME;
+}
+
+export function isTicketLink(value: unknown) {
+    return typeof value === "string" && value.length <= MAX_LINK && parseTicketLink(value) !== null;
 }
 
 export type StudentRowError = { index: number; reason: "email" | "duplicate" | "ticket" | "name" };

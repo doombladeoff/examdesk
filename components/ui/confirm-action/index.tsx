@@ -13,7 +13,9 @@ type Props = {
     /** Название действия: подсказка у значка и кнопка в окне. */
     label: string;
     /** К чему относится действие: добавляется к подписи для скринридера. */
-    subject: string;
+    subject?: string;
+    /** Обычная кнопка с подписью вместо значка. */
+    showLabel?: boolean;
     title: string;
     description: ReactNode;
     error: string;
@@ -24,7 +26,7 @@ type Props = {
 };
 
 /** Кнопка-значок, которая сначала спрашивает подтверждение в окне. */
-export function ConfirmAction({ icon: Icon, label, subject, title, description, error, danger = false, disabled, className, action }: Props) {
+export function ConfirmAction({ icon: Icon, label, subject, title, description, error, danger = false, showLabel = false, disabled, className, action }: Props) {
     const { t } = useI18n();
     const router = useRouter();
     const [open, setOpen] = useState(false);
@@ -46,18 +48,19 @@ export function ConfirmAction({ icon: Icon, label, subject, title, description, 
     return (
         <>
             <Button
-                variant="ghost"
-                isIconOnly
+                variant={showLabel ? (danger ? "danger" : "secondary") : "ghost"}
+                isIconOnly={!showLabel}
                 className={className}
                 disabled={disabled}
-                aria-label={`${label}: ${subject}`}
-                title={label}
+                aria-label={showLabel ? undefined : `${label}: ${subject}`}
+                title={showLabel ? undefined : label}
                 onClick={() => {
                     setFailed(false);
                     setOpen(true);
                 }}
             >
-                <Icon size={18} aria-hidden />
+                <Icon size={showLabel ? 16 : 18} aria-hidden />
+                {showLabel && label}
             </Button>
             <Dialog
                 open={open}

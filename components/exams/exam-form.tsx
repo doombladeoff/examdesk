@@ -10,6 +10,7 @@ import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/types";
 import { createExam, editExam } from "@/lib/actions/exams";
 import { parseTicketLink } from "@/lib/ticketPreview";
+import type { TicketSet } from "@/lib/ticket-sets";
 import type { Answer } from "@/types/answer";
 import { MAX_EXAM_NAME, MAX_EXAM_STUDENTS, findStudentRowError, type StudentRowError } from "@/utils/exam-validation";
 import { readAnswersFile } from "@/utils/read-answers-file";
@@ -28,7 +29,7 @@ const ROW_ERRORS: Record<StudentRowError["reason"], MessageKey> = {
 };
 
 /** Создание и изменение экзамена: название, ссылка на билеты и список студентов. */
-export function ExamForm({ initial }: { initial?: InitialExam }) {
+export function ExamForm({ initial, ticketSets }: { initial?: InitialExam; ticketSets: Pick<TicketSet, "id" | "name" | "url">[] }) {
     const { t } = useI18n();
     const router = useRouter();
     const id = useId();
@@ -123,6 +124,24 @@ export function ExamForm({ initial }: { initial?: InitialExam }) {
                     />
                     <div id={`${id}-name-error`}><FormError>{errors.name && t("home.errorName")}</FormError></div>
                 </div>
+                {ticketSets.length > 0 && (
+                    <div className={styles.fieldGroup}>
+                        <label className="field" htmlFor={`${id}-set`}>{t("home.ticketSet")}</label>
+                        <select
+                            id={`${id}-set`}
+                            className="input"
+                            value={ticketSets.find(set => set.url === url.trim())?.id ?? ""}
+                            disabled={pending}
+                            onChange={(e) => {
+                                setUrl(ticketSets.find(set => set.id === e.target.value)?.url ?? "");
+                                setErrors(prev => prev.link ? { ...prev, link: false } : prev);
+                            }}
+                        >
+                            <option value="">{t("home.ticketSetOwn")}</option>
+                            {ticketSets.map(set => <option key={set.id} value={set.id}>{set.name}</option>)}
+                        </select>
+                    </div>
+                )}
                 <div className={styles.fieldGroup}>
                     <label className="field" htmlFor={`${id}-link`}>{t("home.examLink")}</label>
                     <input
