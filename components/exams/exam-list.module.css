@@ -74,6 +74,10 @@
     color: var(--warn);
 }
 
+.reason a {
+    color: var(--accent);
+}
+
 @media (hover: hover) {
     .actions .delete:hover:not(:disabled) {
         background: var(--danger-soft);
