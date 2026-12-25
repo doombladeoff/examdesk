@@ -1,5 +1,5 @@
-import { listLeaveEvents } from "@/lib/leave-events";
-import { getVerifiedSession } from "@/lib/session";
+import { listLeaveEvents } from "@/lib/tracking/leave-events";
+import { getVerifiedSession } from "@/lib/auth/session";
 
 /**
  * Лента событий для администратора: клиент опрашивает её каждые несколько секунд.

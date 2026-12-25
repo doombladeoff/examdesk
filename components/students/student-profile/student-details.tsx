@@ -9,8 +9,8 @@ import type { ReactNode } from "react";
 import type { Student } from "@/types/student";
 import type { Locale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/server";
-import { LocalTime } from "@/components/ui/local-time";
-import { formatRelative } from "@/utils/date";
+import { LocalTime } from "@/components/ui/data/local-time";
+import { formatRelative } from "@/utils/date/date";
 import styles from "./student-profile.module.css";
 
 type Props = {

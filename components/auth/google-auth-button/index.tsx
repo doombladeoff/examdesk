@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/actions/button";
 import { useEffect, useRef, useState } from "react";
 import {
     GoogleAuthProvider,
@@ -10,10 +10,10 @@ import {
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { clientAuth } from "@/lib/firebase/firebase-client";
-import { FormError } from "@/components/ui/form-error";
+import { FormError } from "@/components/ui/forms/form-error";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey, Params } from "@/i18n/types";
-import { swap } from "@/utils/motion";
+import { swap } from "@/utils/motion/motion";
 import styles from "./google-auth-button.module.css";
 
 type Status = "checking" | "idle" | "redirecting" | "finishing";

@@ -1,5 +1,5 @@
-import { getLiveExam } from "@/lib/exams";
-import { getSession, verifiedEmail } from "@/lib/session";
+import { getLiveExam } from "@/lib/exams/exams";
+import { getSession, verifiedEmail } from "@/lib/auth/session";
 
 /** Статус экзамена для открытой страницы студента: она опрашивает его каждые несколько секунд. */
 export async function GET(request: Request) {

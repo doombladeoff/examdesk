@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { SESSION_COOKIE } from "@/lib/constants";
+import { SESSION_COOKIE } from "@/lib/auth/constants";
 
 export async function signOutAction() {
     (await cookies()).delete(SESSION_COOKIE);

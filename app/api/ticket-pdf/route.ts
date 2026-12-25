@@ -1,9 +1,9 @@
-import { getSession, getVerifiedSession, verifiedEmail } from "@/lib/session";
-import { getDriveFileId } from "@/lib/ticketPreview";
-import { getUserTicket } from "@/lib/user-ticket";
-import { findExamStudent } from "@/lib/exams";
-import { TICKET_PREVIEW_HEADER } from "@/lib/constants";
-import { getTicketPage } from "@/lib/ticket-pdf";
+import { getSession, getVerifiedSession, verifiedEmail } from "@/lib/auth/session";
+import { getDriveFileId } from "@/lib/tickets/ticket-link";
+import { getUserTicket } from "@/lib/tickets/user-ticket";
+import { findExamStudent } from "@/lib/exams/exams";
+import { TICKET_PREVIEW_HEADER } from "@/lib/tickets/constants";
+import { getTicketPage } from "@/lib/pdf/ticket-pdf";
 
 /**
  * PDF билета через сервер: в ответе только страница с номером билета, а не весь файл.

@@ -1,7 +1,7 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin-db";
-import { errorCode, runPool } from "@/lib/pool";
-import { getVerifiedSession } from "@/lib/session";
+import { errorCode, runPool } from "@/lib/async/pool";
+import { getVerifiedSession } from "@/lib/auth/session";
 import type { ClearLinkEvent } from "@/types/ticket-links";
 
 const MAX_IDS = 500;

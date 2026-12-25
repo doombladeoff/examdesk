@@ -9,13 +9,13 @@ const { exams, state } = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("firebase-admin/firestore", () => ({ FieldValue: { serverTimestamp: () => "now" } }));
-vi.mock("@/lib/auth", () => ({
+vi.mock("@/lib/auth/guards", () => ({
     assertAdmin: async () => {
         if (!state.admin) throw new Error("Unauthorized");
     },
 }));
-vi.mock("@/lib/exams", async importOriginal => ({
-    ...await importOriginal<typeof import("@/lib/exams")>(),
+vi.mock("@/lib/exams/exams", async importOriginal => ({
+    ...await importOriginal<typeof import("@/lib/exams/exams")>(),
     forgetLiveExam: () => {},
     studentKey: (email: string) => email,
     examStudents: () => ({ limit: () => ({ get: async () => ({ empty: state.students === 0 }) }) }),

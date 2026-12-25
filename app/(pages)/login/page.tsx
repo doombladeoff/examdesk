@@ -1,12 +1,12 @@
 import { redirect } from "next/navigation";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import MotionProvider from "@/components/layout/providers/motion-provider";
-import { LogoMark } from "@/components/ui/logo-mark";
+import { LogoMark } from "@/components/ui/brand/logo-mark";
 import { Typography } from "@/components/ui/typography";
 import { Messages } from "@/i18n/messages-provider";
 import { getTranslator } from "@/i18n/server";
-import { getSession } from "@/lib/session";
-import { safeNextPath } from "@/utils/url";
+import { getSession } from "@/lib/auth/session";
+import { safeNextPath } from "@/utils/url/url";
 import styles from "./login.module.css";
 
 type Props = {

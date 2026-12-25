@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { StudentsSkeleton } from "@/components/students/students-skeleton";
-import { StudentsTable } from "@/components/students/students-table";
-import { PageHeader, PageStack } from "@/components/ui/page-header";
+import { StudentsSkeleton } from "@/components/students/list/students-skeleton";
+import { StudentsTable } from "@/components/students/list/students-table";
+import { PageHeader, PageStack } from "@/components/ui/layout/page-header";
 import { getTranslator } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {

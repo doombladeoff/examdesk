@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { ExamForm } from "@/components/exams/exam-form";
-import { BackLink } from "@/components/ui/back-link";
-import { PageHeader, PageStack } from "@/components/ui/page-header";
+import { ExamForm } from "@/components/exams/form/exam-form";
+import { BackLink } from "@/components/ui/layout/back-link";
+import { PageHeader, PageStack } from "@/components/ui/layout/page-header";
 import { Messages } from "@/i18n/messages-provider";
 import { getTranslator } from "@/i18n/server";
-import { getExamForEditing } from "@/lib/exams";
-import { getVerifiedSession } from "@/lib/session";
-import { listTicketSets } from "@/lib/ticket-sets";
+import { getExamForEditing } from "@/lib/exams/exams";
+import { getVerifiedSession } from "@/lib/auth/session";
+import { listTicketSets } from "@/lib/tickets/ticket-sets";
 
 export async function generateMetadata(): Promise<Metadata> {
     const { t } = await getTranslator();

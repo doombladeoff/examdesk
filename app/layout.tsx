@@ -3,7 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import "./typography.css";
 import { Suspense } from "react";
-import { LeaveAlertsGate } from "@/components/alerts/leave-alerts-gate";
+import { LeaveAlertsGate } from "@/components/tracking/leave-alerts-gate";
 import { Header } from "@/components/layout/header";
 import ThemeProvider from "@/components/layout/providers/theme-provider";
 import { Messages } from "@/i18n/messages-provider";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/actions/button";
 import {
     useEffect,
     useState,
@@ -11,7 +11,7 @@ import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/types";
-import { cn } from "@/utils/cn";
+import { cn } from "@/utils/styles/cn";
 import styles from "./theme-toggle.module.css";
 
 const subscribe = () => () => {};

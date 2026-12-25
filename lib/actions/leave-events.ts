@@ -1,10 +1,10 @@
 "use server";
 
 import { Timestamp } from "firebase-admin/firestore";
-import { assertAdmin } from "@/lib/auth";
+import { assertAdmin } from "@/lib/auth/guards";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { deleteByQuery } from "@/lib/firebase/batch";
-import { LEAVE_COLLECTION } from "@/lib/leave-events";
+import { LEAVE_COLLECTION } from "@/lib/tracking/leave-events";
 
 /** Очищает журнал и возвращает границу: события новее неё остались в базе. */
 export async function clearLeaveEvents() {

@@ -1,12 +1,12 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/actions/button";
 import { Typography } from "@/components/ui/typography";
 import dynamic from "next/dynamic";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { FileText } from "lucide-react";
 import { useI18n } from "@/i18n/client";
-import { cn } from "@/utils/cn";
+import { cn } from "@/utils/styles/cn";
 import styles from "./pdf-viewer.module.css";
 
 type Props = {

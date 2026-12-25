@@ -2,12 +2,12 @@
 
 import { LazyMotion, MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
-import { spring } from "@/utils/motion";
+import { spring } from "@/utils/motion/motion";
 
 // Движок анимаций подгружается отдельным чанком после гидратации:
 // первый бандл содержит только лёгкое ядро (компоненты `m`).
 const loadFeatures = () =>
-    import("@/utils/motion-features").then(mod => mod.default);
+    import("@/utils/motion/motion-features").then(mod => mod.default);
 
 /**
  * strict: использование полного `motion.*` вместо `m.*` бросит ошибку,

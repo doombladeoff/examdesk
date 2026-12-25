@@ -2,10 +2,10 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { StatusPill } from "@/components/ui/status-pill";
+import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
-import styles from "../student-home.module.css";
+import styles from "../home/student-home.module.css";
 
 type ExamStatus = { active: boolean; name: string; revision?: number };
 type Availability = ExamStatus & { canOpen: boolean; examId: string };

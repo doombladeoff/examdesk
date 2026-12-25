@@ -5,7 +5,7 @@ const state = vi.hoisted(() => ({ admin: true, tickets: 34 as number | null, set
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("firebase-admin/firestore", () => ({ FieldValue: { serverTimestamp: () => "now" } }));
-vi.mock("@/lib/auth", () => ({
+vi.mock("@/lib/auth/guards", () => ({
     assertAdmin: async () => {
         if (!state.admin) throw new Error("Unauthorized");
     },

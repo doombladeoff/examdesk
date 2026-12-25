@@ -7,9 +7,9 @@ const { store, state } = vi.hoisted(() => ({
 }));
 
 vi.mock("firebase-admin/firestore", () => ({ FieldValue: { serverTimestamp: () => "now" } }));
-vi.mock("@/lib/leave-events", () => ({ LEAVE_COLLECTION: "leaveEvents" }));
-vi.mock("@/lib/session", () => ({ getSession: async () => state.session, verifiedEmail: () => "a@example.com" }));
-vi.mock("@/lib/exams", () => ({
+vi.mock("@/lib/tracking/leave-events", () => ({ LEAVE_COLLECTION: "leaveEvents" }));
+vi.mock("@/lib/auth/session", () => ({ getSession: async () => state.session, verifiedEmail: () => "a@example.com" }));
+vi.mock("@/lib/exams/exams", () => ({
     findExamStudent: async (id: string) => id === "exam"
         ? { exam: { id, name: "Math", active: state.active }, student: { id: "s", name: "A", email: "a@example.com", ticketNumber: 1 } }
         : null,

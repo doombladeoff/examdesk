@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { adminAuth } from "@/lib/firebase/admin-auth";
-import { SESSION_COOKIE } from "@/lib/constants";
-import { safeNextPath } from "@/utils/url";
+import { SESSION_COOKIE } from "@/lib/auth/constants";
+import { safeNextPath } from "@/utils/url/url";
 
 /** Обычное отсутствие входа: в лог не пишем. */
 const EXPECTED_ERRORS = new Set(["auth/session-cookie-expired", "auth/session-cookie-revoked"]);

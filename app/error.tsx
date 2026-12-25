@@ -1,8 +1,8 @@
 "use client";
 
 import { RefreshCw, ServerCrash } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
+import { Button } from "@/components/ui/actions/button";
+import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { useI18n } from "@/i18n/client";
 
 /** Ошибка сервера на любой странице: чаще всего недоступна база. */

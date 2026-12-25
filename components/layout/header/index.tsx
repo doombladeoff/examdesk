@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { LogoMark } from "@/components/ui/logo-mark";
-import { Skeleton, sk } from "@/components/ui/skeleton";
+import { LogoMark } from "@/components/ui/brand/logo-mark";
+import { Skeleton, sk } from "@/components/ui/feedback/skeleton";
 import { LanguageSwitch } from "../language-switch";
 import ThemeToggle from "../theme-toggle";
 import { Account } from "./account";

@@ -1,4 +1,4 @@
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/auth/session";
 import { DashboardNav } from ".";
 import { signOutAction } from "@/lib/actions/auth";
 

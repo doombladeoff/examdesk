@@ -1,13 +1,13 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/actions/button";
 import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { Activity, ClipboardList, House, PanelLeftClose, PanelLeftOpen, Ticket, Users, type LucideIcon } from "lucide-react";
 import { useI18n } from "@/i18n/client";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar } from "@/components/ui/data/avatar";
 import { AccountClient } from "@/components/layout/header/account-client";
 import type { MessageKey } from "@/i18n/types";
 import styles from "./dashboard-nav.module.css";

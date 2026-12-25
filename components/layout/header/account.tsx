@@ -1,5 +1,5 @@
 import { signOutAction } from "@/lib/actions/auth";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/auth/session";
 import { AccountClient } from "./account-client";
 import styles from "./header.module.css";
 

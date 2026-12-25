@@ -3,11 +3,11 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { countTickets } from "@/lib/actions/exams";
-import { assertAdmin } from "@/lib/auth";
+import { assertAdmin } from "@/lib/auth/guards";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { writeInBatches } from "@/lib/firebase/batch";
-import { TICKET_SETS } from "@/lib/ticket-sets";
-import { MAX_TICKET_SETS_DELETE, isDocId, isTicketLink, isValidName } from "@/utils/exam-validation";
+import { TICKET_SETS } from "@/lib/tickets/ticket-sets";
+import { MAX_TICKET_SETS_DELETE, isDocId, isTicketLink, isValidName } from "@/utils/validation/exam-validation";
 
 function refresh() {
     revalidatePath("/admin/ticket-sets");

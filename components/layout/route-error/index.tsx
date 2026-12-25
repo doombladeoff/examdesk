@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/types";
 
-const Alert = dynamic(() => import("@/components/ui/alert").then(mod => mod.Alert));
+const Alert = dynamic(() => import("@/components/ui/feedback/alert").then(mod => mod.Alert));
 
 const MESSAGES: Record<string, { title: MessageKey; text: MessageKey }> = {
     forbidden: {

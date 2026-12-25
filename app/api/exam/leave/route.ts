@@ -1,10 +1,10 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin-db";
-import { LEAVE_COLLECTION } from "@/lib/leave-events";
-import { errorCode } from "@/lib/pool";
-import { getSession, verifiedEmail } from "@/lib/session";
+import { LEAVE_COLLECTION } from "@/lib/tracking/leave-events";
+import { errorCode } from "@/lib/async/pool";
+import { getSession, verifiedEmail } from "@/lib/auth/session";
 import { isLeaveReason } from "@/types/leave-event";
-import { findExamStudent } from "@/lib/exams";
+import { findExamStudent } from "@/lib/exams/exams";
 
 /** События одного студента не чаще, чем раз в такое окно (мс): защита от спама. */
 const BUCKET_MS = 3000;

@@ -4,9 +4,9 @@ import { Suspense } from "react";
 import { StudentProfile } from "@/components/students/student-profile";
 import { StudentProfileSkeleton } from "@/components/students/student-profile/student-profile-skeleton";
 import { getTranslator } from "@/i18n/server";
-import { requireAdmin } from "@/lib/auth";
-import { getStudent } from "@/lib/students";
-import { getUserAuthInfo } from "@/lib/user-auth";
+import { requireAdmin } from "@/lib/auth/guards";
+import { getStudent } from "@/lib/students/students";
+import { getUserAuthInfo } from "@/lib/auth/user-auth";
 
 export async function generateMetadata(): Promise<Metadata> {
     const { t } = await getTranslator();

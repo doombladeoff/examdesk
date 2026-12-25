@@ -1,14 +1,14 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/actions/button";
 import { Typography } from "@/components/ui/typography";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { ExternalLink, FileWarning, Maximize2, Minimize2 } from "lucide-react";
-import { TICKET_PREVIEW_HEADER } from "@/lib/constants";
-import { createPreviewPdf } from "@/lib/preview-pdf";
+import { TICKET_PREVIEW_HEADER } from "@/lib/tickets/constants";
+import { createPreviewPdf } from "@/lib/pdf/preview-pdf";
 import { useI18n } from "@/i18n/client";
-import { cn } from "@/utils/cn";
+import { cn } from "@/utils/styles/cn";
 import styles from "./pdf-viewer.module.css";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(

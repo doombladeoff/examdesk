@@ -1,7 +1,7 @@
 import { Typography } from "@/components/ui/typography";
 import { GraduationCap, Mail } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
-import { BackLink } from "@/components/ui/back-link";
+import { Avatar } from "@/components/ui/data/avatar";
+import { BackLink } from "@/components/ui/layout/back-link";
 import { getTranslator } from "@/i18n/server";
 import type { Student } from "@/types/student";
 import styles from "./student-profile.module.css";

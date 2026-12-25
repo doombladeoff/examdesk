@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Activity, ChevronRight, ClipboardList, Ticket, Users } from "lucide-react";
-import { PageHeader, PageStack } from "@/components/ui/page-header";
-import { StatusPill } from "@/components/ui/status-pill";
+import { PageHeader, PageStack } from "@/components/ui/layout/page-header";
+import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { getTranslator } from "@/i18n/server";
-import { listExams } from "@/lib/exams";
+import { listExams } from "@/lib/exams/exams";
 import styles from "./admin-home.module.css";
 
 /** Главная администратора: что идёт прямо сейчас и переход в разделы. */

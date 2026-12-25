@@ -1,4 +1,4 @@
-import { Skeleton, sk } from "@/components/ui/skeleton";
+import { Skeleton, sk } from "@/components/ui/feedback/skeleton";
 import styles from "./student-profile.module.css";
 
 /** Те же контейнеры, что у StudentProfile: размеры совпадают, прыжка нет. */

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { LeaveEventsList } from "@/components/alerts/leave-events-list";
-import { PageHeader, PageStack } from "@/components/ui/page-header";
+import { LeaveEventsList } from "@/components/tracking/leave-events-list";
+import { PageHeader, PageStack } from "@/components/ui/layout/page-header";
 import { getTranslator } from "@/i18n/server";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/auth/session";
 
 export async function generateMetadata(): Promise<Metadata> {
     const { t } = await getTranslator();

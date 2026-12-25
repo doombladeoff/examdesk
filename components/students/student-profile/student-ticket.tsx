@@ -1,10 +1,10 @@
 import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
 import { ClipboardList, ExternalLink, Link2, Ticket } from "lucide-react";
-import { parseTicketLink } from "@/lib/ticketPreview";
+import { parseTicketLink } from "@/lib/tickets/ticket-link";
 import { getTranslator } from "@/i18n/server";
 import type { Student } from "@/types/student";
-import { getHostname } from "@/utils/url";
+import { getHostname } from "@/utils/url/url";
 import { AddTicketLink } from "./add-ticket-link";
 import { DeleteTicket } from "./delete-ticket";
 import { DeleteTicketLink } from "./delete-ticket-link";

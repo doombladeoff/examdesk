@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin-db";
-import { getVerifiedSession } from "@/lib/session";
-import { isValidUrl } from "@/utils/url";
+import { getVerifiedSession } from "@/lib/auth/session";
+import { isValidUrl } from "@/utils/url/url";
 
 export type StudentActionResult =
     | { ok: true }

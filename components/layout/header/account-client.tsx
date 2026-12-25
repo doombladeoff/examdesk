@@ -1,9 +1,9 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/actions/button";
 import { useState } from "react";
 import { LogOut } from "lucide-react";
-import { Dialog, DialogActions } from "@/components/ui/dialog";
+import { Dialog, DialogActions } from "@/components/ui/overlay/dialog";
 import { useI18n } from "@/i18n/client";
 import styles from "./header.module.css";
 

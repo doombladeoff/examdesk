@@ -3,13 +3,13 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/firebase/admin-db";
-import { assertAdmin } from "@/lib/auth";
-import { examStudents, forgetLiveExam, isCurrentExam, studentKey } from "@/lib/exams";
+import { assertAdmin } from "@/lib/auth/guards";
+import { examStudents, forgetLiveExam, isCurrentExam, studentKey } from "@/lib/exams/exams";
 import { deleteByQuery, writeInBatches } from "@/lib/firebase/batch";
-import { getTicketCount } from "@/lib/ticket-pdf";
-import { getDriveFileId } from "@/lib/ticketPreview";
+import { getTicketCount } from "@/lib/pdf/ticket-pdf";
+import { getDriveFileId } from "@/lib/tickets/ticket-link";
 import type { Answer } from "@/types/answer";
-import { MAX_EXAM_STUDENTS, findStudentRowError, isExamId, isTicketLink, isValidName, normalizeEmail } from "@/utils/exam-validation";
+import { MAX_EXAM_STUDENTS, findStudentRowError, isExamId, isTicketLink, isValidName, normalizeEmail } from "@/utils/validation/exam-validation";
 import { randomUUID } from "node:crypto";
 
 /** Страницы, на которых виден экзамен. */

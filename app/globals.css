@@ -18,7 +18,7 @@
     --main-height: calc(100dvh - var(--header-h));
 
     /*
-     * Пружины без перелёта (аналог spring.default и spring.snappy из utils/motion.ts)
+     * Пружины без перелёта (аналог spring.default и spring.snappy из utils/motion/motion.ts)
      * в виде linear(): сэмплы критически демпфированной пружины на 450 и 300 мс.
      * Первая строка запасная для браузеров без linear().
      */

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { UserX } from "lucide-react";
-import { EmptyState } from "@/components/ui/empty-state";
+import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { getTranslator } from "@/i18n/server";
 
 export default async function StudentNotFound() {

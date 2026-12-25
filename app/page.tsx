@@ -1,12 +1,12 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { StudentExamList } from "@/components/exams/student-exam-list";
+import { StudentExamList } from "@/components/exams/student/student-exam-list";
 import { AdminHome } from "@/components/home/admin-home";
 import { RouteError } from "@/components/layout/route-error";
-import { PageSkeleton } from "@/components/ui/skeleton/page-skeleton";
-import { listStudentExams } from "@/lib/exams";
-import { getSession, verifiedEmail } from "@/lib/session";
-import { getOwnStudent } from "@/lib/students";
+import { PageSkeleton } from "@/components/ui/feedback/skeleton/page-skeleton";
+import { listStudentExams } from "@/lib/exams/exams";
+import { getSession, verifiedEmail } from "@/lib/auth/session";
+import { getOwnStudent } from "@/lib/students/students";
 
 type Props = {
     searchParams: Promise<{ error?: string }>;

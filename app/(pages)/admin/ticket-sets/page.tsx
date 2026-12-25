@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { TicketSets } from "@/components/tickets/ticket-sets";
-import { PageStack } from "@/components/ui/page-header";
+import { TicketSets } from "@/components/tickets/ticket-sets/ticket-sets";
+import { PageStack } from "@/components/ui/layout/page-header";
 import { Messages } from "@/i18n/messages-provider";
 import { getTranslator } from "@/i18n/server";
-import { requireAdmin } from "@/lib/auth";
-import { listTicketSets } from "@/lib/ticket-sets";
+import { requireAdmin } from "@/lib/auth/guards";
+import { listTicketSets } from "@/lib/tickets/ticket-sets";
 
 export async function generateMetadata(): Promise<Metadata> {
     const { t } = await getTranslator();

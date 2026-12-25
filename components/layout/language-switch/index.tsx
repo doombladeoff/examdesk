@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/actions/button";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Check, ChevronDown, Languages } from "lucide-react";
 import { setLocale } from "@/i18n/actions";
