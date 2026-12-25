@@ -1,6 +1,5 @@
 import { Typography } from "@/components/ui/typography";
-import { GraduationCap, Ticket } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
+import { Ticket } from "lucide-react";
 import { Messages } from "@/i18n/messages-provider";
 import { getTranslator } from "@/i18n/server";
 import { getDriveFileId, parseTicketLink } from "@/lib/ticketPreview";
@@ -19,25 +18,8 @@ export async function StudentHome({ student, ticketHidden = false }: { student: 
         <Messages ns={["home", "profile"]}>
             <TicketSessionProvider>
                 <div className={styles.home}>
-                    <header className={styles.identity}>
-                        <Avatar name={student.name} email={student.email} photo={student.photo} eager />
-                        <div className={styles.identityText}>
-                            <Typography type="h1">{student.name || t("profile.noName")}</Typography>
-                            {student.email && <Typography type="body-sm" color="muted" className={styles.email}>{student.email}</Typography>}
-                        </div>
-                        {student.group && (
-                            <div className={styles.group}>
-                                <span className={styles.groupIcon} aria-hidden><GraduationCap size={20} /></span>
-                                <span className={styles.groupText}>
-                                    <strong>{student.group}</strong>
-                                </span>
-                            </div>
-                        )}
-                    </header>
-
                     <section className={styles.ticket} aria-labelledby="home-ticket-title">
                         <div className={styles.exam}>
-                            <span className={styles.eyebrow}>{t("home.examTitle")}</span>
                             <StudentExamStatus assignedName={student.examName} />
                         </div>
                         <div className={styles.ticketBody}>

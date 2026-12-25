@@ -1,12 +1,12 @@
 .toggle {
-    --size: 2rem;
+    --size: calc(2.5rem - 6px);
     --space: 3px;
 
     position: relative; /* от него считается положение индикатора */
     display: flex;
     gap: var(--space);
     padding: var(--space);
-    border: 1px solid var(--line);
+    border: 0;
     border-radius: 999px;
     corner-shape: round;
     background: var(--panel);

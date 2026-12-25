@@ -105,20 +105,21 @@ export default function PdfViewer({ src, pageNumber = 1, allowOpenExternal, onOp
             <div className={styles.actions}>
                 {allowOpenExternal && (
                     <Button type="button" variant="secondary" disabled={!rendered || opening || missingPage} onClick={openPage}>
-                        {t("profile.preview.openExternal")}
-                        {" "}
                         <ExternalLink size={16} aria-hidden />
+                        {t("profile.preview.openExternal")}
                     </Button>
                 )}
                 <Button
                     type="button"
                     variant="secondary"
                     className={styles.toggle}
+                    isIconOnly
+                    aria-label={full ? t("common.close") : t("profile.preview.fullscreen")}
+                    title={full ? t("common.close") : t("profile.preview.fullscreen")}
                     disabled={missingPage || loadFailed || !rendered}
                     onClick={() => setFull(v => !v)}
                 >
                     {full ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}
-                    {full ? t("common.close") : t("profile.preview.fullscreen")}
                 </Button>
             </div>
             {openError && <Typography type="body" role="alert" className="form-error">{t("profile.preview.openError")}</Typography>}

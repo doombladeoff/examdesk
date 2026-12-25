@@ -51,7 +51,7 @@ function ExamRow({ exam }: { exam: Exam }) {
                     </Button>
                 )}
                 <Button
-                    variant="danger-soft"
+                    variant="danger"
                     isIconOnly
                     disabled={pending}
                     aria-label={t("home.deleteExam")}

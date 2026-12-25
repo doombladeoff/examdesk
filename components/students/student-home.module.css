@@ -94,18 +94,10 @@
     background: linear-gradient(120deg, var(--accent-soft), var(--panel));
 }
 
-.exam .eyebrow {
-    color: var(--accent);
-}
-
 .exam:has([data-active="true"]) {
     background: linear-gradient(115deg, #0755ba 0%, #006ed6 58%, #3475d9 100%);
     border-bottom-color: #0755ba;
     color: #fff;
-}
-
-.exam:has([data-active="true"]) .eyebrow {
-    color: #dbeaff;
 }
 
 .exam > :last-child {
@@ -203,6 +195,13 @@
     .home { gap: 1rem; }
     .identity { flex-wrap: wrap; }
     .ticket { border-radius: var(--radius-lg); }
+    .exam > :last-child {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .exam > :last-child span { flex: none; }
     .ticketBody { grid-template-columns: minmax(0, 1fr); }
     .action { justify-self: stretch; }
     .action > * { width: 100%; }

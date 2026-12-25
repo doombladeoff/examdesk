@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { LeaveReason } from "@/types/leave-event";
 
 /** Вернулся быстрее этого: не считаем уходом (дребезг фокуса, системные подсказки). */
@@ -29,7 +29,6 @@ function send(reason: LeaveReason, examId?: string) {
  * студент не вернулся, повторов нет.
  */
 export function useLeaveGuard(active: boolean, examId?: string) {
-    const [leaves, setLeaves] = useState(0);
     const suppressUntil = useRef(0);
 
     useEffect(() => {
@@ -53,7 +52,6 @@ export function useLeaveGuard(active: boolean, examId?: string) {
             if (now - lastSent < MIN_GAP_MS) return;
             lastSent = now;
 
-            setLeaves(n => n + 1);
             send(document.visibilityState === "hidden" ? "hidden" : "blur", examId);
         };
 
@@ -92,5 +90,5 @@ export function useLeaveGuard(active: boolean, examId?: string) {
         send("external", examId);
     }, [examId]);
 
-    return { leaves, reportExternal };
+    return { reportExternal };
 }

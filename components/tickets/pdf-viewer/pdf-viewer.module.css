@@ -1,10 +1,6 @@
 .viewer {
-    --outer-radius: var(--radius-lg);
-    --inset: 1rem;
-    padding: var(--inset);
+    min-width: 0;
     overflow: visible;
-    border-radius: var(--outer-radius);
-    background: var(--tint);
 }
 
 .viewer.full {
@@ -13,6 +9,7 @@
     inset: 0;
     z-index: 1000;
     height: 100dvh;
+    padding: 1rem;
     overflow: hidden;
     border-radius: 0;
     background: var(--bg);
@@ -29,7 +26,7 @@
 
 .actions {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: 0.5rem;
     margin-bottom: 0.75rem;
@@ -40,8 +37,7 @@
     display: grid;
     place-items: center;
     min-height: min(32rem, 70vh);
-    border-radius: var(--radius-lg);
-    background: var(--tint);
+    color: var(--muted);
 }
 
 .failed {
@@ -64,9 +60,6 @@
     gap: 1rem;
     min-height: min(24rem, 60vh);
     padding: 1.5rem;
-    border: 1px solid var(--line);
-    border-radius: max(0px, calc(var(--outer-radius, var(--radius-lg)) - var(--inset, 1rem)));
-    background: var(--panel);
     color: var(--ink);
     text-align: center;
 }

@@ -94,7 +94,7 @@ export function StudentPreview({
     const { t } = useI18n();
     const { opened, nonce } = useTicketSession();
     const { canOpen, examId } = useExamAvailability();
-    const { leaves, reportExternal } = useLeaveGuard(opened && canOpen, examId);
+    const { reportExternal } = useLeaveGuard(opened && canOpen, examId);
     const ref = useRef<HTMLElement>(null);
 
     useEffect(() => {
@@ -111,7 +111,7 @@ export function StudentPreview({
     return (
         <section
             ref={ref}
-            className={styles.panel}
+            className={styles.previewSection}
             aria-labelledby="ticket-preview"
         >
             <div className={styles.previewHead}>
@@ -121,12 +121,6 @@ export function StudentPreview({
             </div>
 
             <Typography type="body" className={styles.notice}>{t("profile.exam.notice")}</Typography>
-            {leaves > 0 && (
-                <Typography type="body" className={styles.warning} role="status">
-                    {t("profile.exam.warning", { n: leaves })}
-                </Typography>
-            )}
-
             <TicketPreview fileId={fileId} examId={examId} pageNumber={pageNumber} immediate allowOpenExternal={canOpen} onOpenExternal={canOpen ? reportExternal : undefined} />
         </section>
     );

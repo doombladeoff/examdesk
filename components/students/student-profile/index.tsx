@@ -73,7 +73,7 @@ export async function StudentProfile({
             )}
             {!(exam && examHref) && (
                 fileId && !admin && (
-                    <section className={styles.panel} aria-labelledby="ticket-preview">
+                    <section className={styles.previewSection} aria-labelledby="ticket-preview">
                         <Typography type="body-xs" as="h2" id="ticket-preview" className="eyebrow">
                             {t("profile.preview.title")}
                         </Typography>
