@@ -71,7 +71,7 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
                 {!deleting && (
                     <>
                         <Button
-                            variant={active ? "secondary" : "primary"}
+                            variant={active ? "danger" : "primary"}
                             className={styles.toggle}
                             isPending={pending}
                             onClick={toggle}
