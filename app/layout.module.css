@@ -9,6 +9,12 @@
     padding-inline: clamp(1rem, 4vw, 2rem);
 }
 
+/* Студент видит страницу без бокового меню: строки не растягиваются на весь экран */
+.workspace:not(:has([data-nav])) .main {
+    max-width: 68rem;
+    margin-inline: auto;
+}
+
 @media (min-width: 48.01rem) {
     .workspace:has([data-nav]) {
         display: grid;
