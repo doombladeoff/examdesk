@@ -48,6 +48,11 @@ export async function listArchivedExams(): Promise<Exam[]> {
     return (await readExams(false)).sort(newestFirst("archivedAt"));
 }
 
+/** Идёт ли сейчас хоть один экзамен. При завершении, архивации и удалении active сбрасывается. */
+export async function hasActiveExam() {
+    return !(await adminDb().collection("exam").where("active", "==", true).limit(1).select().get()).empty;
+}
+
 export async function findExam(id: string): Promise<Exam | null> {
     if (!isExamId(id)) return null;
     const doc = await adminDb().collection("exam").doc(id).get();

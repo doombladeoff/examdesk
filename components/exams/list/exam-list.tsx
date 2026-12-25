@@ -14,6 +14,7 @@ import { useI18n } from "@/i18n/client";
 import { archiveExam, setExamStatus } from "@/lib/actions/exams";
 import type { Exam } from "@/lib/exams/exams";
 import { ConfirmAction } from "@/components/ui/overlay/confirm-action";
+import { pollLeavesNow } from "@/components/tracking/leave-store";
 import { CopyExam } from "./copy-exam";
 import styles from "./exam-list.module.css";
 
@@ -71,6 +72,7 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
         setFailed(false);
         try {
             await setExamStatus(exam.id, !active);
+            pollLeavesNow();
         }
         catch {
             setFailed(true);

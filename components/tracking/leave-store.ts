@@ -17,6 +17,8 @@ export type LeaveFeed = {
 };
 
 const POLL_MS = 10_000;
+/** Без активного экзамена новых уходов нет: сервер только проверяет, не начался ли он. */
+const IDLE_POLL_MS = 60_000;
 const MAX_BACKOFF_MS = 30_000;
 /** Запас назад от курсора: событие могло стать видимым позже, чем получило время. */
 const OVERLAP_MS = 10_000;
@@ -35,6 +37,8 @@ let initialized = false; // первая загрузка не показыва�
 let users = 0; // сколько компонентов запросили опрос
 let timer: ReturnType<typeof setTimeout> | undefined;
 let inFlight = false;
+let examActive = true; // пока сервер не ответил иначе
+let checkAgain = false; // во время запроса попросили проверить ещё раз
 let denied = false; // 401/403: дальше не опрашиваем
 let failures = 0;
 let generation = 0; // растёт при очистке: ответ, запрошенный до неё, уже неверен
@@ -60,9 +64,10 @@ async function poll() {
         const url
             = cursor === EPOCH && !initialized
                 ? "/api/exam/leave-events"
-                : `/api/exam/leave-events?since=${encodeURIComponent(
-                    new Date(Date.parse(cursor) - OVERLAP_MS).toISOString(),
-                )}`;
+                : `/api/exam/leave-events?${new URLSearchParams({
+                    since: new Date(Math.max(0, Date.parse(cursor) - OVERLAP_MS)).toISOString(),
+                    ...(examActive ? {} : { idle: "1" }),
+                })}`;
 
         const res = await fetch(url, { cache: "no-store" });
         if (res.status === 401 || res.status === 403) {
@@ -72,9 +77,10 @@ async function poll() {
         }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-        const { events } = (await res.json()) as { events: LeaveEvent[] };
+        const { active, events } = (await res.json()) as { active: boolean; events: LeaveEvent[] };
         if (started !== generation) return; // курсор не сдвинут, следующий опрос всё догонит
         failures = 0;
+        examActive = active;
 
         // Возвращение приходит как та же запись с заполненным returnedAt. Если самой записи
         // в ленте нет, она старая: в список попадёт, но это не повод для уведомления
@@ -115,17 +121,26 @@ export function dropLeaveEvents(cutoff: string) {
 }
 
 function nextDelay() {
-    return failures ? Math.min(POLL_MS * 2 ** failures, MAX_BACKOFF_MS) : POLL_MS;
+    const delay = examActive ? POLL_MS : IDLE_POLL_MS;
+    return failures ? Math.max(delay, Math.min(POLL_MS * 2 ** failures, MAX_BACKOFF_MS)) : delay;
 }
 
 async function tick() {
     // Скрытая вкладка администратора не опрашивает сервер; вернётся и догонит сразу
     if (document.visibilityState === "visible") await poll();
-    if (users > 0 && !denied) timer = setTimeout(tick, nextDelay());
+    // Пока шёл запрос, мог появиться другой таймер: опрос должен остаться один
+    clearTimeout(timer);
+    if (users > 0 && !denied) timer = setTimeout(tick, checkAgain && !inFlight ? 0 : nextDelay());
+    if (!inFlight) checkAgain = false;
 }
 
-function onVisible() {
+/** Проверить сразу, не дожидаясь очереди: вкладку открыли снова или экзамен запустили в ней. */
+export function pollLeavesNow() {
     if (document.visibilityState !== "visible" || users === 0 || denied) return;
+    if (inFlight) {
+        checkAgain = true;
+        return;
+    }
     clearTimeout(timer);
     void tick();
 }
@@ -136,7 +151,7 @@ export function startLeavePolling() {
     if (users === 1) {
         denied = false;
         if (feed.status === "idle") setFeed({ ...feed, status: "loading" });
-        document.addEventListener("visibilitychange", onVisible);
+        document.addEventListener("visibilitychange", pollLeavesNow);
         void tick();
     }
 
@@ -144,7 +159,7 @@ export function startLeavePolling() {
         users--;
         if (users === 0) {
             clearTimeout(timer);
-            document.removeEventListener("visibilitychange", onVisible);
+            document.removeEventListener("visibilitychange", pollLeavesNow);
         }
     };
 }
