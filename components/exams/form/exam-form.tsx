@@ -2,7 +2,7 @@
 
 import { useCallback, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { FileSpreadsheet, Save, Upload, UserPlus } from "lucide-react";
+import { Check, FileSpreadsheet, Pencil, Save, Upload, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
 import { FileDrop } from "@/components/ui/forms/file-drop";
 import { FormError } from "@/components/ui/forms/form-error";
@@ -52,6 +52,9 @@ export function ExamForm({ initial, ticketSets, groups }: {
     const [filename, setFilename] = useState("");
     /** Загруженная группа, из которой взят список. */
     const [groupId, setGroupId] = useState("");
+    /** Сколько первых строк пришло из группы. Они закрыты от правок, новые всегда добавляются после них. */
+    const [groupRows, setGroupRows] = useState(0);
+    const [editingGroup, setEditingGroup] = useState(false);
     /** Скольким студентам только что розданы билеты. */
     const [distributed, setDistributed] = useState(0);
     const [dragging, setDragging] = useState(false);
@@ -71,6 +74,7 @@ export function ExamForm({ initial, ticketSets, groups }: {
             setStudentsChanged(true);
             setFilename(file.name);
             setGroupId("");
+            setGroupRows(0);
             setDistributed(0);
         }
         catch {
@@ -88,6 +92,8 @@ export function ExamForm({ initial, ticketSets, groups }: {
         setReading(false);
         setGroupId(value);
         setStudents(group ? groupToAnswers(group) : []);
+        setGroupRows(group?.students.length ?? 0);
+        setEditingGroup(false);
         setStudentsChanged(true);
         setFilename("");
         setDistributed(0);
@@ -123,6 +129,7 @@ export function ExamForm({ initial, ticketSets, groups }: {
 
     const removeStudent = useCallback((index: number) => {
         setStudents(current => current.filter((_, i) => i !== index));
+        setGroupRows(current => index < current ? current - 1 : current);
         setStudentsChanged(true);
         setErrors(prev => prev.row ? { ...prev, row: undefined } : prev);
     }, []);
@@ -272,6 +279,12 @@ export function ExamForm({ initial, ticketSets, groups }: {
                                     setErrors(prev => ({ ...prev, row: undefined }));
                                 }}
                             />
+                            {groupRows > 0 && (
+                                <Button variant="secondary" disabled={pending} onClick={() => setEditingGroup(!editingGroup)}>
+                                    {editingGroup ? <Check size={16} aria-hidden /> : <Pencil size={16} aria-hidden />}
+                                    {t(editingGroup ? "home.groupEditDone" : "home.groupEdit")}
+                                </Button>
+                            )}
                             {filename && <Typography type="body-sm" color="muted" className={styles.filename}>{filename}</Typography>}
                         </div>
                         <Typography type="body-sm" color="muted" role="status" className={styles.status}>
@@ -295,6 +308,7 @@ export function ExamForm({ initial, ticketSets, groups }: {
                                         index={i}
                                         student={student}
                                         disabled={pending}
+                                        locked={!editingGroup && i < groupRows}
                                         invalid={errors.row?.index === i ? errors.row.reason : undefined}
                                         onChange={updateStudent}
                                         onRemove={removeStudent}

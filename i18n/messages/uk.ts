@@ -204,6 +204,8 @@ export const uk = {
         studentsCount: "Студентів: {n}",
         examGroup: "Група",
         examGroupNone: "Не вибрано",
+        groupEdit: "Редагувати групу",
+        groupEditDone: "Готово",
         examStudentsHint: "Колонки: Прізвище, Ім’я, Електронна пошта, Група, Вибір",
         examLinkHint: "Один PDF для всіх квитків: номер квитка відповідає номеру сторінки.",
         errorName: "Вкажіть назву іспиту.",

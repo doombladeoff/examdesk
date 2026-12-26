@@ -202,6 +202,8 @@ export const ru: Messages = {
         studentsCount: "Студентов: {n}",
         examGroup: "Группа",
         examGroupNone: "Не выбрана",
+        groupEdit: "Редактировать группу",
+        groupEditDone: "Готово",
         examStudentsHint: "Колонки: Прізвище, Ім’я, Електронна пошта, Група, Вибір",
         examLinkHint: "Один PDF для всех билетов: номер билета соответствует номеру страницы.",
         errorName: "Укажите название экзамена.",

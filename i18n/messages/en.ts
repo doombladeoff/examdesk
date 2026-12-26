@@ -200,6 +200,8 @@ export const en: Messages = {
         studentsCount: "Students: {n}",
         examGroup: "Group",
         examGroupNone: "Not selected",
+        groupEdit: "Edit group",
+        groupEditDone: "Done",
         examStudentsHint: "Columns: Прізвище, Ім’я, Електронна пошта, Група, Вибір",
         examLinkHint: "One PDF for all tickets: the ticket number matches the page number.",
         errorName: "Enter the exam name.",

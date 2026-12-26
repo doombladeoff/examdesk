@@ -66,6 +66,15 @@
     width: 3rem;
 }
 
+/* Закрытые поля выглядят текстом, но занимают то же место: при правке ничего не сдвигается */
+.students input[readonly] {
+    background: transparent;
+}
+
+.students tr[data-locked] .cellRemove > button {
+    visibility: hidden;
+}
+
 .tools {
     display: flex;
     flex-wrap: wrap;
@@ -127,6 +136,16 @@
     .students .cellName {
         grid-column: 2 / 3;
         grid-row: 1;
+    }
+
+    /* Крестик скрыт: его место достаётся длинному имени */
+    .students tr[data-locked] .cellName {
+        grid-column: 2 / 4;
+    }
+
+    .students input[readonly] {
+        padding-right: 0;
+        text-overflow: ellipsis;
     }
 
     .students .cellRemove {
