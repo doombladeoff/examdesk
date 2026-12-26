@@ -9,13 +9,13 @@ import { Avatar } from "@/components/ui/data/avatar";
 import { LocalTime } from "@/components/ui/data/local-time";
 import { Pagination } from "@/components/ui/data/pagination";
 import { Checkbox } from "@/components/ui/forms/checkbox";
+import { Section } from "@/components/ui/layout/section";
 import { ConfirmAction } from "@/components/ui/overlay/confirm-action";
 import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
 import { clearExamRuns, deleteExamRuns } from "@/lib/actions/exam-runs";
 import type { ExamRun } from "@/types/exam-run";
 import { formatDuration } from "@/utils/date/date";
-import { HomeSection } from "./home-section";
 import styles from "./exam-history.module.css";
 
 type Props = {
@@ -46,7 +46,7 @@ export function ExamHistory({ runs, page, pages }: Props) {
     };
 
     return (
-        <HomeSection
+        <Section
             id="history-title"
             title={t("home.history.title")}
             action={runs.length > 0 && (
@@ -113,7 +113,7 @@ export function ExamHistory({ runs, page, pages }: Props) {
                     </ActionBar>
                 </>
             )}
-        </HomeSection>
+        </Section>
     );
 }
 

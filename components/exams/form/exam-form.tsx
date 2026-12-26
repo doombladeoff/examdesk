@@ -6,6 +6,7 @@ import { FileSpreadsheet, Save, Upload, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
 import { FormError } from "@/components/ui/forms/form-error";
 import { Select } from "@/components/ui/forms/select";
+import { Section } from "@/components/ui/layout/section";
 import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/types";
@@ -14,7 +15,9 @@ import { parseTicketLink } from "@/lib/tickets/ticket-link";
 import type { TicketSet } from "@/lib/tickets/ticket-sets";
 import type { Answer } from "@/types/answer";
 import { MAX_EXAM_NAME, MAX_EXAM_STUDENTS, findStudentRowError, type StudentRowError } from "@/utils/validation/exam-validation";
+import { cn } from "@/utils/styles/cn";
 import { readAnswersFile } from "@/utils/answers/read-answers-file";
+import { FileDrop } from "./file-drop";
 import { RandomTickets } from "./random-tickets";
 import { StudentFields } from "./student-fields";
 import styles from "./exam-form.module.css";
@@ -102,92 +105,98 @@ export function ExamForm({ initial, ticketSets }: { initial?: InitialExam; ticke
         setErrors(prev => prev.row ? { ...prev, row: undefined } : prev);
     }, []);
 
+    const pickFile = () => fileInput.current?.click();
+    const ticketSet = ticketSets.find(set => set.url === url.trim());
     const rowError = errors.row && t(ROW_ERRORS[errors.row.reason], { n: errors.row.index + 1 });
 
     return (
-        <form ref={form} className={styles.form} onSubmit={submit} noValidate>
-            <section className={styles.section}>
-                <div className={styles.fieldGroup}>
-                    <label className="field" htmlFor={`${id}-name`}>{t("home.examName")}</label>
-                    <input
-                        id={`${id}-name`}
-                        className="input"
-                        placeholder={t("home.examNamePlaceholder")}
-                        value={name}
-                        maxLength={MAX_EXAM_NAME}
-                        disabled={pending}
-                        aria-invalid={errors.name || undefined}
-                        aria-describedby={`${id}-name-error`}
-                        onChange={(e) => {
-                            setName(e.target.value);
-                            setErrors(prev => prev.name ? { ...prev, name: false } : prev);
-                        }}
-                    />
-                    <div id={`${id}-name-error`}><FormError>{errors.name && t("home.errorName")}</FormError></div>
+        <form
+            ref={form}
+            className={styles.form}
+            onSubmit={submit}
+            noValidate
+            // Файл можно бросить в любое место формы, перетаскивание текста между полями не трогаем
+            onDragOver={(e) => {
+                if (!e.dataTransfer.types.includes("Files")) return;
+                e.preventDefault();
+                setDragging(!pending);
+            }}
+            onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+            }}
+            onDrop={(e) => {
+                if (!e.dataTransfer.types.includes("Files")) return;
+                e.preventDefault();
+                setDragging(false);
+                if (!pending && e.dataTransfer.files[0]) void readFile(e.dataTransfer.files[0]);
+            }}
+        >
+            <Section id={`${id}-info`} title={t("home.examInfo")}>
+                <div className={cn("card", styles.info)}>
+                    <div className={styles.fieldGroup}>
+                        <label className="field" htmlFor={`${id}-name`}>{t("home.examName")}</label>
+                        <input
+                            id={`${id}-name`}
+                            className="input"
+                            placeholder={t("home.examNamePlaceholder")}
+                            value={name}
+                            maxLength={MAX_EXAM_NAME}
+                            disabled={pending}
+                            aria-invalid={errors.name || undefined}
+                            aria-describedby={`${id}-name-error`}
+                            onChange={(e) => {
+                                setName(e.target.value);
+                                setErrors(prev => prev.name ? { ...prev, name: false } : prev);
+                            }}
+                        />
+                        <div id={`${id}-name-error`}><FormError>{errors.name && t("home.errorName")}</FormError></div>
+                    </div>
+                    {ticketSets.length > 0 && (
+                        <Select
+                            label={t("home.ticketSet")}
+                            value={ticketSet?.id ?? ""}
+                            options={[
+                                { value: "", label: t("home.ticketSetOwn") },
+                                ...ticketSets.map(set => ({ value: set.id, label: set.name })),
+                            ]}
+                            disabled={pending}
+                            onChange={(value) => {
+                                setUrl(ticketSets.find(set => set.id === value)?.url ?? "");
+                                setErrors(prev => prev.link ? { ...prev, link: false } : prev);
+                            }}
+                        />
+                    )}
+                    {/* У готового набора ссылка уже есть */}
+                    {(!ticketSet || errors.link) && (
+                        <div className={styles.fieldGroup}>
+                            <label className="field" htmlFor={`${id}-link`}>{t("home.examLink")}</label>
+                            <input
+                                id={`${id}-link`}
+                                className="input"
+                                type="url"
+                                inputMode="url"
+                                placeholder="https://drive.google.com/file/d/…"
+                                value={url}
+                                disabled={pending}
+                                aria-invalid={errors.link || undefined}
+                                aria-describedby={`${id}-link-hint ${id}-link-error`}
+                                onChange={(e) => {
+                                    setUrl(e.target.value);
+                                    setErrors(prev => prev.link ? { ...prev, link: false } : prev);
+                                }}
+                            />
+                            <Typography type="body-sm" color="muted" id={`${id}-link-hint`}>{t("home.examLinkHint")}</Typography>
+                            <div id={`${id}-link-error`}><FormError>{errors.link && t("home.errorLink")}</FormError></div>
+                        </div>
+                    )}
                 </div>
-                {ticketSets.length > 0 && (
-                    <Select
-                        label={t("home.ticketSet")}
-                        value={ticketSets.find(set => set.url === url.trim())?.id ?? ""}
-                        options={[
-                            { value: "", label: t("home.ticketSetOwn") },
-                            ...ticketSets.map(set => ({ value: set.id, label: set.name })),
-                        ]}
-                        disabled={pending}
-                        onChange={(value) => {
-                            setUrl(ticketSets.find(set => set.id === value)?.url ?? "");
-                            setErrors(prev => prev.link ? { ...prev, link: false } : prev);
-                        }}
-                    />
-                )}
-                <div className={styles.fieldGroup}>
-                    <label className="field" htmlFor={`${id}-link`}>{t("home.examLink")}</label>
-                    <input
-                        id={`${id}-link`}
-                        className="input"
-                        type="url"
-                        inputMode="url"
-                        placeholder="https://drive.google.com/file/d/…"
-                        value={url}
-                        disabled={pending}
-                        aria-invalid={errors.link || undefined}
-                        aria-describedby={`${id}-link-hint ${id}-link-error`}
-                        onChange={(e) => {
-                            setUrl(e.target.value);
-                            setErrors(prev => prev.link ? { ...prev, link: false } : prev);
-                        }}
-                    />
-                    <Typography type="body-sm" color="muted" id={`${id}-link-hint`}>{t("home.examLinkHint")}</Typography>
-                    <div id={`${id}-link-error`}><FormError>{errors.link && t("home.errorLink")}</FormError></div>
-                </div>
-            </section>
+            </Section>
 
-            <section className={styles.section} aria-labelledby={`${id}-students`}>
-                <div className={styles.sectionHead}>
-                    <Typography type="h4" as="h2" id={`${id}-students`}>{t("home.examStudents")}</Typography>
-                    {students.length > 0 && <span className="badge">{t("home.studentsCount", { n: students.length })}</span>}
-                </div>
-                <button
-                    type="button"
-                    className={styles.drop}
-                    data-dragging={dragging}
-                    disabled={pending}
-                    aria-describedby={`${id}-file-hint`}
-                    onClick={() => fileInput.current?.click()}
-                    onDragOver={(e) => {
-                        e.preventDefault();
-                        setDragging(true);
-                    }}
-                    onDragLeave={() => setDragging(false)}
-                    onDrop={(e) => {
-                        e.preventDefault();
-                        setDragging(false);
-                        if (!pending && e.dataTransfer.files[0]) void readFile(e.dataTransfer.files[0]);
-                    }}
-                >
-                    {filename ? <FileSpreadsheet size={22} aria-hidden /> : <Upload size={22} aria-hidden />}
-                    <span>{filename || t("home.examDrop")}</span>
-                </button>
+            <Section
+                id={`${id}-students`}
+                title={t("home.examStudents")}
+                action={students.length > 0 && <span className="badge">{t("home.studentsCount", { n: students.length })}</span>}
+            >
                 <input
                     ref={fileInput}
                     type="file"
@@ -198,71 +207,78 @@ export function ExamForm({ initial, ticketSets }: { initial?: InitialExam; ticke
                         e.target.value = "";
                     }}
                 />
-                <Typography type="body-sm" color="muted" id={`${id}-file-hint`}>{t("home.examStudentsHint")}</Typography>
-                <FormError>{errors.file && t("home.errorFile")}</FormError>
-
+                {students.length === 0 && <FileDrop dragging={dragging} reading={reading} disabled={pending} onPick={pickFile} />}
                 {students.length > 0 && (
-                    <table className={styles.students}>
-                        <thead>
-                            <tr>
-                                <th scope="col">#</th>
-                                <th scope="col">{t("home.studentName")}</th>
-                                <th scope="col">{t("home.studentEmail")}</th>
-                                <th scope="col">{t("home.studentGroup")}</th>
-                                <th scope="col">{t("home.studentTicket")}</th>
-                                <th scope="col"><span className="sr-only">{t("common.delete")}</span></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {students.map((student, i) => (
-                                <StudentFields
-                                    key={i}
-                                    index={i}
-                                    student={student}
-                                    disabled={pending}
-                                    invalid={errors.row?.index === i ? errors.row.reason : undefined}
-                                    onChange={updateStudent}
-                                    onRemove={removeStudent}
-                                />
-                            ))}
-                        </tbody>
-                    </table>
+                    <div className={cn("card", styles.list)} data-dragging={dragging || undefined}>
+                        <div className={styles.tools}>
+                            <Button variant="secondary" disabled={pending || reading} onClick={pickFile}>
+                                {filename ? <FileSpreadsheet size={16} aria-hidden /> : <Upload size={16} aria-hidden />}
+                                {t(reading ? "home.examReading" : dragging ? "home.examDropRelease" : filename ? "home.examFileReplace" : "home.examFileUpload")}
+                            </Button>
+                            <RandomTickets
+                                students={students}
+                                ticketUrl={url}
+                                disabled={pending || reading}
+                                onDistribute={(rows, assigned) => {
+                                    setStudents(rows);
+                                    setStudentsChanged(true);
+                                    setDistributed(assigned);
+                                    setErrors(prev => ({ ...prev, row: undefined }));
+                                }}
+                            />
+                            {filename && <Typography type="body-sm" color="muted" className={styles.filename}>{filename}</Typography>}
+                        </div>
+                        <Typography type="body-sm" color="muted" role="status" className={styles.status}>
+                            {distributed > 0 && t("home.randomDone", { n: distributed })}
+                        </Typography>
+                        <table className={styles.students}>
+                            <thead>
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">{t("home.studentName")}</th>
+                                    <th scope="col">{t("home.studentEmail")}</th>
+                                    <th scope="col">{t("home.studentGroup")}</th>
+                                    <th scope="col">{t("home.studentTicket")}</th>
+                                    <th scope="col"><span className="sr-only">{t("common.delete")}</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {students.map((student, i) => (
+                                    <StudentFields
+                                        key={i}
+                                        index={i}
+                                        student={student}
+                                        disabled={pending}
+                                        invalid={errors.row?.index === i ? errors.row.reason : undefined}
+                                        onChange={updateStudent}
+                                        onRemove={removeStudent}
+                                    />
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
-                <FormError>{rowError}</FormError>
-                <div className={styles.tools}>
+                <div className={styles.after}>
+                    <FormError>{errors.file ? t("home.errorFile") : rowError}</FormError>
                     <Button
                         variant="secondary"
-                        disabled={pending || students.length >= MAX_EXAM_STUDENTS}
+                        disabled={pending || reading || students.length >= MAX_EXAM_STUDENTS}
                         onClick={() => {
                             setStudents(current => [...current, { name: "", email: "", group: "", choice: "", ticketNumber: null }]);
                             setStudentsChanged(true);
                         }}
                     >
                         <UserPlus size={16} aria-hidden />
-                        {t("home.addStudent")}
+                        {t(students.length ? "home.addStudent" : "home.addStudentManually")}
                     </Button>
-                    <RandomTickets
-                        students={students}
-                        ticketUrl={url}
-                        disabled={pending || reading}
-                        onDistribute={(rows, assigned) => {
-                            setStudents(rows);
-                            setStudentsChanged(true);
-                            setDistributed(assigned);
-                            setErrors(prev => ({ ...prev, row: undefined }));
-                        }}
-                    />
                 </div>
-                <Typography type="body-sm" color="muted" role="status" className={styles.status}>
-                    {distributed > 0 && t("home.randomDone", { n: distributed })}
-                </Typography>
-            </section>
+            </Section>
 
             <div className={styles.footer}>
                 <FormError>{errors.save && t(initial ? "home.examEditError" : "home.examCreateError")}</FormError>
                 <Button type="submit" variant="primary" size="lg" disabled={reading} isPending={pending}>
                     {!pending && <Save size={18} aria-hidden />}
-                    {t(initial ? "common.save" : "home.create")}
+                    {t(initial ? "common.save" : "home.createExam")}
                 </Button>
             </div>
         </form>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Typography } from "@/components/ui/typography";
-import styles from "./home-section.module.css";
+import styles from "./section.module.css";
 
 type Props = {
     /** id заголовка: по нему секция называется для скринридера. */
@@ -11,8 +11,8 @@ type Props = {
     children: ReactNode;
 };
 
-/** Секция главной: заголовок над карточкой. */
-export function HomeSection({ id, title, action, children }: Props) {
+/** Секция страницы: заголовок над карточкой. */
+export function Section({ id, title, action, children }: Props) {
     return (
         <section className={styles.section} aria-labelledby={id}>
             <div className={styles.head}>

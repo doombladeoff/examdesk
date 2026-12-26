@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Activity, ChevronRight, ClipboardList, Ticket, Users } from "lucide-react";
 import { PageHeader, PageStack } from "@/components/ui/layout/page-header";
+import { Section } from "@/components/ui/layout/section";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { getTranslator } from "@/i18n/server";
@@ -8,7 +9,6 @@ import { Messages } from "@/i18n/messages-provider";
 import { listExamRuns } from "@/lib/exams/exam-runs";
 import { listExams } from "@/lib/exams/exams";
 import { ExamHistory } from "./exam-history";
-import { HomeSection } from "./home-section";
 import styles from "./admin-home.module.css";
 
 /** Главная администратора: что идёт прямо сейчас, переход в разделы и прошедшие экзамены. */
@@ -26,7 +26,7 @@ export async function AdminHome({ page }: { page: number }) {
         <PageStack>
             <PageHeader title={t("home.adminHeading")} />
 
-            <HomeSection id="running-title" title={t("home.runningNow")}>
+            <Section id="running-title" title={t("home.runningNow")}>
                 <div className={styles.panel}>
                     {running.length
                         ? (
@@ -41,9 +41,9 @@ export async function AdminHome({ page }: { page: number }) {
                             )
                         : <Typography type="body" color="muted">{t("home.noneRunning")}</Typography>}
                 </div>
-            </HomeSection>
+            </Section>
 
-            <HomeSection id="actions-title" title={t("home.quickActions")}>
+            <Section id="actions-title" title={t("home.quickActions")}>
                 <nav className={styles.sections} aria-labelledby="actions-title">
                     {sections.map(({ href, icon: Icon, title, hint }) => (
                         <Link key={href} href={href} className={styles.section}>
@@ -56,7 +56,7 @@ export async function AdminHome({ page }: { page: number }) {
                         </Link>
                     ))}
                 </nav>
-            </HomeSection>
+            </Section>
 
             <Messages ns={["home"]}>
                 <ExamHistory {...history} />
