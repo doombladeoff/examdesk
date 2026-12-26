@@ -203,6 +203,8 @@ export const en: Messages = {
         studentsCount: "Students: {n}",
         examGroup: "Group",
         examGroupNone: "Not selected",
+        examGroupSearch: "Find a group",
+        examGroupEmpty: "No such group",
         groupEdit: "Edit group",
         groupEditDone: "Done",
         examStudentsHint: "Columns: Прізвище, Ім’я, Електронна пошта, Група, Вибір",

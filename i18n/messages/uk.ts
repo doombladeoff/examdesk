@@ -207,6 +207,8 @@ export const uk = {
         studentsCount: "Студентів: {n}",
         examGroup: "Група",
         examGroupNone: "Не вибрано",
+        examGroupSearch: "Знайти групу",
+        examGroupEmpty: "Такої групи немає",
         groupEdit: "Редагувати групу",
         groupEditDone: "Готово",
         examStudentsHint: "Колонки: Прізвище, Ім’я, Електронна пошта, Група, Вибір",

@@ -57,6 +57,7 @@ export const StudentFields = memo(function StudentFields({ index, student, disab
                     className="input"
                     aria-label={t("home.studentGroup")}
                     placeholder={t("home.studentGroup")}
+                    title={student.group || undefined}
                     value={student.group}
                     readOnly={locked}
                     maxLength={100}

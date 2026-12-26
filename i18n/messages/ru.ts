@@ -205,6 +205,8 @@ export const ru: Messages = {
         studentsCount: "Студентов: {n}",
         examGroup: "Группа",
         examGroupNone: "Не выбрана",
+        examGroupSearch: "Найти группу",
+        examGroupEmpty: "Такой группы нет",
         groupEdit: "Редактировать группу",
         groupEditDone: "Готово",
         examStudentsHint: "Колонки: Прізвище, Ім’я, Електронна пошта, Група, Вибір",

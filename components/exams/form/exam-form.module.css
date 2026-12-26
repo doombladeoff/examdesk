@@ -55,7 +55,7 @@
 }
 
 .cellGroup {
-    width: 9rem;
+    width: clamp(10.5rem, 16vw, 18rem);
 }
 
 .cellTicket {
@@ -69,6 +69,7 @@
 /* Закрытые поля выглядят текстом, но занимают то же место: при правке ничего не сдвигается */
 .students input[readonly] {
     background: transparent;
+    text-overflow: ellipsis;
 }
 
 .students tr[data-locked] .cellRemove > button {
@@ -145,7 +146,6 @@
 
     .students input[readonly] {
         padding-right: 0;
-        text-overflow: ellipsis;
     }
 
     .students .cellRemove {

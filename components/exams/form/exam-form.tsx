@@ -241,6 +241,7 @@ export function ExamForm({ initial, ticketSets, groups }: {
                     <div className="card">
                         <Select
                             label={t("home.examGroup")}
+                            search={{ placeholder: t("home.examGroupSearch"), empty: t("home.examGroupEmpty") }}
                             value={groupId}
                             options={[
                                 { value: "", label: t("home.examGroupNone") },
