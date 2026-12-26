@@ -460,6 +460,7 @@ export const uk = {
             name: "Назва групи",
             members: "Студенти групи {name}",
             otherFile: "Інший файл",
+            merge: "Об’єднати в одну групу",
             save: "Додати",
             delete: "Видалити групу",
             deleteTitle: "Видалити групу «{name}»?",

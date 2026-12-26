@@ -4,6 +4,9 @@ import { MAX_GROUP_STUDENTS, MAX_STUDENT_GROUP, findStudentRowError, normalizeEm
 
 export type GroupDraft = Omit<StudentGroup, "id">;
 
+/** По почте, а без неё по имени: так один человек не попадёт в группу дважды. */
+const memberKey = ({ name, email }: GroupStudent) => email || `name:${name}`;
+
 /**
  * Раскладывает участников по группам. Moodle пишет несколько групп через запятую: такой студент
  * попадёт в каждую. Кто без группы, те собраны под пустым названием, его спросит форма.
@@ -15,11 +18,21 @@ export function splitByGroup(rows: readonly Answer[]): GroupDraft[] {
         for (const key of names.length ? names : [""]) {
             const members = groups.get(key) ?? new Map<string, GroupStudent>();
             const student = { name, email: normalizeEmail(email) };
-            members.set(student.email || `name:${name}`, student);
+            members.set(memberKey(student), student);
             groups.set(key, members);
         }
     }
     return [...groups].map(([name, members]) => ({ name, students: [...members.values()] }));
+}
+
+/** Одна группа из нескольких: студенты по алфавиту, названия через запятую. Слишком длинное название введут вручную. */
+export function mergeGroups(groups: readonly GroupDraft[]): GroupDraft {
+    const name = groups.map(group => group.name.trim()).filter(Boolean).join(", ");
+    const members = new Map(groups.flatMap(group => group.students).map(student => [memberKey(student), student]));
+    return {
+        name: name.length <= MAX_STUDENT_GROUP ? name : "",
+        students: [...members.values()].sort((a, b) => a.name.localeCompare(b.name, "uk")),
+    };
 }
 
 /** Строки экзамена из группы. Билеты раздаются уже в форме. */

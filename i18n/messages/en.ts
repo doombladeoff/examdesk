@@ -447,6 +447,7 @@ export const en: Messages = {
             name: "Group name",
             members: "Students in {name}",
             otherFile: "Another file",
+            merge: "Merge into one group",
             save: "Add",
             delete: "Delete group",
             deleteTitle: "Delete the group “{name}”?",

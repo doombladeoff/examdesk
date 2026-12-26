@@ -457,6 +457,7 @@ export const ru: Messages = {
             name: "Название группы",
             members: "Студенты группы {name}",
             otherFile: "Другой файл",
+            merge: "Объединить в одну группу",
             save: "Добавить",
             delete: "Удалить группу",
             deleteTitle: "Удалить группу «{name}»?",

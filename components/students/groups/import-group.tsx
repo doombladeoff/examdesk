@@ -3,13 +3,14 @@
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
+import { Checkbox } from "@/components/ui/forms/checkbox";
 import { FileDrop } from "@/components/ui/forms/file-drop";
 import { FormError } from "@/components/ui/forms/form-error";
 import { Dialog, DialogActions } from "@/components/ui/overlay/dialog";
 import { useI18n } from "@/i18n/client";
 import { importGroups } from "@/lib/actions/groups";
 import { readAnswersFile } from "@/utils/answers/read-answers-file";
-import { areValidGroupStudents, isValidGroupName, splitByGroup, type GroupDraft } from "@/utils/groups/groups";
+import { areValidGroupStudents, isValidGroupName, mergeGroups, splitByGroup, type GroupDraft } from "@/utils/groups/groups";
 import { MAX_GROUPS_IMPORT, MAX_STUDENT_GROUP } from "@/utils/validation/exam-validation";
 import { GroupMembers } from "./group-members";
 import styles from "./groups.module.css";
@@ -44,7 +45,10 @@ function ImportForm({ onPending, onClose }: { onPending: (pending: boolean) => v
     const { t, plural } = useI18n();
     const id = useId();
     const input = useRef<HTMLInputElement>(null);
-    const [groups, setGroups] = useState<GroupDraft[] | null>(null);
+    const [found, setFound] = useState<GroupDraft[] | null>(null);
+    /** Все группы файла одной. Исходные остаются в found: галочку можно снять. */
+    const [merged, setMerged] = useState<GroupDraft | null>(null);
+    const groups = merged ? [merged] : found;
     const [dragging, setDragging] = useState(false);
     const [reading, setReading] = useState(false);
     const [error, setError] = useState<"file" | "name" | "save" | null>(null);
@@ -54,9 +58,10 @@ function ImportForm({ onPending, onClose }: { onPending: (pending: boolean) => v
         setError(null);
         setReading(true);
         try {
-            const found = splitByGroup(await readAnswersFile(file));
-            if (found.length > MAX_GROUPS_IMPORT || !found.every(group => areValidGroupStudents(group.students))) throw new Error("Unexpected list");
-            setGroups(found);
+            const next = splitByGroup(await readAnswersFile(file));
+            if (next.length > MAX_GROUPS_IMPORT || !next.every(group => areValidGroupStudents(group.students))) throw new Error("Unexpected list");
+            setFound(next);
+            setMerged(null);
         }
         catch { setError("file"); }
         finally { setReading(false); }
@@ -98,6 +103,11 @@ function ImportForm({ onPending, onClose }: { onPending: (pending: boolean) => v
     const names = groups?.map(group => group.name.trim()) ?? [];
     const isBadName = (name: string) => !isValidGroupName(name) || names.filter(item => item === name.trim()).length > 1;
 
+    const rename = (index: number, name: string) => {
+        if (merged) setMerged({ ...merged, name });
+        else setFound(found && found.map((item, i) => i === index ? { ...item, name } : item));
+    };
+
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         if (!groups) return;
@@ -129,6 +139,18 @@ function ImportForm({ onPending, onClose }: { onPending: (pending: boolean) => v
                     e.target.value = "";
                 }}
             />
+            {found && found.length > 1 && (
+                <Checkbox
+                    checked={merged !== null}
+                    disabled={locked}
+                    label={t("students.groups.merge")}
+                    showLabel
+                    onChange={(checked) => {
+                        setMerged(checked ? mergeGroups(found) : null);
+                        setError(null);
+                    }}
+                />
+            )}
             {groups
                 ? groups.map((group, i) => (
                         <div key={i} className={styles.draft}>
@@ -140,7 +162,7 @@ function ImportForm({ onPending, onClose }: { onPending: (pending: boolean) => v
                                 maxLength={MAX_STUDENT_GROUP}
                                 disabled={pending}
                                 aria-invalid={(error === "name" && isBadName(group.name)) || undefined}
-                                onChange={e => setGroups(groups.map((item, index) => index === i ? { ...item, name: e.target.value } : item))}
+                                onChange={e => rename(i, e.target.value)}
                             />
                             <span className={styles.count}>{plural("students.groups.countPlural", group.students.length)}</span>
                             <div className={styles.preview} tabIndex={0} role="region" aria-label={t("students.groups.members", { name: group.name })}>

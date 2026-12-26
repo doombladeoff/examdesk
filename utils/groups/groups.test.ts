@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { readAnswersFile } from "@/utils/answers/read-answers-file";
-import { areValidGroupStudents, groupToAnswers, resolveGroup, splitByGroup } from "./groups";
+import { areValidGroupStudents, groupToAnswers, mergeGroups, resolveGroup, splitByGroup } from "./groups";
 
 const row = (cells: string[]) => `<tr>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`;
 /** Так Moodle выгружает участников курса. */
@@ -41,6 +41,12 @@ it("puts a student into every group and drops repeats", () => {
         { name: "G2", students: [{ name: "A", email: "a@x.com" }] },
         { name: "", students: [{ name: "B", email: "b@x.com" }] },
     ]);
+});
+
+it("merges groups in alphabetical order without repeats", () => {
+    const [a, b, c] = ["Їжак", "Бук", "Іва"].map((name, i) => ({ name, email: `${i}@x.com` }));
+    expect(mergeGroups([{ name: "G1 ", students: [a, b] }, { name: "", students: [c] }, { name: "G2", students: [b] }])).toEqual({ name: "G1, G2", students: [b, c, a] });
+    expect(mergeGroups([{ name: "x".repeat(60), students: [a] }, { name: "y".repeat(60), students: [b] }]).name).toBe("");
 });
 
 it("turns a group into exam rows", () => {
