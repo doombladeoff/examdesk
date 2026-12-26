@@ -21,7 +21,7 @@
 }
 
 .drop[data-compact] {
-    min-height: 16rem;
+    min-height: clamp(16rem, 44vh, 24rem);
     padding-block: 1.5rem;
 }
 

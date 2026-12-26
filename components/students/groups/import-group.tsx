@@ -27,6 +27,7 @@ export function ImportGroup() {
                 {t("students.groups.import")}
             </Button>
             <Dialog
+                wide
                 open={open}
                 onClose={() => setOpen(false)}
                 pending={pending}

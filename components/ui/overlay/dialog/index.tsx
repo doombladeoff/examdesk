@@ -14,6 +14,8 @@ type Props = {
     title: string;
     description?: ReactNode;
     tone?: "danger" | "warning";
+    /** Широкое окно: для списков и таблиц. */
+    wide?: boolean;
     /** Пока идёт запрос, окно нельзя закрыть (Escape, фон, крестик). */
     pending?: boolean;
     children: ReactNode;
@@ -30,6 +32,7 @@ export function Dialog({
     title,
     description,
     tone,
+    wide = false,
     pending = false,
     children,
 }: Props) {
@@ -53,7 +56,7 @@ export function Dialog({
     return (
         <dialog
             ref={ref}
-            className={styles.dialog}
+            className={cn(styles.dialog, wide && styles.wide)}
             aria-labelledby={titleId}
             onCancel={e => pending && e.preventDefault()}
             onClose={onClose}

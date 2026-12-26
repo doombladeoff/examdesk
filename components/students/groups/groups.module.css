@@ -118,9 +118,11 @@
 }
 
 .preview {
-    max-height: 16rem;
-    padding: 1rem;
+    max-height: max(12rem, 100dvh - 26rem);
+    padding: 1.25rem;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
     border-radius: var(--radius-md);
     background: var(--tint);
 }
