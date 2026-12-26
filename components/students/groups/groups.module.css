@@ -70,22 +70,36 @@
 }
 
 .group details > .members {
-    padding: 0.25rem 1.25rem 1.25rem 3.125rem;
+    padding: 0 1.25rem 1rem;
 }
 
 /* ---------- Участники ---------- */
 
 .members {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
-    gap: 0.75rem 1.5rem;
+    /* Номера идут сверху вниз по колонке, как в журнале */
+    columns: 16rem;
+    column-gap: 1.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
+    counter-reset: member;
 }
 
 .members li {
-    min-width: 0;
+    position: relative;
+    padding: 0.375rem 0 0.375rem 2.5rem;
+    break-inside: avoid;
+    counter-increment: member;
+}
+
+.members li::before {
+    content: counter(member);
+    position: absolute;
+    left: 0;
+    width: 1.75rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
 }
 
 .memberName,
@@ -119,7 +133,7 @@
 
 .preview {
     max-height: max(12rem, 100dvh - 26rem);
-    padding: 1.25rem;
+    padding: 0.875rem 1.25rem 0.875rem 0.75rem;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--border-strong) transparent;
