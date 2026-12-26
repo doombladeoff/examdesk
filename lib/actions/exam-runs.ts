@@ -3,7 +3,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/auth/guards";
-import { HIDDEN_RUN, RUNS_COLLECTION } from "@/lib/exams/exam-runs";
+import { HIDDEN_RUN, RUNS_COLLECTION, RUNS_PAGE_SIZE } from "@/lib/exams/exam-runs";
 import { listFinishedExams } from "@/lib/exams/exams";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { deleteByQuery } from "@/lib/firebase/batch";
@@ -28,10 +28,11 @@ async function removeRun(id: string) {
     });
 }
 
-export async function deleteExamRun(id: string) {
+/** Удаляет выбранные записи: не больше страницы за раз. */
+export async function deleteExamRuns(ids: string[]) {
     await assertAdmin();
-    if (!isExamId(id)) throw new Error("Invalid request");
-    await removeRun(id);
+    if (!Array.isArray(ids) || !ids.length || ids.length > RUNS_PAGE_SIZE || !ids.every(isExamId)) throw new Error("Invalid request");
+    await Promise.all([...new Set(ids)].map(removeRun));
     revalidatePath("/");
 }
 

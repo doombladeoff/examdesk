@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/actions/button";
 import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
 import { useEffect, useId, useState, useTransition } from "react";
-import { Activity, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock3, CloudOff, Hourglass, Trash2, UserRound } from "lucide-react";
+import { Activity, ChevronDown, ClipboardList, Clock3, CloudOff, Hourglass, Trash2, UserRound } from "lucide-react";
+import { Pagination } from "@/components/ui/data/pagination";
 import { Dialog, DialogActions } from "@/components/ui/overlay/dialog";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { FormError } from "@/components/ui/forms/form-error";
@@ -165,34 +166,9 @@ export function LeaveEventsList() {
                         </tbody>
                     </table>
                 </div>
-                {pages > 1 && (
-                    <nav className={styles.pagination} aria-label={t("shell.alerts.pagination")}>
-                        <Button
-                            type="button"
-                            variant="default"
-                            disabled={currentPage === 1}
-                            onClick={() => setPage(currentPage - 1)}
-                            aria-label={t("shell.alerts.previous")}
-                        >
-                            <ChevronLeft size={16} aria-hidden />
-                        </Button>
-                        <span aria-live="polite">
-                            {currentPage}
-                            {" "}
-                            /
-                            {pages}
-                        </span>
-                        <Button
-                            type="button"
-                            variant="default"
-                            disabled={currentPage === pages}
-                            onClick={() => setPage(currentPage + 1)}
-                            aria-label={t("shell.alerts.next")}
-                        >
-                            <ChevronRight size={16} aria-hidden />
-                        </Button>
-                    </nav>
-                )}
+                <div className={styles.pagination}>
+                    <Pagination page={currentPage} pages={pages} label={t("shell.alerts.pagination")} onChange={setPage} />
+                </div>
             </div>
             <Dialog
                 open={confirmOpen}

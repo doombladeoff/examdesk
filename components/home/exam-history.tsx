@@ -1,26 +1,49 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
+import { ActionBar } from "@/components/ui/actions/action-bar";
 import { Button } from "@/components/ui/actions/button";
 import { Avatar } from "@/components/ui/data/avatar";
 import { LocalTime } from "@/components/ui/data/local-time";
+import { Pagination } from "@/components/ui/data/pagination";
+import { Checkbox } from "@/components/ui/forms/checkbox";
 import { ConfirmAction } from "@/components/ui/overlay/confirm-action";
 import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
-import { clearExamRuns, deleteExamRun } from "@/lib/actions/exam-runs";
+import { clearExamRuns, deleteExamRuns } from "@/lib/actions/exam-runs";
 import type { ExamRun } from "@/types/exam-run";
 import { formatDuration } from "@/utils/date/date";
 import { HomeSection } from "./home-section";
 import styles from "./exam-history.module.css";
 
-const VISIBLE = 8;
+type Props = {
+    runs: ExamRun[];
+    page: number;
+    pages: number;
+};
 
-/** Проведённые экзамены: когда, как долго и кто проводил. */
-export function ExamHistory({ runs }: { runs: ExamRun[] }) {
+/** Проведённые экзамены: когда, как долго и кто проводил. Записи можно удалить выборочно или все сразу. */
+export function ExamHistory({ runs, page, pages }: Props) {
     const { t } = useI18n();
-    const [all, setAll] = useState(false);
-    const shown = all ? runs : runs.slice(0, VISIBLE);
+    const router = useRouter();
+    const [loading, startLoading] = useTransition();
+    const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+    // Удалённые записи и записи другой страницы сами выпадают из выбора
+    const chosen = runs.filter(run => selected.has(run.id));
+
+    const toggle = (id: string, checked: boolean) => setSelected((prev) => {
+        const next = new Set(prev);
+        if (checked) next.add(id);
+        else next.delete(id);
+        return next;
+    });
+    const clear = () => setSelected(new Set());
+    const openPage = (next: number) => {
+        clear();
+        startLoading(() => router.push(next === 1 ? "/" : `/?page=${next}`, { scroll: false }));
+    };
 
     return (
         <HomeSection
@@ -40,12 +63,20 @@ export function ExamHistory({ runs }: { runs: ExamRun[] }) {
                 />
             )}
         >
-            <div className={styles.panel}>
+            <div className={styles.panel} aria-busy={loading}>
                 {runs.length
                     ? (
                             <table className={styles.table}>
                                 <thead>
                                     <tr>
+                                        <th scope="col" className={styles.select}>
+                                            <Checkbox
+                                                checked={chosen.length === runs.length}
+                                                indeterminate={chosen.length > 0 && chosen.length < runs.length}
+                                                onChange={checked => setSelected(new Set(checked ? runs.map(run => run.id) : []))}
+                                                label={t("home.history.selectPage")}
+                                            />
+                                        </th>
                                         <th scope="col">{t("home.examTitle")}</th>
                                         <th scope="col">{t("home.history.date")}</th>
                                         <th scope="col">{t("home.examDuration")}</th>
@@ -54,22 +85,45 @@ export function ExamHistory({ runs }: { runs: ExamRun[] }) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {shown.map(run => <Row key={run.id} run={run} />)}
+                                    {runs.map(run => (
+                                        <Row key={run.id} run={run} selected={selected.has(run.id)} onToggle={checked => toggle(run.id, checked)} />
+                                    ))}
                                 </tbody>
                             </table>
                         )
                     : <Typography type="body" color="muted" className={styles.empty}>{t("home.history.empty")}</Typography>}
-                {shown.length < runs.length && (
-                    <Button type="button" variant="ghost" className={styles.more} onClick={() => setAll(true)}>
-                        {t("home.history.showAll", { n: runs.length })}
-                    </Button>
-                )}
             </div>
+            <Pagination page={page} pages={pages} label={t("home.history.pages")} disabled={loading} onChange={openPage} />
+            {chosen.length > 0 && (
+                <>
+                    {/* Место под плавающую панель: она не закрывает последние строки */}
+                    <div className={styles.barSpace} />
+                    <ActionBar label={t("home.history.barLabel")} info={t("home.history.selected", { n: chosen.length })}>
+                        <Button variant="secondary" onClick={clear}>{t("home.history.unselect")}</Button>
+                        <ConfirmAction
+                            icon={Trash2}
+                            danger
+                            showLabel
+                            label={t("home.history.deleteSelected")}
+                            title={t("home.history.deleteSelectedTitle", { n: chosen.length })}
+                            description={t("home.history.deleteSelectedText")}
+                            error={t("home.history.deleteError")}
+                            action={() => deleteExamRuns(chosen.map(run => run.id))}
+                        />
+                    </ActionBar>
+                </>
+            )}
         </HomeSection>
     );
 }
 
-function Row({ run: { id, name, startedAt, finishedAt, startedBy, finishedBy, students } }: { run: ExamRun }) {
+type RowProps = {
+    run: ExamRun;
+    selected: boolean;
+    onToggle: (checked: boolean) => void;
+};
+
+function Row({ run: { id, name, startedAt, finishedAt, startedBy, finishedBy, students }, selected, onToggle }: RowProps) {
     const { t, plural, locale } = useI18n();
     const duration = startedAt ? Date.parse(finishedAt) - Date.parse(startedAt) : 0;
     const conductor = startedBy ?? finishedBy;
@@ -77,7 +131,10 @@ function Row({ run: { id, name, startedAt, finishedAt, startedBy, finishedBy, st
     const finisher = startedBy && finishedBy && startedBy.uid !== finishedBy.uid ? finishedBy : null;
 
     return (
-        <tr>
+        <tr data-selected={selected || undefined}>
+            <td className={styles.select}>
+                <Checkbox checked={selected} onChange={onToggle} label={t("home.history.select", { name })} />
+            </td>
             <td className={styles.exam}>
                 <span className={styles.name}>{name}</span>
                 {students !== null && <span className={styles.sub}>{plural("home.studentsPlural", students)}</span>}
@@ -106,7 +163,7 @@ function Row({ run: { id, name, startedAt, finishedAt, startedBy, finishedBy, st
                     title={t("home.history.deleteTitle")}
                     description={t("home.history.deleteText", { name })}
                     error={t("home.history.deleteError")}
-                    action={() => deleteExamRun(id)}
+                    action={() => deleteExamRuns([id])}
                 />
             </td>
         </tr>

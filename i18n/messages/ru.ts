@@ -3,6 +3,8 @@ import type { Messages } from "../types";
 /** Русский: исходные тексты приложения без изменений. */
 export const ru: Messages = {
     common: {
+        previousPage: "Предыдущая страница",
+        nextPage: "Следующая страница",
         loading: "Загрузка…",
         close: "Закрыть",
         closeMessage: "Закрыть сообщение",
@@ -57,8 +59,6 @@ export const ru: Messages = {
         },
         alerts: {
             pagination: "Страницы журнала",
-            previous: "Предыдущая страница",
-            next: "Следующая страница",
             collapse: "Свернуть",
             expand: "Развернуть",
             student: "Студент",
@@ -218,8 +218,16 @@ export const ru: Messages = {
             finishedBy: "Завершение: {name}",
             unknown: "Не записано",
             empty: "Проведённых экзаменов пока нет.",
-            showAll: "Показать все ({n})",
-            clear: "Очистить",
+            clear: "Удалить все",
+            selectPage: "Выбрать все на странице",
+            select: "Выбрать запись «{name}»",
+            selected: "Выбрано: {n}",
+            unselect: "Снять выбор",
+            barLabel: "Действия с выбранными записями",
+            deleteSelected: "Удалить выбранные",
+            deleteSelectedTitle: "Удалить выбранные записи ({n})?",
+            deleteSelectedText: "Записи будут удалены навсегда. Сами экзамены останутся.",
+            pages: "Страницы истории",
             clearTitle: "Очистить историю проведения?",
             clearText: "Все записи будут удалены навсегда. Сами экзамены, студенты и билеты останутся.",
             delete: "Удалить запись",

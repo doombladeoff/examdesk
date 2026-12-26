@@ -2,6 +2,8 @@ import type { Messages } from "../types";
 
 export const en: Messages = {
     common: {
+        previousPage: "Previous page",
+        nextPage: "Next page",
         loading: "Loading…",
         close: "Close",
         closeMessage: "Dismiss message",
@@ -56,8 +58,6 @@ export const en: Messages = {
         },
         alerts: {
             pagination: "Log pages",
-            previous: "Previous page",
-            next: "Next page",
             collapse: "Collapse",
             expand: "Expand",
             student: "Student",
@@ -216,8 +216,16 @@ export const en: Messages = {
             finishedBy: "Finished by {name}",
             unknown: "Not recorded",
             empty: "No exams have been held yet.",
-            showAll: "Show all ({n})",
-            clear: "Clear",
+            clear: "Delete all",
+            selectPage: "Select all on this page",
+            select: "Select the record “{name}”",
+            selected: "Selected: {n}",
+            unselect: "Clear selection",
+            barLabel: "Actions for selected records",
+            deleteSelected: "Delete selected",
+            deleteSelectedTitle: "Delete the selected records ({n})?",
+            deleteSelectedText: "The records will be permanently deleted. The exams themselves will stay.",
+            pages: "History pages",
             clearTitle: "Clear the exam history?",
             clearText: "All records will be permanently deleted. The exams, students and tickets will stay.",
             delete: "Delete record",

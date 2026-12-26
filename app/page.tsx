@@ -9,7 +9,7 @@ import { getSession, verifiedEmail } from "@/lib/auth/session";
 import { getOwnStudent } from "@/lib/students/students";
 
 type Props = {
-    searchParams: Promise<{ error?: string }>;
+    searchParams: Promise<{ error?: string; page?: string }>;
 };
 
 export default function Home({ searchParams }: Props) {
@@ -21,14 +21,14 @@ export default function Home({ searchParams }: Props) {
 }
 
 async function HomeContent({ searchParams }: Props) {
-    const { error } = await searchParams;
+    const { error, page } = await searchParams;
     const session = await getSession();
     if (!session) redirect("/login");
 
     return (
         <>
             <RouteError code={error} />
-            {session.isAdmin ? <AdminHome /> : <StudentCabinet session={session} />}
+            {session.isAdmin ? <AdminHome page={Number(page)} /> : <StudentCabinet session={session} />}
         </>
     );
 }

@@ -8,8 +8,7 @@ import { toDate } from "@/utils/date/date";
 export const RUNS_COLLECTION = "examRuns";
 /** Вместо id проведения в экзамене, запись о котором убрали из истории. */
 export const HIDDEN_RUN = "hidden";
-/** Столько последних проведений читает главная. */
-const HISTORY_LIMIT = 50;
+export const RUNS_PAGE_SIZE = 12;
 
 type Admin = { uid: string; name?: string; email?: string };
 
@@ -71,26 +70,23 @@ function readPerson(value: unknown): RunPerson | null {
     return { uid, name: typeof name === "string" ? name : "", email: typeof email === "string" ? email : "" };
 }
 
-/** Завершённые проведения, новые сверху. */
-export async function listExamRuns(): Promise<ExamRun[]> {
-    const [snap, finished] = await Promise.all([
-        runs().orderBy("startedAt", "desc").limit(HISTORY_LIMIT).get(),
-        listFinishedExams(),
-    ]);
-    const recorded = snap.docs.flatMap((doc): ExamRun[] => {
-        const data = doc.data();
-        const finishedAt = toDate(data.finishedAt)?.toISOString();
-        if (!finishedAt) return [];
-        return [{
-            id: doc.id,
-            name: typeof data.name === "string" ? data.name : "",
-            startedAt: toDate(data.startedAt)?.toISOString() ?? null,
-            finishedAt,
-            startedBy: readPerson(data.startedBy),
-            finishedBy: readPerson(data.finishedBy),
-            students: typeof data.students === "number" ? data.students : null,
-        }];
-    });
+function toRun(id: string, data: DocumentData): ExamRun {
+    return {
+        id,
+        name: typeof data.name === "string" ? data.name : "",
+        startedAt: toDate(data.startedAt)?.toISOString() ?? null,
+        finishedAt: toDate(data.finishedAt)!.toISOString(),
+        startedBy: readPerson(data.startedBy),
+        finishedBy: readPerson(data.finishedBy),
+        students: typeof data.students === "number" ? data.students : null,
+    };
+}
+
+/** Страница завершённых проведений, новые сверху. Несуществующая страница заменяется ближайшей. */
+export async function listExamRuns(requestedPage: number): Promise<{ runs: ExamRun[]; page: number; pages: number }> {
+    // Сравнение с датой отсеивает идущие проведения: у них finishedAt равен null
+    const recorded = runs().where("finishedAt", ">", new Date(0)).orderBy("finishedAt", "desc");
+    const [count, finished] = await Promise.all([recorded.count().get(), listFinishedExams()]);
     // Экзамены, завершённые до появления истории: время взято из самого экзамена
     const earlier = finished.filter(exam => !exam.runId).map((exam): ExamRun => ({
         id: exam.id,
@@ -101,7 +97,14 @@ export async function listExamRuns(): Promise<ExamRun[]> {
         finishedBy: null,
         students: null,
     }));
-    return [...recorded, ...earlier]
-        .sort((a, b) => b.finishedAt.localeCompare(a.finishedAt))
-        .slice(0, HISTORY_LIMIT);
+
+    const pages = Math.max(1, Math.ceil((count.data().count + earlier.length) / RUNS_PAGE_SIZE));
+    const page = Math.min(Math.max(1, Math.trunc(requestedPage) || 1), pages);
+    const start = (page - 1) * RUNS_PAGE_SIZE;
+    // Записи из экзаменов могут сдвинуть остальные не больше чем на своё количество: читаем с этим запасом
+    const offset = Math.max(0, start - earlier.length);
+    const snap = await recorded.offset(offset).limit(start + RUNS_PAGE_SIZE - offset).get();
+    const merged = [...snap.docs.map(doc => toRun(doc.id, doc.data())), ...earlier]
+        .sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
+    return { runs: merged.slice(start - offset, start - offset + RUNS_PAGE_SIZE), page, pages };
 }

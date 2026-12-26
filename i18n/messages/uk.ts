@@ -5,6 +5,8 @@
  */
 export const uk = {
     common: {
+        previousPage: "Попередня сторінка",
+        nextPage: "Наступна сторінка",
         loading: "Завантаження…",
         close: "Закрити",
         closeMessage: "Закрити повідомлення",
@@ -59,8 +61,6 @@ export const uk = {
         },
         alerts: {
             pagination: "Сторінки журналу",
-            previous: "Попередня сторінка",
-            next: "Наступна сторінка",
             collapse: "Згорнути",
             expand: "Розгорнути",
             student: "Студент",
@@ -220,8 +220,16 @@ export const uk = {
             finishedBy: "Завершення: {name}",
             unknown: "Не записано",
             empty: "Проведених іспитів поки немає.",
-            showAll: "Показати всі ({n})",
-            clear: "Очистити",
+            clear: "Видалити все",
+            selectPage: "Вибрати всі на сторінці",
+            select: "Вибрати запис «{name}»",
+            selected: "Вибрано: {n}",
+            unselect: "Зняти вибір",
+            barLabel: "Дії з вибраними записами",
+            deleteSelected: "Видалити вибрані",
+            deleteSelectedTitle: "Видалити вибрані записи ({n})?",
+            deleteSelectedText: "Записи буде видалено назавжди. Самі іспити залишаться.",
+            pages: "Сторінки історії",
             clearTitle: "Очистити історію проведення?",
             clearText: "Усі записи буде видалено назавжди. Самі іспити, студенти та квитки залишаться.",
             delete: "Видалити запис",

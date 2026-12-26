@@ -12,8 +12,8 @@ import { HomeSection } from "./home-section";
 import styles from "./admin-home.module.css";
 
 /** Главная администратора: что идёт прямо сейчас, переход в разделы и прошедшие экзамены. */
-export async function AdminHome() {
-    const [{ t }, exams, runs] = await Promise.all([getTranslator(), listExams(), listExamRuns()]);
+export async function AdminHome({ page }: { page: number }) {
+    const [{ t }, exams, history] = await Promise.all([getTranslator(), listExams(), listExamRuns(page)]);
     const running = exams.filter(exam => exam.active);
     const sections = [
         { href: "/exam", icon: ClipboardList, title: t("home.exams"), hint: t("home.examPageHint") },
@@ -59,7 +59,7 @@ export async function AdminHome() {
             </HomeSection>
 
             <Messages ns={["home"]}>
-                <ExamHistory runs={runs} />
+                <ExamHistory {...history} />
             </Messages>
         </PageStack>
     );

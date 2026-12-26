@@ -42,7 +42,7 @@ vi.mock("@/lib/firebase/admin-db", () => {
     };
 });
 
-import { clearExamRuns, deleteExamRun } from "./exam-runs";
+import { clearExamRuns, deleteExamRuns } from "./exam-runs";
 
 beforeEach(() => {
     state.admin = true;
@@ -56,14 +56,23 @@ beforeEach(() => {
 });
 
 it("deletes one finished run and never a running one", async () => {
-    await deleteExamRun("done");
+    await deleteExamRuns(["done"]);
     expect([...store.examRuns.keys()]).toEqual(["other", "running"]);
-    await expect(deleteExamRun("running")).rejects.toThrow("running");
+    await expect(deleteExamRuns(["running"])).rejects.toThrow("running");
     expect(store.examRuns.has("running")).toBe(true);
 });
 
+it("deletes several selected runs and rejects a wrong list", async () => {
+    await deleteExamRuns(["done", "other", "old", "done"]);
+    expect([...store.examRuns.keys()]).toEqual(["running"]);
+    expect(store.exam.get("old")).toMatchObject({ runId: "hidden" });
+    await expect(deleteExamRuns([])).rejects.toThrow("Invalid");
+    await expect(deleteExamRuns(["a/b"])).rejects.toThrow("Invalid");
+    await expect(deleteExamRuns(Array.from({ length: 13 }, (_, i) => `id${i}`))).rejects.toThrow("Invalid");
+});
+
 it("hides a run stored in the exam itself and keeps the exam", async () => {
-    await deleteExamRun("old");
+    await deleteExamRuns(["old"]);
     expect(store.exam.get("old")).toEqual({ name: "Math", finishedAt: "2026-12-25", runId: "hidden" });
 });
 
@@ -76,7 +85,7 @@ it("clears the history but keeps exams and the running one", async () => {
 
 it("works only for administrators", async () => {
     state.admin = false;
-    await expect(deleteExamRun("done")).rejects.toThrow("Unauthorized");
+    await expect(deleteExamRuns(["done"])).rejects.toThrow("Unauthorized");
     await expect(clearExamRuns()).rejects.toThrow("Unauthorized");
     expect(store.examRuns.size).toBe(3);
 });
