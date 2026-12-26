@@ -15,6 +15,7 @@ import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
 import { clearExamRuns, deleteExamRuns } from "@/lib/actions/exam-runs";
 import type { ExamRun } from "@/types/exam-run";
+import { MAX_RUNS_DELETE } from "@/utils/validation/exam-validation";
 import { formatDuration } from "@/utils/date/date";
 import styles from "./exam-history.module.css";
 
@@ -31,18 +32,27 @@ export function ExamHistory({ runs, page, pages, pageSize }: Props) {
     const router = useRouter();
     const [loading, startLoading] = useTransition();
     const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-    // Удалённые записи и записи другой страницы сами выпадают из выбора
-    const chosen = runs.filter(run => selected.has(run.id));
+    // Выбор общий для всех страниц: здесь только его часть на открытой
+    const chosenHere = runs.filter(run => selected.has(run.id)).length;
+    const chosenElsewhere = selected.size - chosenHere;
 
-    const toggle = (id: string, checked: boolean) => setSelected((prev) => {
+    const toggle = (ids: string[], checked: boolean) => setSelected((prev) => {
         const next = new Set(prev);
-        if (checked) next.add(id);
-        else next.delete(id);
+        for (const id of ids) {
+            if (checked) next.add(id);
+            else next.delete(id);
+        }
         return next;
     });
     const clear = () => setSelected(new Set());
+    const remove = async (ids: string[]) => {
+        for (let i = 0; i < ids.length; i += MAX_RUNS_DELETE) {
+            const part = ids.slice(i, i + MAX_RUNS_DELETE);
+            await deleteExamRuns(part);
+            toggle(part, false);
+        }
+    };
     const openPage = (next: number) => {
-        clear();
         startLoading(() => router.push(next === 1 ? "/" : `/?page=${next}`, { scroll: false }));
     };
 
@@ -60,7 +70,10 @@ export function ExamHistory({ runs, page, pages, pageSize }: Props) {
                     title={t("home.history.clearTitle")}
                     description={t("home.history.clearText")}
                     error={t("home.history.deleteError")}
-                    action={clearExamRuns}
+                    action={async () => {
+                        await clearExamRuns();
+                        clear();
+                    }}
                 />
             )}
         >
@@ -73,9 +86,9 @@ export function ExamHistory({ runs, page, pages, pageSize }: Props) {
                                     <tr>
                                         <th scope="col" className={styles.select}>
                                             <Checkbox
-                                                checked={chosen.length === runs.length}
-                                                indeterminate={chosen.length > 0 && chosen.length < runs.length}
-                                                onChange={checked => setSelected(new Set(checked ? runs.map(run => run.id) : []))}
+                                                checked={chosenHere === runs.length}
+                                                indeterminate={chosenHere > 0 && chosenHere < runs.length}
+                                                onChange={checked => toggle(runs.map(run => run.id), checked)}
                                                 label={t("home.history.selectPage")}
                                             />
                                         </th>
@@ -88,7 +101,13 @@ export function ExamHistory({ runs, page, pages, pageSize }: Props) {
                                 </thead>
                                 <tbody>
                                     {runs.map(run => (
-                                        <Row key={run.id} run={run} selected={selected.has(run.id)} onToggle={checked => toggle(run.id, checked)} />
+                                        <Row
+                                            key={run.id}
+                                            run={run}
+                                            selected={selected.has(run.id)}
+                                            onToggle={checked => toggle([run.id], checked)}
+                                            onRemove={() => remove([run.id])}
+                                        />
                                     ))}
                                 </tbody>
                             </table>
@@ -96,21 +115,29 @@ export function ExamHistory({ runs, page, pages, pageSize }: Props) {
                     : <Typography type="body" color="muted" className={styles.empty}>{t("home.history.empty")}</Typography>}
             </div>
             <Pagination page={page} pages={pages} label={t("home.history.pages")} disabled={loading} onChange={openPage} />
-            {chosen.length > 0 && (
+            {selected.size > 0 && (
                 <>
                     {/* Место под плавающую панель: она не закрывает последние строки */}
                     <div className={styles.barSpace} />
-                    <ActionBar label={t("home.history.barLabel")} info={t("home.history.selected", { n: chosen.length })}>
+                    <ActionBar
+                        label={t("home.history.barLabel")}
+                        info={(
+                            <span>
+                                {t("home.history.selected", { n: selected.size })}
+                                {chosenElsewhere > 0 && <span className={styles.elsewhere}>{` · ${t("home.history.selectedElsewhere", { n: chosenElsewhere })}`}</span>}
+                            </span>
+                        )}
+                    >
                         <Button variant="secondary" onClick={clear}>{t("home.history.unselect")}</Button>
                         <ConfirmAction
                             icon={Trash2}
                             danger
                             showLabel
                             label={t("home.history.deleteSelected")}
-                            title={t("home.history.deleteSelectedTitle", { n: chosen.length })}
+                            title={t("home.history.deleteSelectedTitle", { n: selected.size })}
                             description={t("home.history.deleteSelectedText")}
                             error={t("home.history.deleteError")}
-                            action={() => deleteExamRuns(chosen.map(run => run.id))}
+                            action={() => remove([...selected])}
                         />
                     </ActionBar>
                 </>
@@ -123,9 +150,10 @@ type RowProps = {
     run: ExamRun;
     selected: boolean;
     onToggle: (checked: boolean) => void;
+    onRemove: () => Promise<void>;
 };
 
-function Row({ run: { id, name, startedAt, finishedAt, startedBy, finishedBy, students }, selected, onToggle }: RowProps) {
+function Row({ run: { name, startedAt, finishedAt, startedBy, finishedBy, students }, selected, onToggle, onRemove }: RowProps) {
     const { t, plural, locale } = useI18n();
     const duration = startedAt ? Date.parse(finishedAt) - Date.parse(startedAt) : 0;
     const conductor = startedBy ?? finishedBy;
@@ -165,7 +193,7 @@ function Row({ run: { id, name, startedAt, finishedAt, startedBy, finishedBy, st
                     title={t("home.history.deleteTitle")}
                     description={t("home.history.deleteText", { name })}
                     error={t("home.history.deleteError")}
-                    action={() => deleteExamRuns([id])}
+                    action={onRemove}
                 />
             </td>
         </tr>

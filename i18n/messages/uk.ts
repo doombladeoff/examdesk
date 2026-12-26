@@ -224,6 +224,7 @@ export const uk = {
             selectPage: "Вибрати всі на сторінці",
             select: "Вибрати запис «{name}»",
             selected: "Вибрано: {n}",
+            selectedElsewhere: "на інших сторінках: {n}",
             unselect: "Зняти вибір",
             barLabel: "Дії з вибраними записами",
             deleteSelected: "Видалити вибрані",

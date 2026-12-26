@@ -118,6 +118,11 @@ td.duration {
     background: var(--tint);
 }
 
+.elsewhere {
+    color: var(--muted);
+    font-weight: 500;
+}
+
 .barSpace {
     height: 5rem;
 }

@@ -222,6 +222,7 @@ export const ru: Messages = {
             selectPage: "Выбрать все на странице",
             select: "Выбрать запись «{name}»",
             selected: "Выбрано: {n}",
+            selectedElsewhere: "на других страницах: {n}",
             unselect: "Снять выбор",
             barLabel: "Действия с выбранными записями",
             deleteSelected: "Удалить выбранные",

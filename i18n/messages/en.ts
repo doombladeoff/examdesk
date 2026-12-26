@@ -220,6 +220,7 @@ export const en: Messages = {
             selectPage: "Select all on this page",
             select: "Select the record “{name}”",
             selected: "Selected: {n}",
+            selectedElsewhere: "on other pages: {n}",
             unselect: "Clear selection",
             barLabel: "Actions for selected records",
             deleteSelected: "Delete selected",

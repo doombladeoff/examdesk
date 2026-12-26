@@ -10,6 +10,8 @@ const MAX_STUDENT_NAME = 200;
 const EMAIL = /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/;
 const MAX_LINK = 2048;
 export const MAX_TICKET_SETS_DELETE = 1000;
+/** Записей истории в одном запросе на удаление. Больший выбор форма отправляет частями. */
+export const MAX_RUNS_DELETE = 60;
 const DOC_ID = /^[a-zA-Z0-9_-]{1,128}$/;
 
 export function normalizeEmail(value: unknown) {

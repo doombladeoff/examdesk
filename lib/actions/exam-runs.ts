@@ -3,11 +3,11 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/auth/guards";
-import { HIDDEN_RUN, RUNS_COLLECTION, RUNS_PAGE_SIZE } from "@/lib/exams/exam-runs";
+import { HIDDEN_RUN, RUNS_COLLECTION } from "@/lib/exams/exam-runs";
 import { listFinishedExams } from "@/lib/exams/exams";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { deleteByQuery } from "@/lib/firebase/batch";
-import { isExamId } from "@/utils/validation/exam-validation";
+import { MAX_RUNS_DELETE, isExamId } from "@/utils/validation/exam-validation";
 
 /**
  * Удаляет одно завершённое проведение. Записи до появления истории хранятся только
@@ -28,10 +28,10 @@ async function removeRun(id: string) {
     });
 }
 
-/** Удаляет выбранные записи: не больше страницы за раз. */
+/** Удаляет выбранные записи, в том числе с разных страниц. */
 export async function deleteExamRuns(ids: string[]) {
     await assertAdmin();
-    if (!Array.isArray(ids) || !ids.length || ids.length > RUNS_PAGE_SIZE || !ids.every(isExamId)) throw new Error("Invalid request");
+    if (!Array.isArray(ids) || !ids.length || ids.length > MAX_RUNS_DELETE || !ids.every(isExamId)) throw new Error("Invalid request");
     await Promise.all([...new Set(ids)].map(removeRun));
     revalidatePath("/");
 }

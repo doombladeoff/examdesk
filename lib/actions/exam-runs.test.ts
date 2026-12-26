@@ -68,7 +68,7 @@ it("deletes several selected runs and rejects a wrong list", async () => {
     expect(store.exam.get("old")).toMatchObject({ runId: "hidden" });
     await expect(deleteExamRuns([])).rejects.toThrow("Invalid");
     await expect(deleteExamRuns(["a/b"])).rejects.toThrow("Invalid");
-    await expect(deleteExamRuns(Array.from({ length: 13 }, (_, i) => `id${i}`))).rejects.toThrow("Invalid");
+    await expect(deleteExamRuns(Array.from({ length: 61 }, (_, i) => `id${i}`))).rejects.toThrow("Invalid");
 });
 
 it("hides a run stored in the exam itself and keeps the exam", async () => {
