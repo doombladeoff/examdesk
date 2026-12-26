@@ -364,6 +364,27 @@
             box-shadow 0.2s;
     }
 
+    /*
+     * Обычная капсула переходит из прямой сразу в полукруг, и на стыке виден излом.
+     * Здесь закругление начинается раньше и нарастает плавно. Круглые кнопки со значком не меняются.
+     */
+    @supports (corner-shape: superellipse(1.15)) {
+        .btn:not(.btn-icon) {
+            --cap: 1.5rem; /* 0.6 высоты кнопки */
+
+            border-radius: var(--cap) / 50%;
+            corner-shape: superellipse(1.15);
+        }
+
+        .btn-sm:not(.btn-icon) {
+            --cap: 1.2rem;
+        }
+
+        .btn-lg:not(.btn-icon) {
+            --cap: 1.95rem;
+        }
+    }
+
     .btn:active:not(:disabled, [aria-disabled="true"]) {
         /* Только цвет: от масштаба и прозрачности текст перерисовывается со сдвигом */
         box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 14%, transparent);
