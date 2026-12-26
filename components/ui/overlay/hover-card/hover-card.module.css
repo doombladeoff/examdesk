@@ -67,23 +67,20 @@
     box-shadow: var(--shadow-lg);
     color: var(--ink);
     font-size: var(--text-md);
-    transform: scale(0.96);
+    /* Без масштаба: после него браузер заново выравнивает буквы по пикселям, и текст дёргается */
     opacity: 0;
     transition:
         opacity 0.15s,
-        transform 0.25s var(--ease-spring-snappy),
-        overlay 0.25s allow-discrete,
-        display 0.25s allow-discrete;
+        overlay 0.15s allow-discrete,
+        display 0.15s allow-discrete;
 }
 
 .card:popover-open {
-    transform: none;
     opacity: 1;
 }
 
 @starting-style {
     .card:popover-open {
-        transform: scale(0.96);
         opacity: 0;
     }
 }
@@ -102,10 +99,5 @@
 @media (prefers-reduced-motion: reduce) {
     .trigger {
         transition: none;
-    }
-
-    .card,
-    .card:popover-open {
-        transform: none;
     }
 }

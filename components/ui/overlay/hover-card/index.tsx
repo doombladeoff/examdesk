@@ -52,9 +52,10 @@ export function HoverCard({ trigger, title, className, children }: Props) {
         const { offsetWidth: width, offsetHeight: height } = panel;
         const below = anchor.bottom + GAP;
         const above = below + height > window.innerHeight - EDGE && anchor.top - GAP - height >= EDGE;
-        panel.style.top = `${above ? anchor.top - GAP - height : below}px`;
-        panel.style.left = `${Math.max(EDGE, Math.min(anchor.left, document.documentElement.clientWidth - EDGE - width))}px`;
-        panel.style.transformOrigin = above ? "bottom left" : "top left";
+        const left = Math.max(EDGE, Math.min(anchor.left, document.documentElement.clientWidth - EDGE - width));
+        // Целые пиксели: на дробных текст карточки размывается
+        panel.style.top = `${Math.round(above ? anchor.top - GAP - height : below)}px`;
+        panel.style.left = `${Math.round(left)}px`;
     }, [open]);
 
     useEffect(() => {
