@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { ProfileRow } from "@/components/profile/profile-row";
+import profile from "@/components/profile/profile.module.css";
 import { CopyButton } from "@/components/ui/actions/copy-button";
 import { LocalTime } from "@/components/ui/data/local-time";
 import { Section } from "@/components/ui/layout/section";
@@ -7,7 +8,6 @@ import type { StudentExam } from "@/lib/students/student-exams";
 import type { Student } from "@/types/student";
 import { studentGroups } from "@/utils/students/student-groups";
 import { EditGroup } from "./edit-group";
-import styles from "./student-profile.module.css";
 
 /** Сведения о студенте, которых нет в шапке. */
 export async function StudentDetails({ student, exams }: { student: Student; exams: StudentExam[] }) {
@@ -19,31 +19,19 @@ export async function StudentDetails({ student, exams }: { student: Student; exa
 
     return (
         <Section id="student-details" title={t("profile.details.title")}>
-            <dl className={styles.card}>
-                {listed.length > 0 && <Row label={t("profile.details.listedAs")}>{listed.join(", ")}</Row>}
-                <Row label={t("profile.group.field")} action={<EditGroup uid={id} email={email} group={group} suggested={groups[0] ?? ""} />}>
+            <dl className={profile.card}>
+                {listed.length > 0 && <ProfileRow label={t("profile.details.listedAs")}>{listed.join(", ")}</ProfileRow>}
+                <ProfileRow label={t("profile.group.field")} action={<EditGroup uid={id} email={email} group={group} suggested={groups[0] ?? ""} />}>
                     {groups.join(", ") || "—"}
-                </Row>
-                <Row label={t("profile.details.lastLogin")}>
+                </ProfileRow>
+                <ProfileRow label={t("profile.details.lastLogin")}>
                     {lastLoginAt ? <LocalTime iso={lastLoginAt} /> : t("profile.details.never")}
-                </Row>
-                {createdAt && <Row label={t("profile.details.firstLogin")}><LocalTime iso={createdAt} /></Row>}
-                <Row label={t("profile.details.id")} action={<CopyButton value={id} label={t("profile.copyId")} />}>
-                    <span className={styles.mono}>{id}</span>
-                </Row>
+                </ProfileRow>
+                {createdAt && <ProfileRow label={t("profile.details.firstLogin")}><LocalTime iso={createdAt} /></ProfileRow>}
+                <ProfileRow label={t("profile.details.id")} action={<CopyButton value={id} label={t("profile.copyId")} />}>
+                    <span className={profile.mono}>{id}</span>
+                </ProfileRow>
             </dl>
         </Section>
-    );
-}
-
-function Row({ label, action, children }: { label: string; action?: ReactNode; children: ReactNode }) {
-    return (
-        <div className={styles.row}>
-            <dt>{label}</dt>
-            <dd>
-                {children}
-                {action}
-            </dd>
-        </div>
     );
 }

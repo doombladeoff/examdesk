@@ -37,3 +37,28 @@ export const getUserAuthInfo = cache(
         }
     },
 );
+
+export type Account = { isAdmin: boolean; photo: string | null; createdAt: string | null; lastLoginAt: string | null };
+
+const toIso = (value: string | null | undefined) => {
+    const time = Date.parse(value ?? "");
+    return Number.isNaN(time) ? null : new Date(time).toISOString();
+};
+
+/** Аккаунты по uid вместе с правами. Кого в Firebase Auth нет, того нет и в ответе. */
+export async function getAccounts(uids: readonly string[]): Promise<Map<string, Account>> {
+    const accounts = new Map<string, Account>();
+    // getUsers принимает не больше 100 человек за раз
+    for (let i = 0; i < uids.length; i += 100) {
+        const { users } = await adminAuth().getUsers(uids.slice(i, i + 100).map(uid => ({ uid })));
+        for (const user of users) {
+            accounts.set(user.uid, {
+                isAdmin: user.customClaims?.admin === true,
+                photo: user.photoURL ?? null,
+                createdAt: toIso(user.metadata.creationTime),
+                lastLoginAt: toIso(user.metadata.lastSignInTime),
+            });
+        }
+    }
+    return accounts;
+}

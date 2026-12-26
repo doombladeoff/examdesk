@@ -12,6 +12,8 @@ export type Student = {
     ticketUrl?: string | null;
     choice?: string | null;
     examName?: string | null;
+    /** Преподаватель: в списке студентов его нет, у него своя страница. */
+    isTeacher?: boolean;
 };
 
 /** Поля, которые нужны списку. Остальное загружается на странице студента. */

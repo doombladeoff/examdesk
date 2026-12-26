@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import profile from "@/components/profile/profile.module.css";
 import { Button } from "@/components/ui/actions/button";
 import { LocalTime } from "@/components/ui/data/local-time";
 import { FormError } from "@/components/ui/forms/form-error";
@@ -32,7 +33,7 @@ export function StudentNote({ uid, note }: { uid: string; note: Note }) {
 
     return (
         <Section id="student-note" title={t("profile.note.title")}>
-            <div className={cn(styles.card, styles.note)}>
+            <div className={cn(profile.card, styles.note)}>
                 <textarea
                     className={cn("input", styles.noteField)}
                     aria-labelledby="student-note"

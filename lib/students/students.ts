@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { DocumentData } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin-db";
+import { TEACHER_ROLE } from "@/lib/teachers/role";
 import { toDate } from "@/utils/date/date";
 import type { Student, StudentListItem } from "@/types/student";
 
@@ -13,6 +14,7 @@ const LIST_FIELDS = [
     "lastLoginAt",
     "ticketNumber",
     "ticketUrl",
+    "role",
 ] as const;
 
 const FIELDS = [
@@ -40,13 +42,14 @@ function toStudent(id: string, data: DocumentData): Student {
         ticketUrl: typeof data.ticketUrl === "string" ? data.ticketUrl : null,
         choice: typeof data.choice === "string" ? data.choice : null,
         examName: typeof data.examName === "string" ? data.examName : null,
+        isTeacher: data.role === TEACHER_ROLE,
     };
 }
 
 const lastLogin = (s: StudentListItem) =>
     s.lastLoginAt ? Date.parse(s.lastLoginAt) : 0;
 
-/** Студенты для списка, свежие входы сверху. Один запрос на рендер. */
+/** Студенты для списка без преподавателей, свежие входы сверху. Один запрос на рендер. */
 export const getStudentList = cache(async (): Promise<StudentListItem[]> => {
     const snap = await adminDb()
         .collection("users")
@@ -54,6 +57,7 @@ export const getStudentList = cache(async (): Promise<StudentListItem[]> => {
         .get();
 
     return snap.docs
+        .filter(doc => doc.data().role !== TEACHER_ROLE)
         .map((doc) => {
             const s = toStudent(doc.id, doc.data());
             return {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AppWindow, ClipboardList, Pencil, Ticket } from "lucide-react";
+import profile from "@/components/profile/profile.module.css";
 import { LocalTime } from "@/components/ui/data/local-time";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
@@ -20,7 +21,7 @@ export async function StudentExams({ uid, exams, absence }: Props) {
 
     return (
         <Section id="student-exams" title={t("profile.exams.title")}>
-            <div className={styles.card}>
+            <div className={profile.card}>
                 {exams.length
                     ? (
                             <ul className={styles.exams}>

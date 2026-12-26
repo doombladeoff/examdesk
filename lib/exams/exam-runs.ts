@@ -108,3 +108,15 @@ export async function listExamRuns(requestedPage: number): Promise<{ runs: ExamR
         .sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
     return { runs: merged.slice(start - offset, start - offset + RUNS_PAGE_SIZE), page, pages };
 }
+
+/**
+ * Завершённые экзамены, которые провёл этот человек, новые сверху. Как и в истории, это тот,
+ * кто запустил экзамен, а если это неизвестно, то кто завершил.
+ */
+export async function listTeacherRuns(uid: string): Promise<ExamRun[]> {
+    const [started, finished] = await Promise.all(["startedBy.uid", "finishedBy.uid"].map(field => runs().where(field, "==", uid).get()));
+    return [...started.docs, ...finished.docs.filter(doc => !doc.data().startedBy)]
+        .filter(doc => doc.data().finishedAt)
+        .map(doc => toRun(doc.id, doc.data()))
+        .sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
+}

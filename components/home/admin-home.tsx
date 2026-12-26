@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, ChevronRight, ClipboardList, Ticket, Users } from "lucide-react";
+import { Activity, ChevronRight, ClipboardList, Presentation, Ticket, Users } from "lucide-react";
 import { PageHeader, PageStack } from "@/components/ui/layout/page-header";
 import { Section } from "@/components/ui/layout/section";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
@@ -20,6 +20,7 @@ export async function AdminHome({ page }: { page: number }) {
         { href: "/exam/tracking", icon: Activity, title: t("shell.nav.tracking"), hint: t("home.trackingHint") },
         { href: "/admin/ticket-sets", icon: Ticket, title: t("ticketSets.title"), hint: t("ticketSets.homeHint") },
         { href: "/admin/students", icon: Users, title: t("shell.nav.students"), hint: t("home.studentsHint") },
+        { href: "/admin/teachers", icon: Presentation, title: t("shell.nav.teachers"), hint: t("teachers.pageHint") },
     ];
 
     return (

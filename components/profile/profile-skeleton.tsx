@@ -1,8 +1,8 @@
 import { Skeleton, sk } from "@/components/ui/feedback/skeleton";
-import styles from "./student-profile.module.css";
+import styles from "./profile.module.css";
 
-/** Те же контейнеры, что у StudentProfile: размеры совпадают, прыжка нет. */
-export function StudentProfileSkeleton({ label }: { /** Подпись для скринридера. */ label: string }) {
+/** Те же контейнеры, что у страниц студента и преподавателя: размеры совпадают, прыжка нет. */
+export function ProfileSkeleton({ label }: { /** Подпись для скринридера. */ label: string }) {
     return (
         <div className={styles.root} aria-busy="true" aria-label={label}>
             <Skeleton className={sk.backLink} />

@@ -1,0 +1,122 @@
+.panel {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius-xl);
+    background: var(--panel);
+    list-style: none;
+}
+
+.row {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 13rem 9rem 14rem auto;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding: 1.125rem 1.5rem;
+}
+
+.row + .row {
+    border-top: 1px solid var(--line);
+}
+
+.person {
+    min-width: 0;
+}
+
+.link {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+/* Нажимается вся строка */
+.link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.link:focus-visible {
+    outline: none;
+}
+
+.link:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+    border-radius: var(--radius-lg);
+}
+
+.email,
+.meta {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+}
+
+.arrow {
+    color: var(--muted);
+}
+
+@media (hover: hover) {
+    .row:hover {
+        background: var(--tint);
+    }
+}
+
+@media (max-width: 80rem) {
+    .row {
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+    }
+
+    .access {
+        justify-self: end;
+    }
+
+    .meta {
+        grid-row: 2;
+        grid-column: 2 / 4;
+    }
+
+    .meta + .meta {
+        grid-row: 3;
+    }
+
+    .arrow {
+        grid-row: 1;
+        grid-column: 4;
+    }
+}
+
+@media (max-width: 40rem) {
+    .row {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        padding: 1rem;
+    }
+
+    .arrow {
+        grid-column: 3;
+    }
+
+    .access,
+    .meta {
+        grid-column: 2 / -1;
+        justify-self: start;
+    }
+
+    .access {
+        grid-row: 2;
+        margin-block: 0.25rem;
+    }
+
+    .meta {
+        grid-row: 3;
+    }
+
+    .meta + .meta {
+        grid-row: 4;
+    }
+}

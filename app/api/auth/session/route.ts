@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminAuth } from "@/lib/firebase/admin-auth";
 import { adminDb } from "@/lib/firebase/admin-db";
+import { TEACHER_ROLE } from "@/lib/teachers/role";
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/auth/constants";
 
 export async function POST(request: Request) {
@@ -38,6 +39,8 @@ export async function POST(request: Request) {
                         name: decoded.name ?? "",
                         photoURL: decoded.picture ?? "",
                         lastLoginAt: FieldValue.serverTimestamp(),
+                        // Кому выдали права, тот преподаватель. Без прав отметка не снимается: её могли поставить раньше прав
+                        ...(decoded.admin === true ? { role: TEACHER_ROLE } : {}),
                         ...(snap.data()?.createdAt
                             ? {}
                             : { createdAt: FieldValue.serverTimestamp() }),

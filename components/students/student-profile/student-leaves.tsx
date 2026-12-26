@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import { AppWindow } from "lucide-react";
+import profile from "@/components/profile/profile.module.css";
 import { LocalTime } from "@/components/ui/data/local-time";
 import { Pagination } from "@/components/ui/data/pagination";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
@@ -26,7 +27,7 @@ export function StudentLeaves({ events }: { events: LeaveEvent[] }) {
     return (
         <Section id="student-leaves" title={t("shell.alerts.listTitle")}>
             {/* Неполная последняя страница занимает столько же места, сколько полная */}
-            <div className={styles.card} style={{ "--rows": pages > 1 ? PAGE_SIZE : 0 } as CSSProperties}>
+            <div className={profile.card} style={{ "--rows": pages > 1 ? PAGE_SIZE : 0 } as CSSProperties}>
                 {events.length
                     ? (
                             <ul className={styles.leaves}>

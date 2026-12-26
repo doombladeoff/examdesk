@@ -12,6 +12,7 @@ describe("isActiveItem", () => {
         ["/exam/42/edit", ["/exam"]],
         ["/exam/tracking", ["/exam/tracking"]],
         ["/admin/students/7", ["/admin/students"]],
+        ["/admin/teachers/7", ["/admin/teachers"]],
         ["/examples", []],
     ])("marks one section for %s", (pathname, expected) => {
         expect(active(pathname)).toEqual(expected);

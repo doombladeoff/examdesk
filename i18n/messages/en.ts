@@ -39,6 +39,7 @@ export const en: Messages = {
             tracking: "Tracking",
             tickets: "Tickets",
             students: "Students",
+            teachers: "Teachers",
         },
         theme: {
             short: "Theme",
@@ -294,6 +295,30 @@ export const en: Messages = {
         adminHeading: "Administrator dashboard",
         adminTitle: "Administration",
         studentsHint: "View the student list and profiles",
+    },
+
+    teachers: {
+        one: "Teacher",
+        pageHint: "Access and the exams they ran",
+        empty: "No teachers yet",
+        notFound: "Teacher not found",
+        back: "Back to teachers",
+        access: "Has access",
+        noAccess: "No access",
+        noAccessHint: "Without access a teacher cannot open exam management.",
+        lastLogin: "Signed in {when}",
+        runs: "Exams they ran",
+        noRuns: "No exams run yet",
+        noRunsText: "Exams that the teacher starts and finishes will appear here.",
+        stats: {
+            runs: "Exams run",
+            students: "Students in those exams",
+            time: "Exam time",
+        },
+        runsPlural: {
+            one: "{n} exam",
+            other: "{n} exams",
+        },
     },
 
     profile: {

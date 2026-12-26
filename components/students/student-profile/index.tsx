@@ -1,3 +1,4 @@
+import profile from "@/components/profile/profile.module.css";
 import { Messages } from "@/i18n/messages-provider";
 import type { StudentExam } from "@/lib/students/student-exams";
 import type { StudentNote as Note } from "@/lib/students/student-notes";
@@ -11,7 +12,6 @@ import { StudentLeaves } from "./student-leaves";
 import { StudentNote } from "./student-note";
 import { StudentStats } from "./student-stats";
 import { StudentTicket } from "./student-ticket";
-import styles from "./student-profile.module.css";
 
 type Props = {
     student: Student;
@@ -28,15 +28,15 @@ export function StudentProfile({ student, exams, events, note }: Props) {
 
     return (
         <Messages ns={["profile"]}>
-            <div className={styles.root}>
+            <div className={profile.root}>
                 <StudentHero student={student} exams={exams} />
                 <StudentStats exams={exams.length} absence={total} lastLoginAt={student.lastLoginAt} />
-                <div className={styles.layout}>
-                    <div className={styles.column}>
+                <div className={profile.layout}>
+                    <div className={profile.column}>
                         <StudentExams uid={student.id} exams={exams} absence={byExam} />
                         <StudentLeaves events={events} />
                     </div>
-                    <div className={styles.column}>
+                    <div className={profile.column}>
                         <StudentDetails student={student} exams={exams} />
                         <StudentNote uid={student.id} note={note} />
                         {ownTicket && <StudentTicket student={student} />}
