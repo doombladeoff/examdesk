@@ -1,5 +1,6 @@
 /* Плавающая панель: полупрозрачный слой поверх списка */
 .bar {
+    --btn-h: 2.5rem;
     --pad: 0.75rem;
     --bw: 1px;
 
@@ -16,7 +17,9 @@
     width: min(46rem, calc(100% - 2rem));
     padding: var(--pad) var(--pad) var(--pad) 1.5rem;
     border: var(--bw) solid transparent;
-    border-radius: 2rem;
+    /* Радиус кнопки-капсулы + отступ + рамка. Углы круглые, как у кнопок: сглаженные не идут им параллельно */
+    border-radius: calc(var(--btn-h) / 2 + var(--pad) + var(--bw));
+    corner-shape: round;
     background: var(--glass);
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
@@ -26,11 +29,11 @@
 
 .actions {
     display: flex;
-    gap: var(--pad);
+    gap: 0.75rem;
 }
 
 .actions :global(.btn) {
-    min-height: 2.5rem;
+    min-height: var(--btn-h);
 }
 
 .info {
@@ -65,20 +68,20 @@
 /* Телефон: кнопки отдельной строкой, делят её по длине подписи, а если тесно, встают друг под друга */
 @media (max-width: 36rem) {
     .bar {
-        --pad: 0.625rem;
+        --btn-h: 2.75rem;
+        --pad: 1rem;
 
-        padding: 1rem;
-        border-radius: 1.75rem;
+        padding: var(--pad);
     }
 
     .actions {
         flex-wrap: wrap;
+        gap: 0.625rem;
         width: 100%;
     }
 
     .actions :global(.btn) {
         flex: 1 1 auto;
-        min-height: 2.75rem;
         padding-inline: 0.75rem;
         font-size: var(--text-md);
     }
