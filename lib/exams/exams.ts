@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { toDate } from "@/utils/date/date";
 import type { DocumentData, Query } from "firebase-admin/firestore";
@@ -7,7 +8,7 @@ import { summarizeStudents, type StudentsSummary } from "@/utils/exams/summarize
 import type { Student } from "@/types/student";
 import { MAX_EMAIL, isExamId, normalizeEmail } from "@/utils/validation/exam-validation";
 
-export type Exam = { id: string; name: string; ticketUrl: string; active: boolean; deleting: boolean; archivedAt: string | null; createdAt: string | null; startedAt: string | null; finishedAt: string | null; studentVersion: string | null; revision: number };
+export type Exam = { id: string; name: string; ticketUrl: string; active: boolean; deleting: boolean; archivedAt: string | null; createdAt: string | null; startedAt: string | null; finishedAt: string | null; studentVersion: string | null; revision: number; runId: string | null };
 
 function toExam(id: string, data: DocumentData): Exam {
     return {
@@ -22,6 +23,7 @@ function toExam(id: string, data: DocumentData): Exam {
         finishedAt: toDate(data.finishedAt)?.toISOString() ?? null,
         studentVersion: typeof data.studentVersion === "string" ? data.studentVersion : null,
         revision: typeof data.revision === "number" ? data.revision : 0,
+        runId: typeof data.runId === "string" ? data.runId : null,
     };
 }
 
@@ -37,8 +39,11 @@ export function isCurrentExam(data: DocumentData | undefined): data is DocumentD
 
 const newestFirst = (key: "createdAt" | "archivedAt") => (a: Exam, b: Exam) => (b[key] ?? "").localeCompare(a[key] ?? "");
 
+/** Один запрос на рендер: главной нужны и текущие экзамены, и завершённые. */
+const readyExams = cache(() => adminDb().collection("exam").where("ready", "==", true).get());
+
 async function readExams(current: boolean) {
-    const snap = await adminDb().collection("exam").where("ready", "==", true).get();
+    const snap = await readyExams();
     return snap.docs.filter(doc => isCurrentExam(doc.data()) === current).map(doc => toExam(doc.id, doc.data()));
 }
 
@@ -49,6 +54,11 @@ export async function listExams(): Promise<Exam[]> {
 /** Архив. Сюда же попадают экзамены, удаление которых прервалось: его можно повторить. */
 export async function listArchivedExams(): Promise<Exam[]> {
     return (await readExams(false)).sort(newestFirst("archivedAt"));
+}
+
+/** Завершённые экзамены вместе с архивом. */
+export async function listFinishedExams(): Promise<Exam[]> {
+    return (await readyExams()).docs.map(doc => toExam(doc.id, doc.data())).filter(exam => !exam.active && exam.finishedAt);
 }
 
 /** Идёт ли сейчас хоть один экзамен. При завершении, архивации и удалении active сбрасывается. */

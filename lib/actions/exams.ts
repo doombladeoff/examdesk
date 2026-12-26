@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { assertAdmin } from "@/lib/auth/guards";
 import { examStudents, forgetLiveExam, isCurrentExam, studentKey } from "@/lib/exams/exams";
+import { recordEarlierRun, recordRunFinish, recordRunStart } from "@/lib/exams/exam-runs";
 import { deleteByQuery, writeInBatches } from "@/lib/firebase/batch";
 import { getTicketCount } from "@/lib/pdf/ticket-pdf";
 import { getDriveFileId } from "@/lib/tickets/ticket-link";
@@ -155,23 +156,29 @@ export async function copyExam(id: string, name: string) {
 }
 
 export async function setExamStatus(id: string, active: boolean) {
-    await assertAdmin();
+    const admin = await assertAdmin();
     if (!isExamId(id) || typeof active !== "boolean") throw new Error("Invalid request");
     const db = adminDb();
     const ref = db.collection("exam").doc(id);
     await db.runTransaction(async (tx) => {
         const data = (await tx.get(ref)).data();
         if (!isCurrentExam(data)) throw new Error("Exam not found");
-        // Кнопка в списке уже недоступна, но список мог измениться в другой вкладке
-        if (active && (await tx.get(examStudents(id, data.studentVersion).limit(1))).empty) throw new Error("Exam has no students");
-        tx.update(ref, { active, [active ? "startedAt" : "finishedAt"]: FieldValue.serverTimestamp() });
+        // Второй администратор или вторая вкладка: повторное нажатие не начинает новое проведение
+        if ((data.active === true) === active) return;
+        if (active) {
+            const students = (await tx.get(examStudents(id, data.studentVersion).count())).data().count;
+            // Кнопка в списке уже недоступна, но список мог измениться в другой вкладке
+            if (!students) throw new Error("Exam has no students");
+            tx.update(ref, { active, startedAt: FieldValue.serverTimestamp(), ...recordRunStart(tx, id, data, admin, students) });
+        }
+        else tx.update(ref, { active, finishedAt: FieldValue.serverTimestamp(), ...recordRunFinish(tx, id, data, admin) });
     });
     refreshExam(id);
 }
 
 /** Убирает экзамен из работы: студенты его больше не видят, список и PDF сохраняются. */
 export async function archiveExam(id: string) {
-    await assertAdmin();
+    const admin = await assertAdmin();
     if (!isExamId(id)) throw new Error("Invalid request");
     const db = adminDb();
     const ref = db.collection("exam").doc(id);
@@ -182,7 +189,7 @@ export async function archiveExam(id: string) {
             archived: true,
             archivedAt: FieldValue.serverTimestamp(),
             active: false,
-            ...(data.active === true ? { finishedAt: FieldValue.serverTimestamp() } : {}),
+            ...(data.active === true ? { finishedAt: FieldValue.serverTimestamp(), ...recordRunFinish(tx, id, data, admin) } : {}),
         });
     });
     refreshExam(id);
@@ -211,7 +218,9 @@ export async function deleteExam(id: string) {
     const exists = await db.runTransaction(async (tx) => {
         const doc = await tx.get(ref);
         if (!doc.exists) return false;
-        if (doc.data()?.ready !== true || isCurrentExam(doc.data())) throw new Error("Exam is not archived");
+        const data = doc.data();
+        if (data?.ready !== true || isCurrentExam(data)) throw new Error("Exam is not archived");
+        recordEarlierRun(tx, id, data);
         tx.update(ref, { deleting: true, active: false });
         return true;
     });

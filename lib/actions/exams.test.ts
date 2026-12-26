@@ -1,9 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 type Data = Record<string, unknown>;
-const { exams, state } = vi.hoisted(() => ({
+const { exams, runs, state } = vi.hoisted(() => ({
     exams: new Map<string, Record<string, unknown>>(),
-    state: { students: 0, admin: true },
+    runs: new Map<string, Record<string, unknown>>(),
+    state: { students: 0, admin: true, uid: "olena" },
 }));
 
 vi.mock("server-only", () => ({}));
@@ -12,13 +13,14 @@ vi.mock("firebase-admin/firestore", () => ({ FieldValue: { serverTimestamp: () =
 vi.mock("@/lib/auth/guards", () => ({
     assertAdmin: async () => {
         if (!state.admin) throw new Error("Unauthorized");
+        return { uid: state.uid, name: state.uid, email: `${state.uid}@example.com`, isAdmin: true };
     },
 }));
 vi.mock("@/lib/exams/exams", async importOriginal => ({
     ...await importOriginal<typeof import("@/lib/exams/exams")>(),
     forgetLiveExam: () => {},
     studentKey: (email: string) => email,
-    examStudents: () => ({ limit: () => ({ get: async () => ({ empty: state.students === 0 }) }) }),
+    examStudents: () => ({ count: () => ({ get: async () => ({ data: () => ({ count: state.students }) }) }) }),
 }));
 vi.mock("@/lib/firebase/batch", () => ({
     writeInBatches: async () => {},
@@ -34,11 +36,20 @@ vi.mock("@/lib/firebase/admin-db", () => ({
             collection: () => ({}),
             update: (patch: Data) => void exams.set(id, { ...exams.get(id), ...patch }),
         });
+        const runDoc = (id = `run${runs.size + 1}`) => ({
+            id,
+            set: (data: Data, merge?: { merge: boolean }) => void runs.set(id, merge ? { ...runs.get(id), ...data } : data),
+        });
         type Ref = ReturnType<typeof doc>;
+        type RunRef = ReturnType<typeof runDoc>;
         return {
-            collection: () => ({ doc, add: async (data: Data) => void exams.set("copy", data) }),
+            collection: (name: string) => name === "examRuns" ? { doc: runDoc } : ({ doc, add: async (data: Data) => void exams.set("copy", data) }),
             runTransaction: (run: (tx: unknown) => Promise<unknown>) =>
-                run({ get: (ref: Ref) => ref.get(), update: (ref: Ref, patch: Data) => ref.update(patch) }),
+                run({
+                    get: (ref: Ref) => ref.get(),
+                    update: (ref: Ref, patch: Data) => ref.update(patch),
+                    set: (ref: RunRef, data: Data, merge?: { merge: boolean }) => ref.set(data, merge),
+                }),
         };
     },
 }));
@@ -49,6 +60,8 @@ const ticketUrl = "https://drive.google.com/file/d/abc/view";
 
 beforeEach(() => {
     exams.clear();
+    runs.clear();
+    state.uid = "olena";
     exams.set("source", { name: "Math", ticketUrl, active: true, ready: true, studentVersion: "v1", startedAt: "before" });
     state.students = 0;
     state.admin = true;
@@ -119,4 +132,36 @@ it("archives, restores and deletes only for administrators", async () => {
     state.admin = false;
     for (const action of [archiveExam, restoreExam, deleteExam]) await expect(action("source")).rejects.toThrow("Unauthorized");
     expect(exams.get("source")).toMatchObject({ active: true });
+});
+
+it("records every run with the people who started and finished it", async () => {
+    exams.set("source", { ...exams.get("source"), active: false, startedAt: null });
+    state.students = 2;
+    await setExamStatus("source", true);
+    expect(runs.get("run1")).toMatchObject({ examId: "source", name: "Math", students: 2, startedAt: "now", startedBy: { uid: "olena" }, finishedAt: null });
+    state.uid = "maksym";
+    await setExamStatus("source", true); // повторное нажатие
+    expect(runs.size).toBe(1);
+    await setExamStatus("source", false);
+    expect(runs.get("run1")).toMatchObject({ startedBy: { uid: "olena" }, finishedAt: "now", finishedBy: { uid: "maksym" } });
+    await setExamStatus("source", true);
+    await archiveExam("source");
+    await deleteExam("source");
+    expect(runs.size).toBe(2);
+    expect(runs.get("run2")).toMatchObject({ startedBy: { uid: "maksym" }, finishedAt: "now" });
+});
+
+it("keeps runs that happened before the history existed", async () => {
+    await setExamStatus("source", false);
+    expect(runs.get("run1")).toMatchObject({ startedAt: "before", startedBy: null, finishedAt: "now", finishedBy: { uid: "olena" } });
+
+    exams.set("old", { name: "Physics", ticketUrl, active: false, ready: true, startedAt: "then", finishedAt: "later" });
+    state.students = 1;
+    await setExamStatus("old", true);
+    expect(runs.get("old")).toMatchObject({ name: "Physics", startedAt: "then", finishedAt: "later", startedBy: null });
+    expect(runs.size).toBe(3);
+
+    exams.set("removed", { name: "Art", ticketUrl, ready: true, archived: true, startedAt: "then", finishedAt: "later" });
+    await deleteExam("removed");
+    expect(runs.get("removed")).toMatchObject({ name: "Art", finishedAt: "later" });
 });

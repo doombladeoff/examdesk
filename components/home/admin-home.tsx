@@ -4,12 +4,15 @@ import { PageHeader, PageStack } from "@/components/ui/layout/page-header";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { getTranslator } from "@/i18n/server";
+import { Messages } from "@/i18n/messages-provider";
+import { listExamRuns } from "@/lib/exams/exam-runs";
 import { listExams } from "@/lib/exams/exams";
+import { ExamHistory } from "./exam-history";
 import styles from "./admin-home.module.css";
 
-/** Главная администратора: что идёт прямо сейчас и переход в разделы. */
+/** Главная администратора: что идёт прямо сейчас, переход в разделы и прошедшие экзамены. */
 export async function AdminHome() {
-    const [{ t }, exams] = await Promise.all([getTranslator(), listExams()]);
+    const [{ t }, exams, runs] = await Promise.all([getTranslator(), listExams(), listExamRuns()]);
     const running = exams.filter(exam => exam.active);
     const sections = [
         { href: "/exam", icon: ClipboardList, title: t("home.exams"), hint: t("home.examPageHint") },
@@ -50,6 +53,10 @@ export async function AdminHome() {
                     </Link>
                 ))}
             </nav>
+
+            <Messages ns={["home"]}>
+                <ExamHistory runs={runs} />
+            </Messages>
         </PageStack>
     );
 }
