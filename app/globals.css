@@ -234,6 +234,14 @@
         color: inherit;
     }
 
+    /* Кнопки и ссылки в виде кнопок: двойное нажатие не выделяет подпись */
+    button,
+    [role="button"],
+    .btn {
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
     /*
      * Сглаженные углы (continuous corners) у всех скруглений.
      * Слой reset самый слабый: круги и капсулы (999px, 50%) задают
