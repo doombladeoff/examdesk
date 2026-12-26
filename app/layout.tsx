@@ -26,10 +26,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
     title: { default: "ExamDesk", template: "%s · ExamDesk" },
     robots: { index: false, follow: false },
-    // Запасной app/favicon.ico Next.js подключает сам
+    // Запасной app/favicon.ico Next.js подключает сам. Прежние синие иконки: public/site-icon.{svg,png,ico}
     icons: {
-        icon: { url: "/site-icon.svg", sizes: "any", type: "image/svg+xml" },
-        apple: { url: "/site-icon.png", sizes: "180x180", type: "image/png" },
+        icon: { url: "/site-icon-mono.svg", sizes: "any", type: "image/svg+xml" },
+        apple: { url: "/site-icon-mono.png", sizes: "180x180", type: "image/png" },
     },
 };
 
