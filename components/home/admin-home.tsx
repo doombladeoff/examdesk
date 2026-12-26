@@ -12,10 +12,10 @@ export async function AdminHome() {
     const [{ t }, exams] = await Promise.all([getTranslator(), listExams()]);
     const running = exams.filter(exam => exam.active);
     const sections = [
-        { href: "/exam", icon: ClipboardList, tone: "blue", title: t("home.exams"), hint: t("home.examPageHint") },
-        { href: "/exam/tracking", icon: Activity, tone: "orange", title: t("shell.nav.tracking"), hint: t("home.trackingHint") },
-        { href: "/admin/ticket-sets", icon: Ticket, tone: "purple", title: t("ticketSets.title"), hint: t("ticketSets.homeHint") },
-        { href: "/admin/students", icon: Users, tone: "green", title: t("shell.nav.students"), hint: t("home.studentsHint") },
+        { href: "/exam", icon: ClipboardList, title: t("home.exams"), hint: t("home.examPageHint") },
+        { href: "/exam/tracking", icon: Activity, title: t("shell.nav.tracking"), hint: t("home.trackingHint") },
+        { href: "/admin/ticket-sets", icon: Ticket, title: t("ticketSets.title"), hint: t("ticketSets.homeHint") },
+        { href: "/admin/students", icon: Users, title: t("shell.nav.students"), hint: t("home.studentsHint") },
     ];
 
     return (
@@ -39,9 +39,9 @@ export async function AdminHome() {
             </section>
 
             <nav className={styles.sections} aria-label={t("home.adminTitle")}>
-                {sections.map(({ href, icon: Icon, tone, title, hint }) => (
+                {sections.map(({ href, icon: Icon, title, hint }) => (
                     <Link key={href} href={href} className={styles.section}>
-                        <span className={styles.icon} data-tone={tone} aria-hidden><Icon size={22} /></span>
+                        <Icon className={styles.icon} strokeWidth={1.75} aria-hidden />
                         <span className={styles.text}>
                             <strong>{title}</strong>
                             <span>{hint}</span>

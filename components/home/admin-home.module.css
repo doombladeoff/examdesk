@@ -38,12 +38,12 @@
 }
 
 .section {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 1rem;
-    min-width: 0;
-    min-height: 4.25rem;
-    padding: 0.875rem 1.25rem;
+    column-gap: 1rem;
+    min-height: 4rem;
+    padding: 0.75rem 1.5rem;
     color: var(--ink);
     text-decoration: none;
     transition: background-color 0.15s;
@@ -59,7 +59,7 @@
     position: absolute;
     top: 0;
     right: 0;
-    left: 4.75rem;
+    left: 4rem; /* поле 1.5 + иконка 1.5 + отступ 1 */
     height: 1px;
     background: var(--line);
 }
@@ -68,26 +68,14 @@
     outline-offset: -3px;
 }
 
-/* Цветная плитка, как в «Настройках»: раздел узнаётся по цвету */
 .icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 0.6875rem;
-    background: var(--tile);
-    color: #fff;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--accent);
 }
-
-.icon[data-tone="blue"] { --tile: #0a7aff; }
-.icon[data-tone="orange"] { --tile: #ff9500; }
-.icon[data-tone="purple"] { --tile: #af52de; }
-.icon[data-tone="green"] { --tile: #34c759; }
 
 .text {
     display: grid;
-    flex: 1;
     min-width: 0;
     line-height: 1.4;
 }
@@ -102,8 +90,24 @@
 }
 
 .arrow {
-    flex: none;
     color: var(--border-strong);
+}
+
+/* Широкий экран: название и пояснение в одну строку, пояснения стоят ровной колонкой */
+@media (min-width: 64rem) {
+    .section {
+        min-height: 3.75rem;
+    }
+
+    .text {
+        grid-template-columns: 13rem minmax(0, 1fr);
+        align-items: baseline;
+        column-gap: 1.5rem;
+    }
+
+    .text span {
+        font-size: 0.9375rem;
+    }
 }
 
 @media (hover: hover) {
@@ -124,7 +128,7 @@
     }
 
     .section + .section::before {
-        left: 4.5rem;
+        left: 3.5rem;
     }
 }
 
