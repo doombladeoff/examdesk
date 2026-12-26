@@ -20,6 +20,11 @@
         background-color 0.15s;
 }
 
+.drop[data-compact] {
+    min-height: 16rem;
+    padding-block: 1.5rem;
+}
+
 .icon {
     width: 2.75rem;
     height: 2.75rem;

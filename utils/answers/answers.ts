@@ -18,14 +18,14 @@ function pick(row: Record<string, unknown>, ...names: string[]) {
 export function parseAnswerRows(rows: Record<string, unknown>[]): Answer[] {
     return rows
         .map((row) => {
-            const surname = pick(row, "Прізвище");
-            const firstName = pick(row, "Ім'я", "Ім’я");
+            const surname = pick(row, "Прізвище", "Фамилия", "Last name");
+            const firstName = pick(row, "Ім'я", "Ім’я", "Имя", "First name");
             const choice = pick(row, "Вибір");
             const match = choice.match(/\d+/);
             return {
                 name: [surname, firstName].filter(Boolean).join(" "),
-                email: pick(row, "Електронна пошта"),
-                group: pick(row, "Група", "Группа"),
+                email: pick(row, "Електронна пошта", "Адрес электронной почты", "Email address"),
+                group: pick(row, "Група", "Группа", "Групи", "Группы", "Groups"),
                 choice,
                 ticketNumber: match ? Number(match[0]) : null,
             };

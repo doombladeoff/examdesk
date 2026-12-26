@@ -1,7 +1,10 @@
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/auth/guards";
+import { listGroups } from "@/lib/groups/groups";
 import { getStudentList } from "@/lib/students/students";
 import { Messages } from "@/i18n/messages-provider";
+import { resolveGroup } from "@/utils/groups/groups";
+import { GroupsList } from "@/components/students/groups/groups-list";
 import { StudentsList } from "./students-list";
 
 /**
@@ -15,11 +18,12 @@ export async function StudentsTable() {
     // и каждый деплой читает всю коллекцию users.
     await connection();
 
-    const [, students] = await Promise.all([requireAdmin(), getStudentList()]);
+    const [, students, groups] = await Promise.all([requireAdmin(), getStudentList(), listGroups()]);
 
     return (
         <Messages ns={["students"]}>
-            <StudentsList students={students} />
+            <GroupsList groups={groups} />
+            <StudentsList students={students.map(student => ({ ...student, group: resolveGroup(student, groups) }))} />
         </Messages>
     );
 }

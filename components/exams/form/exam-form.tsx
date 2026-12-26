@@ -4,6 +4,7 @@ import { useCallback, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FileSpreadsheet, Save, Upload, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
+import { FileDrop } from "@/components/ui/forms/file-drop";
 import { FormError } from "@/components/ui/forms/form-error";
 import { Select } from "@/components/ui/forms/select";
 import { Section } from "@/components/ui/layout/section";
@@ -14,10 +15,11 @@ import { createExam, editExam } from "@/lib/actions/exams";
 import { parseTicketLink } from "@/lib/tickets/ticket-link";
 import type { TicketSet } from "@/lib/tickets/ticket-sets";
 import type { Answer } from "@/types/answer";
+import type { StudentGroup } from "@/types/group";
+import { groupToAnswers } from "@/utils/groups/groups";
 import { MAX_EXAM_NAME, MAX_EXAM_STUDENTS, findStudentRowError, type StudentRowError } from "@/utils/validation/exam-validation";
 import { cn } from "@/utils/styles/cn";
 import { readAnswersFile } from "@/utils/answers/read-answers-file";
-import { FileDrop } from "./file-drop";
 import { RandomTickets } from "./random-tickets";
 import { StudentFields } from "./student-fields";
 import styles from "./exam-form.module.css";
@@ -33,8 +35,12 @@ const ROW_ERRORS: Record<StudentRowError["reason"], MessageKey> = {
 };
 
 /** Создание и изменение экзамена: название, ссылка на билеты и список студентов. */
-export function ExamForm({ initial, ticketSets }: { initial?: InitialExam; ticketSets: Pick<TicketSet, "id" | "name" | "url">[] }) {
-    const { t } = useI18n();
+export function ExamForm({ initial, ticketSets, groups }: {
+    initial?: InitialExam;
+    ticketSets: Pick<TicketSet, "id" | "name" | "url">[];
+    groups: StudentGroup[];
+}) {
+    const { t, plural } = useI18n();
     const router = useRouter();
     const id = useId();
     const form = useRef<HTMLFormElement>(null);
@@ -44,6 +50,8 @@ export function ExamForm({ initial, ticketSets }: { initial?: InitialExam; ticke
     const [students, setStudents] = useState<Answer[]>(initial?.students ?? []);
     const [studentsChanged, setStudentsChanged] = useState(false);
     const [filename, setFilename] = useState("");
+    /** Загруженная группа, из которой взят список. */
+    const [groupId, setGroupId] = useState("");
     /** Скольким студентам только что розданы билеты. */
     const [distributed, setDistributed] = useState(0);
     const [dragging, setDragging] = useState(false);
@@ -62,6 +70,7 @@ export function ExamForm({ initial, ticketSets }: { initial?: InitialExam; ticke
             setStudents(rows);
             setStudentsChanged(true);
             setFilename(file.name);
+            setGroupId("");
             setDistributed(0);
         }
         catch {
@@ -70,6 +79,19 @@ export function ExamForm({ initial, ticketSets }: { initial?: InitialExam; ticke
         finally {
             if (version === readVersion.current) setReading(false);
         }
+    }
+
+    /** Список группы заменяет текущий, как и новый файл. Без группы форма снова ждёт файл. */
+    function pickGroup(value: string) {
+        const group = groups.find(item => item.id === value);
+        readVersion.current++; // файл, который ещё читается, не должен заменить выбор
+        setReading(false);
+        setGroupId(value);
+        setStudents(group ? groupToAnswers(group) : []);
+        setStudentsChanged(true);
+        setFilename("");
+        setDistributed(0);
+        setErrors(prev => ({ ...prev, file: false, row: undefined }));
     }
 
     function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -200,14 +222,38 @@ export function ExamForm({ initial, ticketSets }: { initial?: InitialExam; ticke
                 <input
                     ref={fileInput}
                     type="file"
-                    accept=".xlsx,.xls"
+                    accept=".xlsx,.xls,.html,.htm"
                     hidden
                     onChange={(e) => {
                         if (e.target.files?.[0]) void readFile(e.target.files[0]);
                         e.target.value = "";
                     }}
                 />
-                {students.length === 0 && <FileDrop dragging={dragging} reading={reading} disabled={pending} onPick={pickFile} />}
+                {groups.length > 0 && (
+                    <div className="card">
+                        <Select
+                            label={t("home.examGroup")}
+                            value={groupId}
+                            options={[
+                                { value: "", label: t("home.examGroupNone") },
+                                ...groups.map(group => ({ value: group.id, label: `${group.name} · ${plural("home.studentsPlural", group.students.length)}` })),
+                            ]}
+                            disabled={pending}
+                            onChange={pickGroup}
+                        />
+                    </div>
+                )}
+                {students.length === 0 && (
+                    <FileDrop
+                        title={t(reading ? "home.examReading" : dragging ? "home.examDropRelease" : "home.examDrop")}
+                        hint={t("home.examDropHint")}
+                        note={t("home.examStudentsHint")}
+                        dragging={dragging}
+                        reading={reading}
+                        disabled={pending}
+                        onPick={pickFile}
+                    />
+                )}
                 {students.length > 0 && (
                     <div className={cn("card", styles.list)} data-dragging={dragging || undefined}>
                         <div className={styles.tools}>

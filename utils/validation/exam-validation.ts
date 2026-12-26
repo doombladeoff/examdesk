@@ -14,6 +14,9 @@ export const MAX_TICKET_SETS_DELETE = 1000;
 export const MAX_RUNS_DELETE = 60;
 export const MAX_STUDENT_GROUP = 100;
 export const MAX_STUDENT_NOTE = 2000;
+/** Группа лежит в одном документе базы, а он не больше 1 МБ. */
+export const MAX_GROUP_STUDENTS = 1000;
+export const MAX_GROUPS_IMPORT = 50;
 const DOC_ID = /^[a-zA-Z0-9_-]{1,128}$/;
 
 export function normalizeEmail(value: unknown) {
