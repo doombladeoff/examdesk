@@ -110,8 +110,9 @@
     --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent);
     --danger-fill: #d70015;
     --danger-hover: #b80012;
-    --warn: #8a5700;
-    --warn-soft: color-mix(in srgb, var(--warn) 14%, transparent);
+    --warn: #ad4600; /* текст и значки */
+    --warn-fill: #ff9500; /* полосы и подложки: для текста на светлом он слишком бледный */
+    --warn-soft: color-mix(in srgb, var(--warn-fill) 14%, transparent);
 
     /* Other */
     --tint: rgba(120, 120, 128, 0.08);
@@ -169,6 +170,7 @@
     --danger-fill: #d70015;
     --danger-hover: #e6192c;
     --warn: #ffd60a;
+    --warn-fill: #ffd60a;
 
     --tint: rgba(120, 120, 128, 0.16);
 

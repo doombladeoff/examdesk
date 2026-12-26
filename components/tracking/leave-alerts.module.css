@@ -41,7 +41,7 @@
     position: absolute;
     inset: auto 0 0;
     height: 3px;
-    background: var(--warn);
+    background: var(--warn-fill);
     transform-origin: left;
     animation: countdown linear forwards;
     pointer-events: none;

@@ -64,7 +64,7 @@
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: var(--warn);
+    background: var(--warn-fill);
 }
 
 .bar[data-full="true"] span {
