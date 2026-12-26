@@ -6,7 +6,7 @@ import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { getTranslator } from "@/i18n/server";
 import { Messages } from "@/i18n/messages-provider";
-import { listExamRuns } from "@/lib/exams/exam-runs";
+import { RUNS_PAGE_SIZE, listExamRuns } from "@/lib/exams/exam-runs";
 import { listExams } from "@/lib/exams/exams";
 import { ExamHistory } from "./exam-history";
 import styles from "./admin-home.module.css";
@@ -59,7 +59,7 @@ export async function AdminHome({ page }: { page: number }) {
             </Section>
 
             <Messages ns={["home"]}>
-                <ExamHistory {...history} />
+                <ExamHistory {...history} pageSize={RUNS_PAGE_SIZE} />
             </Messages>
         </PageStack>
     );

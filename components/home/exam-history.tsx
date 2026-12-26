@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { ActionBar } from "@/components/ui/actions/action-bar";
@@ -22,10 +22,11 @@ type Props = {
     runs: ExamRun[];
     page: number;
     pages: number;
+    pageSize: number;
 };
 
 /** Проведённые экзамены: когда, как долго и кто проводил. Записи можно удалить выборочно или все сразу. */
-export function ExamHistory({ runs, page, pages }: Props) {
+export function ExamHistory({ runs, page, pages, pageSize }: Props) {
     const { t } = useI18n();
     const router = useRouter();
     const [loading, startLoading] = useTransition();
@@ -63,7 +64,8 @@ export function ExamHistory({ runs, page, pages }: Props) {
                 />
             )}
         >
-            <div className={styles.panel} aria-busy={loading}>
+            {/* Неполная последняя страница занимает столько же места, сколько полная */}
+            <div className={styles.panel} style={{ "--rows": pages > 1 ? pageSize : 0 } as CSSProperties} aria-busy={loading}>
                 {runs.length
                     ? (
                             <table className={styles.table}>
@@ -78,10 +80,10 @@ export function ExamHistory({ runs, page, pages }: Props) {
                                             />
                                         </th>
                                         <th scope="col">{t("home.examTitle")}</th>
-                                        <th scope="col">{t("home.history.date")}</th>
-                                        <th scope="col">{t("home.examDuration")}</th>
-                                        <th scope="col">{t("home.history.by")}</th>
-                                        <th scope="col"><span className="sr-only">{t("home.history.delete")}</span></th>
+                                        <th scope="col" className={styles.date}>{t("home.history.date")}</th>
+                                        <th scope="col" className={styles.duration}>{t("home.examDuration")}</th>
+                                        <th scope="col" className={styles.by}>{t("home.history.by")}</th>
+                                        <th scope="col" className={styles.action}><span className="sr-only">{t("home.history.delete")}</span></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -136,7 +138,7 @@ function Row({ run: { id, name, startedAt, finishedAt, startedBy, finishedBy, st
                 <Checkbox checked={selected} onChange={onToggle} label={t("home.history.select", { name })} />
             </td>
             <td className={styles.exam}>
-                <span className={styles.name}>{name}</span>
+                <span className={styles.name} title={name}>{name}</span>
                 {students !== null && <span className={styles.sub}>{plural("home.studentsPlural", students)}</span>}
             </td>
             <td className={styles.date}><LocalTime iso={startedAt ?? finishedAt} /></td>
