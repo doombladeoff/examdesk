@@ -21,6 +21,9 @@ type Props = {
     children: ReactNode;
 };
 
+/** Названия вроде «КБ-26-1» не рвутся на дефисе: после него стоит невидимый знак, запрещающий перенос. */
+const keepHyphens = (text: string) => text.replaceAll("-", "-\u2060");
+
 /**
  * Модальное окно на нативном <dialog>: фокус остаётся внутри,
  * Escape закрывает, фон под окном неактивен.
@@ -75,7 +78,7 @@ export function Dialog({
                         )}
                         <div>
                             <Typography type="h4" as="h2" id={titleId} className={styles.title}>
-                                {title}
+                                {keepHyphens(title)}
                             </Typography>
                             {description && <Typography type="body-sm" color="muted" className={styles.description}>{description}</Typography>}
                         </div>
