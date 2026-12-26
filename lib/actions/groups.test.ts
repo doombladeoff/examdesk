@@ -51,6 +51,11 @@ it("replaces the list of a group with the same name", async () => {
     expect([...state.groups]).toEqual([["old", { name: "G1", students: [{ name: "A", email: "a@x.com" }], createdAt: "before", updatedAt: "now" }]]);
 });
 
+it("keeps the original group of a student", async () => {
+    await importGroups([{ name: "G1, G2", students: [{ name: "A", email: "a@x.com", group: " G2 " }, { name: "B", email: "b@x.com" }] }]);
+    expect([...state.groups.values()][1].students).toEqual([{ name: "A", email: "a@x.com", group: "G2" }, { name: "B", email: "b@x.com" }]);
+});
+
 it("deletes a group", async () => {
     await deleteGroup("old");
     expect(state.groups.size).toBe(0);

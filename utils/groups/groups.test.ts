@@ -45,17 +45,18 @@ it("puts a student into every group and drops repeats", () => {
 
 it("merges groups in alphabetical order without repeats", () => {
     const [a, b, c] = ["Їжак", "Бук", "Іва"].map((name, i) => ({ name, email: `${i}@x.com` }));
-    expect(mergeGroups([{ name: "G1 ", students: [a, b] }, { name: "", students: [c] }, { name: "G2", students: [b] }])).toEqual({ name: "G1, G2", students: [b, c, a] });
+    expect(mergeGroups([{ name: "G1 ", students: [a, b] }, { name: "", students: [c] }, { name: "G2", students: [b] }])).toEqual({ name: "G1, G2", students: [{ ...b, group: "G1, G2" }, c, { ...a, group: "G1" }] });
     expect(mergeGroups([{ name: "x".repeat(60), students: [a] }, { name: "y".repeat(60), students: [b] }]).name).toBe("");
 });
 
 it("turns a group into exam rows", () => {
     expect(groupToAnswers({ name: "G", students: [{ name: "A", email: "a@x.com" }] })).toEqual([answer("A", "a@x.com", "G")]);
+    expect(groupToAnswers({ name: "G1, G2", students: [{ name: "A", email: "a@x.com", group: "G2" }] })).toEqual([answer("A", "a@x.com", "G2")]);
 });
 
 it("checks students", () => {
     expect(areValidGroupStudents([{ name: "A", email: "a@x.com" }])).toBe(true);
-    for (const bad of [null, [], [{ name: "", email: "" }], [{ name: "A" }], [null], [{ name: "A", email: "nope" }]]) expect(areValidGroupStudents(bad)).toBe(false);
+    for (const bad of [null, [], [{ name: "", email: "" }], [{ name: "A" }], [null], [{ name: "A", email: "nope" }], [{ name: "A", email: "a@x.com", group: 1 }]]) expect(areValidGroupStudents(bad)).toBe(false);
 });
 
 it("prefers the group from the profile", () => {
@@ -63,4 +64,5 @@ it("prefers the group from the profile", () => {
     expect(resolveGroup({ group: "Own", email: "a@x.com" }, groups)).toBe("Own");
     expect(resolveGroup({ group: "", email: "A@x.com" }, groups)).toBe("G");
     expect(resolveGroup({ group: "", email: "" }, groups)).toBe("");
+    expect(resolveGroup({ group: "", email: "a@x.com" }, [{ ...groups[0], students: [{ name: "A", email: "a@x.com", group: "G2" }] }])).toBe("G2");
 });

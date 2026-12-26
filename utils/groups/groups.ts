@@ -25,10 +25,21 @@ export function splitByGroup(rows: readonly Answer[]): GroupDraft[] {
     return [...groups].map(([name, members]) => ({ name, students: [...members.values()] }));
 }
 
-/** Одна группа из нескольких: студенты по алфавиту, названия через запятую. Слишком длинное название введут вручную. */
+/**
+ * Одна группа из нескольких: студенты по алфавиту, у каждого указана исходная группа.
+ * Названия идут через запятую, слишком длинное введут вручную.
+ */
 export function mergeGroups(groups: readonly GroupDraft[]): GroupDraft {
     const name = groups.map(group => group.name.trim()).filter(Boolean).join(", ");
-    const members = new Map(groups.flatMap(group => group.students).map(student => [memberKey(student), student]));
+    const members = new Map<string, GroupStudent>();
+    for (const { name, students } of groups) {
+        for (const student of students) {
+            const key = memberKey(student);
+            // Кто состоит в нескольких группах, у того указаны все
+            const own = [members.get(key)?.group, name.trim()].filter(Boolean).join(", ").slice(0, MAX_STUDENT_GROUP);
+            members.set(key, own ? { ...student, group: own } : student);
+        }
+    }
     return {
         name: name.length <= MAX_STUDENT_GROUP ? name : "",
         students: [...members.values()].sort((a, b) => a.name.localeCompare(b.name, "uk")),
@@ -37,19 +48,21 @@ export function mergeGroups(groups: readonly GroupDraft[]): GroupDraft {
 
 /** Строки экзамена из группы. Билеты раздаются уже в форме. */
 export function groupToAnswers({ name, students }: GroupDraft): Answer[] {
-    return students.map(student => ({ ...student, group: name, choice: "", ticketNumber: null }));
+    return students.map(student => ({ ...student, group: student.group || name, choice: "", ticketNumber: null }));
 }
 
 export function isValidGroupName(name: unknown) {
     return typeof name === "string" && name.trim().length > 0 && name.trim().length <= MAX_STUDENT_GROUP;
 }
 
+const isGroupLabel = (group: unknown) => group === undefined || (typeof group === "string" && group.length <= MAX_STUDENT_GROUP);
+
 /** Одни правила для окна импорта и серверного экшена. Название проверяется отдельно. */
 export function areValidGroupStudents(students: unknown): students is GroupStudent[] {
     return Array.isArray(students)
         && students.length > 0
         && students.length <= MAX_GROUP_STUDENTS
-        && students.every(item => typeof item?.name === "string" && typeof item?.email === "string" && (item.name.trim() || item.email.trim()))
+        && students.every(item => typeof item?.name === "string" && typeof item?.email === "string" && isGroupLabel(item.group) && (item.name.trim() || item.email.trim()))
         && !findStudentRowError(groupToAnswers({ name: "", students }));
 }
 
@@ -57,5 +70,9 @@ export function areValidGroupStudents(students: unknown): students is GroupStude
 export function resolveGroup(student: { group: string; email: string }, groups: readonly StudentGroup[]) {
     const email = normalizeEmail(student.email);
     if (student.group || !email) return student.group;
-    return groups.find(group => group.students.some(item => item.email === email))?.name ?? "";
+    for (const { name, students } of groups) {
+        const found = students.find(item => item.email === email);
+        if (found) return found.group || name;
+    }
+    return "";
 }

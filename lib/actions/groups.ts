@@ -29,7 +29,11 @@ export async function importGroups(groups: GroupDraft[]) {
             const existing = found[i].docs[0]?.ref;
             tx.set(existing ?? collection.doc(), {
                 name: name.trim(),
-                students: students.map(student => ({ name: student.name.trim(), email: normalizeEmail(student.email) })),
+                students: students.map(({ name, email, group }) => ({
+                    name: name.trim(),
+                    email: normalizeEmail(email),
+                    ...(group?.trim() && { group: group.trim() }),
+                })),
                 updatedAt: FieldValue.serverTimestamp(),
                 ...(existing ? {} : { createdAt: FieldValue.serverTimestamp() }),
             }, { merge: true });

@@ -17,7 +17,11 @@ export const listGroups = cache(async (): Promise<StudentGroup[]> => {
                 id: doc.id,
                 name: text(name),
                 students: (Array.isArray(students) ? students : [])
-                    .map((item): GroupStudent => ({ name: text(item?.name), email: text(item?.email) })),
+                    .map((item): GroupStudent => ({
+                        name: text(item?.name),
+                        email: text(item?.email),
+                        ...(text(item?.group) && { group: item.group }),
+                    })),
             };
         })
         .sort((a, b) => a.name.localeCompare(b.name, "uk", { numeric: true }));
