@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/client";
 import { clearExamRuns, deleteExamRun } from "@/lib/actions/exam-runs";
 import type { ExamRun } from "@/types/exam-run";
 import { formatDuration } from "@/utils/date/date";
+import { HomeSection } from "./home-section";
 import styles from "./exam-history.module.css";
 
 const VISIBLE = 8;
@@ -22,46 +23,49 @@ export function ExamHistory({ runs }: { runs: ExamRun[] }) {
     const shown = all ? runs : runs.slice(0, VISIBLE);
 
     return (
-        <section className={styles.panel} aria-labelledby="history-title">
-            <div className={styles.head}>
-                <Typography type="h5" as="h2" id="history-title">{t("home.history.title")}</Typography>
-                {runs.length > 0 && (
-                    <ConfirmAction
-                        icon={Trash2}
-                        showLabel
-                        danger
-                        label={t("home.history.clear")}
-                        title={t("home.history.clearTitle")}
-                        description={t("home.history.clearText")}
-                        error={t("home.history.deleteError")}
-                        action={clearExamRuns}
-                    />
+        <HomeSection
+            id="history-title"
+            title={t("home.history.title")}
+            action={runs.length > 0 && (
+                <ConfirmAction
+                    icon={Trash2}
+                    showLabel
+                    danger
+                    quiet
+                    label={t("home.history.clear")}
+                    title={t("home.history.clearTitle")}
+                    description={t("home.history.clearText")}
+                    error={t("home.history.deleteError")}
+                    action={clearExamRuns}
+                />
+            )}
+        >
+            <div className={styles.panel}>
+                {runs.length
+                    ? (
+                            <table className={styles.table}>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">{t("home.examTitle")}</th>
+                                        <th scope="col">{t("home.history.date")}</th>
+                                        <th scope="col">{t("home.examDuration")}</th>
+                                        <th scope="col">{t("home.history.by")}</th>
+                                        <th scope="col"><span className="sr-only">{t("home.history.delete")}</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {shown.map(run => <Row key={run.id} run={run} />)}
+                                </tbody>
+                            </table>
+                        )
+                    : <Typography type="body" color="muted" className={styles.empty}>{t("home.history.empty")}</Typography>}
+                {shown.length < runs.length && (
+                    <Button type="button" variant="ghost" className={styles.more} onClick={() => setAll(true)}>
+                        {t("home.history.showAll", { n: runs.length })}
+                    </Button>
                 )}
             </div>
-            {runs.length
-                ? (
-                        <table className={styles.table}>
-                            <thead>
-                                <tr>
-                                    <th scope="col">{t("home.examTitle")}</th>
-                                    <th scope="col">{t("home.history.date")}</th>
-                                    <th scope="col">{t("home.examDuration")}</th>
-                                    <th scope="col">{t("home.history.by")}</th>
-                                    <th scope="col"><span className="sr-only">{t("home.history.delete")}</span></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {shown.map(run => <Row key={run.id} run={run} />)}
-                            </tbody>
-                        </table>
-                    )
-                : <Typography type="body" color="muted" className={styles.empty}>{t("home.history.empty")}</Typography>}
-            {shown.length < runs.length && (
-                <Button type="button" variant="ghost" className={styles.more} onClick={() => setAll(true)}>
-                    {t("home.history.showAll", { n: runs.length })}
-                </Button>
-            )}
-        </section>
+        </HomeSection>
     );
 }
 

@@ -6,17 +6,8 @@
     background: var(--panel);
 }
 
-.head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    padding: 1rem 1rem 0.5rem 1.5rem;
-}
-
 .empty {
-    padding: 0 1.5rem 1.5rem;
+    padding: 1.5rem;
 }
 
 .table {
@@ -26,7 +17,7 @@
 }
 
 .table th {
-    padding: 0.5rem 1.5rem;
+    padding: 0.75rem 1.5rem;
     color: var(--muted);
     font-size: var(--text-sm);
     font-weight: 500;
@@ -107,12 +98,8 @@
 
 /* Узкий экран: проведение занимает блок, под названием время и тот, кто проводил */
 @media (max-width: 48rem) {
-    .head {
-        padding: 0.75rem 1rem;
-    }
-
     .empty {
-        padding: 0 1rem 1rem;
+        padding: 1.25rem 1rem;
     }
 
     .table,
@@ -135,6 +122,10 @@
         gap: 0.25rem 0.75rem;
         padding: 0.875rem 1rem;
         border-top: 1px solid var(--line);
+    }
+
+    .table tr:first-child {
+        border-top: 0;
     }
 
     .table td {

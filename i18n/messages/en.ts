@@ -208,6 +208,7 @@ export const en: Messages = {
         noExamsStudent: "An exam will appear here once your teacher adds you to it.",
         runningNow: "Running now",
         noneRunning: "No exams are running.",
+        quickActions: "Quick actions",
         history: {
             title: "Past exams",
             date: "Held",
@@ -216,7 +217,7 @@ export const en: Messages = {
             unknown: "Not recorded",
             empty: "No exams have been held yet.",
             showAll: "Show all ({n})",
-            clear: "Clear history",
+            clear: "Clear",
             clearTitle: "Clear the exam history?",
             clearText: "All records will be permanently deleted. The exams, students and tickets will stay.",
             delete: "Delete record",

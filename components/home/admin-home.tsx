@@ -8,6 +8,7 @@ import { Messages } from "@/i18n/messages-provider";
 import { listExamRuns } from "@/lib/exams/exam-runs";
 import { listExams } from "@/lib/exams/exams";
 import { ExamHistory } from "./exam-history";
+import { HomeSection } from "./home-section";
 import styles from "./admin-home.module.css";
 
 /** Главная администратора: что идёт прямо сейчас, переход в разделы и прошедшие экзамены. */
@@ -25,34 +26,37 @@ export async function AdminHome() {
         <PageStack>
             <PageHeader title={t("home.adminHeading")} />
 
-            <section className={styles.panel} aria-labelledby="running-title">
-                <Typography type="h5" as="h2" id="running-title">{t("home.runningNow")}</Typography>
-                {running.length
-                    ? (
-                            <ul className={styles.running}>
-                                {running.map(exam => (
-                                    <li key={exam.id}>
-                                        <Typography type="h4" as="h3" className={styles.examName}>{exam.name}</Typography>
-                                        <StatusPill tone="ok">{t("home.examActive")}</StatusPill>
-                                    </li>
-                                ))}
-                            </ul>
-                        )
-                    : <Typography type="body" color="muted">{t("home.noneRunning")}</Typography>}
-            </section>
+            <HomeSection id="running-title" title={t("home.runningNow")}>
+                <div className={styles.panel}>
+                    {running.length
+                        ? (
+                                <ul className={styles.running}>
+                                    {running.map(exam => (
+                                        <li key={exam.id}>
+                                            <Typography type="h5" as="h3" className={styles.examName}>{exam.name}</Typography>
+                                            <StatusPill tone="ok">{t("home.examActive")}</StatusPill>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )
+                        : <Typography type="body" color="muted">{t("home.noneRunning")}</Typography>}
+                </div>
+            </HomeSection>
 
-            <nav className={styles.sections} aria-label={t("home.adminTitle")}>
-                {sections.map(({ href, icon: Icon, title, hint }) => (
-                    <Link key={href} href={href} className={styles.section}>
-                        <Icon className={styles.icon} strokeWidth={1.75} aria-hidden />
-                        <span className={styles.text}>
-                            <strong>{title}</strong>
-                            <span>{hint}</span>
-                        </span>
-                        <ChevronRight className={styles.arrow} size={18} aria-hidden />
-                    </Link>
-                ))}
-            </nav>
+            <HomeSection id="actions-title" title={t("home.quickActions")}>
+                <nav className={styles.sections} aria-labelledby="actions-title">
+                    {sections.map(({ href, icon: Icon, title, hint }) => (
+                        <Link key={href} href={href} className={styles.section}>
+                            <Icon className={styles.icon} strokeWidth={1.75} aria-hidden />
+                            <span className={styles.text}>
+                                <strong>{title}</strong>
+                                <span>{hint}</span>
+                            </span>
+                            <ChevronRight className={styles.arrow} size={18} aria-hidden />
+                        </Link>
+                    ))}
+                </nav>
+            </HomeSection>
 
             <Messages ns={["home"]}>
                 <ExamHistory runs={runs} />

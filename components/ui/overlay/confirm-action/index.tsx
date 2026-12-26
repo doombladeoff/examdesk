@@ -20,13 +20,15 @@ type Props = {
     description: ReactNode;
     error: string;
     danger?: boolean;
+    /** Опасное действие, но кнопка на странице нейтральная: красной она станет в окне. */
+    quiet?: boolean;
     disabled?: boolean;
     className?: string;
     action: () => Promise<void>;
 };
 
 /** Кнопка-значок, которая сначала спрашивает подтверждение в окне. */
-export function ConfirmAction({ icon: Icon, label, subject, title, description, error, danger = false, showLabel = false, disabled, className, action }: Props) {
+export function ConfirmAction({ icon: Icon, label, subject, title, description, error, danger = false, quiet = false, showLabel = false, disabled, className, action }: Props) {
     const { t } = useI18n();
     const router = useRouter();
     const [open, setOpen] = useState(false);
@@ -48,7 +50,7 @@ export function ConfirmAction({ icon: Icon, label, subject, title, description, 
     return (
         <>
             <Button
-                variant={showLabel ? (danger ? "danger" : "secondary") : "ghost"}
+                variant={showLabel ? (danger && !quiet ? "danger" : "secondary") : "ghost"}
                 isIconOnly={!showLabel}
                 className={className}
                 disabled={disabled}
