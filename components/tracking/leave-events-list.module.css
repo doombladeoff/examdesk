@@ -26,7 +26,7 @@
     corner-shape: round;
     background: var(--panel);
 }
-.table { width: 100%; border-collapse: collapse; text-align: left; }
+.table { --row: 4.625rem; width: 100%; border-collapse: collapse; text-align: left; }
 .table th {
     padding: 0.75rem 1.25rem;
     color: var(--muted);
@@ -48,9 +48,11 @@
 .absence { color: var(--muted); font-size: var(--text-md); font-variant-numeric: tabular-nums; }
 .absence[data-long] { color: var(--warn); font-weight: 600; }
 .when { white-space: nowrap; }
-.table td { height: 4.25rem; box-sizing: border-box; }
+.table td { height: var(--row); box-sizing: border-box; }
 /* Высота десяти строк: таблица не прыгает, когда загрузка закончилась или пришло первое событие. */
-.table .emptyCell { height: 42.5rem; padding: 0; }
+.table .emptyCell { height: calc(var(--row) * 10); padding: 0; }
+/* Короткая страница занимает столько же места, сколько полная. */
+.table .spare { height: calc(var(--row) * var(--spare)); padding: 0; }
 /* На телефоне таблица шире экрана, а сообщение остаётся по центру видимой части. */
 .emptyContent { position: sticky; left: 0; width: 100cqi; }
 .placeholder span {

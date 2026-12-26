@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/actions/button";
 import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
-import { useEffect, useId, useState, useTransition } from "react";
+import { useEffect, useId, useState, useTransition, type CSSProperties } from "react";
 import { Activity, ChevronDown, ClipboardList, Clock3, CloudOff, Hourglass, Trash2, UserRound } from "lucide-react";
 import { Pagination } from "@/components/ui/data/pagination";
 import { Dialog, DialogActions } from "@/components/ui/overlay/dialog";
@@ -45,8 +45,9 @@ export function LeaveEventsList() {
     const currentPage = Math.min(page, pages);
     const visibleEvents = events.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
     const loading = events.length === 0 && status !== "ready" && status !== "error";
-    /** Полосы-заглушки читаются как загрузка, поэтому без событий вместо них сообщение. */
     const empty = events.length === 0 && !loading;
+    /** Сколько строк не хватает до полной страницы. */
+    const spare = PAGE_SIZE - visibleEvents.length;
     const panelId = useId();
     const titleId = useId();
 
@@ -148,7 +149,13 @@ export function LeaveEventsList() {
                                     </td>
                                 </tr>
                             )}
-                            {!empty && Array.from({ length: PAGE_SIZE - visibleEvents.length }, (_, index) => (
+                            {/* Полосы читаются как загрузка, поэтому после неё остаток страницы просто пустой */}
+                            {!loading && !empty && spare > 0 && (
+                                <tr aria-hidden="true">
+                                    <td colSpan={5} className={styles.spare} style={{ "--spare": spare } as CSSProperties} />
+                                </tr>
+                            )}
+                            {loading && Array.from({ length: PAGE_SIZE }, (_, index) => (
                                 <tr key={`empty-${index}`} className={styles.placeholder} aria-hidden="true">
                                     <td>
                                         <span />
