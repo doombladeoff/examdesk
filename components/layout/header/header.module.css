@@ -3,34 +3,8 @@
     top: 0;
     z-index: 30;
     height: var(--header-h);
-}
-
-/*
- * Размытие вынесено в ::before: backdrop-filter на самой шапке сделал бы её
- * контейнером для fixed-элементов, и нижний tab bar на телефоне «прилип» бы к шапке.
- */
-.header::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 -1rem;
-    z-index: -1;
-    /* Вместо линии размытие плавно сходит на нет там, где под шапку уходит содержимое */
-    background: linear-gradient(color-mix(in srgb, var(--bg) 88%, transparent), color-mix(in srgb, var(--bg) 40%, transparent));
-    -webkit-backdrop-filter: var(--glass-filter);
-    backdrop-filter: var(--glass-filter);
-    -webkit-mask-image: linear-gradient(#000 65%, transparent);
-    mask-image: linear-gradient(#000 65%, transparent);
-    pointer-events: none;
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    .header::before {
-        inset: 0;
-        border-bottom: 1px solid var(--line);
-        background: var(--bg);
-        -webkit-mask-image: none;
-        mask-image: none;
-    }
+    border-bottom: 1px solid var(--line);
+    background: var(--bar);
 }
 
 /* Три колонки: логотип, навигация по центру, действия справа */

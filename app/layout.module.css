@@ -18,21 +18,20 @@
 /* Телефон: под последней строкой остаётся место для панели вкладок */
 @media (max-width: 48rem) {
     .workspace:has([data-nav]) .main {
-        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6rem);
+        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.75rem);
     }
 
     :global(body):has([data-nav]) {
-        --tabbar-space: 4.5rem;
+        --tabbar-space: 3.75rem;
     }
 }
 
 @media (min-width: 48.01rem) {
     .workspace:has([data-nav]) {
         display: grid;
-        grid-template-columns: 16.5rem minmax(0, 1fr);
-        padding-left: env(safe-area-inset-left, 0px);
+        grid-template-columns: calc(16.5rem + env(safe-area-inset-left, 0px)) minmax(0, 1fr);
     }
     .workspace:has([data-nav][data-collapsed="true"]) {
-        grid-template-columns: 5rem minmax(0, 1fr);
+        grid-template-columns: calc(5rem + env(safe-area-inset-left, 0px)) minmax(0, 1fr);
     }
 }
