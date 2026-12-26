@@ -28,7 +28,6 @@ export const en: Messages = {
             open: "Open menu",
             menu: "Menu",
             admin: "Administration",
-            management: "Management",
             collapse: "Collapse menu",
             expand: "Expand menu",
             aria: "Sections",

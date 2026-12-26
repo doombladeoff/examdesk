@@ -29,7 +29,6 @@ export const ru: Messages = {
             open: "Открыть меню",
             menu: "Меню",
             admin: "Администрирование",
-            management: "Управление",
             collapse: "Свернуть меню",
             expand: "Развернуть меню",
             aria: "Разделы",

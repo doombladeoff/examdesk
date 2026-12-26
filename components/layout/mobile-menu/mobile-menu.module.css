@@ -148,7 +148,7 @@
 
 .rowIcon {
     flex: none;
-    color: var(--accent);
+    color: var(--muted);
 }
 
 .row:active {
@@ -156,9 +156,12 @@
 }
 
 .row[data-active="true"] {
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--fill);
     font-weight: 600;
+}
+
+.row[data-active="true"] .rowIcon {
+    color: var(--accent);
 }
 
 .settings {

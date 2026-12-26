@@ -18,7 +18,7 @@
 @media (min-width: 48.01rem) {
     .workspace:has([data-nav]) {
         display: grid;
-        grid-template-columns: calc(16.5rem + env(safe-area-inset-left, 0px)) minmax(0, 1fr);
+        grid-template-columns: calc(17rem + env(safe-area-inset-left, 0px)) minmax(0, 1fr);
     }
     .workspace:has([data-nav][data-collapsed="true"]) {
         grid-template-columns: calc(5rem + env(safe-area-inset-left, 0px)) minmax(0, 1fr);

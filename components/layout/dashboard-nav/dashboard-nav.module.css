@@ -1,41 +1,103 @@
-/* Боковое меню компьютера: прижато к краю экрана и отделено линией. */
+/*
+ * Боковое меню компьютера: прижато к краю экрана и отделено линией.
+ * Цвет получает только текущий раздел, остальное нейтральное.
+ */
 .nav {
+    position: sticky;
+    top: var(--header-h);
+    align-self: start;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
+    height: var(--main-height);
+    padding: 1rem;
+    padding-left: calc(1rem + env(safe-area-inset-left, 0px));
+    border-right: 1px solid var(--line);
     background: var(--bar);
 }
 
-.link {
+.links {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: 0.125rem;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.link,
+.collapseToggle {
     display: flex;
+    flex: none;
     align-items: center;
+    gap: 0.75rem;
     min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.375rem 1rem; /* иконки на одной линии с логотипом в шапке */
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
     color: var(--ink);
+    font: inherit;
+    font-size: 0.9375rem;
+    text-align: left;
     text-decoration: none;
+    cursor: pointer;
     touch-action: manipulation;
-    transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-spring-snappy);
-}
-
-.link:active {
-    transform: scale(0.97);
-    transition-duration: 0.08s;
-}
-
-.link[data-active="true"] {
-    color: var(--accent);
-    font-weight: 600;
+    transition: background-color 0.15s;
 }
 
 .linkIcon {
-    display: grid;
     flex: none;
-    place-items: center;
+    color: var(--muted);
 }
 
 .linkLabel {
     min-width: 0;
 }
 
+.link[data-active="true"] {
+    background: var(--fill);
+    font-weight: 600;
+}
+
+.link[data-active="true"] .linkIcon {
+    color: var(--accent);
+}
+
+.link:active,
+.collapseToggle:active {
+    background: var(--fill-hover);
+    transition-duration: 0s;
+}
+
+.collapseToggle {
+    margin-block: 0.75rem;
+    color: var(--muted);
+}
+
+.collapseToggle svg {
+    flex: none;
+}
+
+.link:focus-visible,
+.collapseToggle:focus-visible {
+    outline-offset: -3px;
+}
+
+.account {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.75rem 0 0 0.25rem;
+    border-top: 1px solid var(--line);
+}
+
 .accountText {
     display: grid;
+    flex: 1;
     min-width: 0;
     line-height: 1.35;
 }
@@ -57,149 +119,64 @@
     font-size: var(--text-xs);
 }
 
-@media (min-width: 48.01rem) {
-    .nav {
-        position: sticky;
-        top: var(--header-h);
-        align-self: start;
-        display: flex;
-        flex-direction: column;
-        height: var(--main-height);
-        padding: 1rem;
-        padding-left: calc(1rem + env(safe-area-inset-left, 0px));
-        border-right: 1px solid var(--line);
-    }
-
-    .items {
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        gap: 1.25rem;
-        min-height: 0;
-        overflow-y: auto;
-    }
-
-    .primary {
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
-    }
-
-    .primary .link {
-        flex: 1;
-    }
-
-    .group {
-        display: grid;
-        gap: 0.125rem;
-    }
-
-    .sectionLabel {
-        margin: 0 0 0.375rem;
-        padding-inline: 1rem;
-        font-size: var(--text-sm);
-        font-weight: 600;
-    }
-
-    .link {
-        gap: 0.75rem;
-        min-height: 2.75rem;
-        padding: 0.375rem 1rem; /* иконки на одной линии с логотипом в шапке */
-        border-radius: var(--radius-md);
-        font-size: 0.9375rem;
-    }
-
-    .link[data-active="true"] {
-        background: var(--accent-soft);
-    }
-
-    .linkIcon {
-        color: var(--accent);
-    }
-
-    .collapseToggle {
-        display: grid;
-        flex: none;
-        place-items: center;
-        width: 2.5rem;
-        height: 2.5rem;
-        padding: 0;
-        border: 0;
-        border-radius: 50%;
-        corner-shape: round;
-        background: transparent;
-        color: var(--muted);
-        cursor: pointer;
-    }
-
-    .accountFooter {
-        display: grid;
-        gap: 0.25rem;
-        margin-top: auto;
-    }
-
-    .account {
-        display: flex;
-        align-items: center;
-        gap: 0.625rem;
-        min-width: 0;
-        padding: 0.5rem 1rem;
-    }
-
-    .signOut {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        width: 100%;
-        min-height: 2.75rem;
-        padding: 0.375rem 1rem;
-        border: 0;
-        border-radius: var(--radius-md);
-        background: transparent;
-        color: var(--danger);
-        font: inherit;
-        font-size: 0.9375rem;
-        cursor: pointer;
-        transition: background-color 0.15s;
-    }
-
-    .signOut svg {
-        flex: none;
-    }
-
-    .nav[data-collapsed="true"] {
-        padding-right: 0.75rem;
-        padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
-    }
-
-    .nav[data-collapsed="true"] .primary {
-        flex-direction: column;
-    }
-
-    .nav[data-collapsed="true"] .primary .link {
-        width: 100%;
-    }
-
-    .nav[data-collapsed="true"] :is(.link, .account, .signOut) {
-        justify-content: center;
-        padding-inline: 0;
-    }
-
-    .nav[data-collapsed="true"] :is(.linkLabel, .sectionLabel, .accountText),
-    .nav[data-collapsed="true"] .signOut span {
-        display: none;
-    }
+.signOut {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-right: -0.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    corner-shape: round;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+        background-color 0.15s,
+        color 0.15s;
 }
 
-@media (min-width: 48.01rem) and (hover: hover) {
-    .link:not([data-active="true"]):hover,
-    .collapseToggle:hover {
-        background: var(--fill);
+/* Подпись есть в aria-label и подсказке */
+.signOut span {
+    display: none;
+}
+
+@media (hover: hover) {
+    .link:not([data-active="true"], :active):hover,
+    .collapseToggle:not(:active):hover {
+        background: var(--tint);
     }
 
     .signOut:hover {
         background: var(--danger-soft);
+        color: var(--danger);
     }
+}
+
+/* Свёрнутое меню: только иконки */
+.nav[data-collapsed="true"] {
+    padding-right: 0.75rem;
+    padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
+}
+
+.nav[data-collapsed="true"] :is(.link, .collapseToggle) {
+    justify-content: center;
+    padding-inline: 0;
+}
+
+.nav[data-collapsed="true"] .account {
+    flex-direction: column;
+    padding-left: 0;
+}
+
+.nav[data-collapsed="true"] .signOut {
+    margin-right: 0;
+}
+
+.nav[data-collapsed="true"] :is(.linkLabel, .accountText) {
+    display: none;
 }
 
 /* Телефон: разделы в меню из шапки, components/layout/mobile-menu */
@@ -211,11 +188,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .link,
+    .collapseToggle,
     .signOut {
         transition: none;
-    }
-
-    .link:active {
-        transform: none;
     }
 }

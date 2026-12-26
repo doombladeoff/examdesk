@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/actions/button";
-import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
@@ -50,10 +49,6 @@ export function DashboardNav({ isAdmin, account, signOutAction }: {
     const pathname = usePathname();
     const collapsed = useSyncExternalStore(subscribeCollapsed, getCollapsed, getServerCollapsed);
 
-    function changeCollapsed(value: boolean) {
-        setCollapsedPreference(value);
-    }
-
     function link({ href, label, icon: Icon }: NavItem) {
         const active = isActiveItem(href, pathname);
         return (
@@ -66,7 +61,7 @@ export function DashboardNav({ isAdmin, account, signOutAction }: {
                 title={collapsed ? t(label) : undefined}
                 aria-current={active ? "page" : undefined}
             >
-                <span className={styles.linkIcon}><Icon size={20} aria-hidden /></span>
+                <Icon className={styles.linkIcon} size={20} aria-hidden />
                 <span className={styles.linkLabel}>{t(label)}</span>
             </Link>
         );
@@ -75,39 +70,32 @@ export function DashboardNav({ isAdmin, account, signOutAction }: {
     return (
         <nav className={styles.nav} aria-label={t("shell.nav.aria")} data-nav data-collapsed={collapsed}>
             {isAdmin && (
-                <div className={styles.items}>
-                    <div className={styles.primary}>
-                        {link(HOME_ITEM)}
-                        <Button
-                            variant="ghost"
-                            unstyled
-                            type="button"
-                            className={styles.collapseToggle}
-                            aria-expanded={!collapsed}
-                            aria-label={t(collapsed ? "shell.nav.expand" : "shell.nav.collapse")}
-                            title={t(collapsed ? "shell.nav.expand" : "shell.nav.collapse")}
-                            onClick={() => changeCollapsed(!collapsed)}
-                        >
-                            {collapsed ? <PanelLeftOpen size={20} aria-hidden /> : <PanelLeftClose size={20} aria-hidden />}
-                        </Button>
+                <>
+                    <div className={styles.links}>
+                        {[HOME_ITEM, ...MANAGEMENT_ITEMS].map(link)}
                     </div>
-                    <div className={styles.section}>
-                        <Typography type="body-sm" color="muted" className={styles.sectionLabel}>{t("shell.nav.management")}</Typography>
-                        <div className={styles.group}>
-                            {MANAGEMENT_ITEMS.map(link)}
-                        </div>
-                    </div>
-                    <div className={styles.accountFooter}>
-                        <div className={styles.account}>
-                            <Avatar name={account.name ?? ""} email={account.email} photo={account.photo} eager />
-                            <div className={styles.accountText}>
-                                <strong>{account.name || account.email || t("shell.nav.admin")}</strong>
-                                {account.name && account.email && <span>{account.email}</span>}
-                            </div>
+                    <Button
+                        variant="ghost"
+                        unstyled
+                        type="button"
+                        className={styles.collapseToggle}
+                        aria-expanded={!collapsed}
+                        aria-label={t(collapsed ? "shell.nav.expand" : "shell.nav.collapse")}
+                        title={collapsed ? t("shell.nav.expand") : undefined}
+                        onClick={() => setCollapsedPreference(!collapsed)}
+                    >
+                        {collapsed ? <PanelLeftOpen size={20} aria-hidden /> : <PanelLeftClose size={20} aria-hidden />}
+                        <span className={styles.linkLabel}>{t("shell.nav.collapse")}</span>
+                    </Button>
+                    <div className={styles.account}>
+                        <Avatar name={account.name ?? ""} email={account.email} photo={account.photo} eager />
+                        <div className={styles.accountText}>
+                            <strong>{account.name || account.email || t("shell.nav.admin")}</strong>
+                            {account.name && account.email && <span title={account.email}>{account.email}</span>}
                         </div>
                         <AccountClient signOutAction={signOutAction} className={styles.signOut} />
                     </div>
-                </div>
+                </>
             )}
         </nav>
     );

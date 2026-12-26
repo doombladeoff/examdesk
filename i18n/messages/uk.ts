@@ -31,7 +31,6 @@ export const uk = {
             open: "Відкрити меню",
             menu: "Меню",
             admin: "Адміністрування",
-            management: "Керування",
             collapse: "Згорнути меню",
             expand: "Розгорнути меню",
             aria: "Розділи",
