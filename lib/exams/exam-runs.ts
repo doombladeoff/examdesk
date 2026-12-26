@@ -5,12 +5,15 @@ import { listFinishedExams } from "@/lib/exams/exams";
 import type { ExamRun, RunPerson } from "@/types/exam-run";
 import { toDate } from "@/utils/date/date";
 
+export const RUNS_COLLECTION = "examRuns";
+/** Вместо id проведения в экзамене, запись о котором убрали из истории. */
+export const HIDDEN_RUN = "hidden";
 /** Столько последних проведений читает главная. */
 const HISTORY_LIMIT = 50;
 
 type Admin = { uid: string; name?: string; email?: string };
 
-const runs = () => adminDb().collection("examRuns");
+const runs = () => adminDb().collection(RUNS_COLLECTION);
 const toPerson = ({ uid, name, email }: Admin): RunPerson => ({ uid, name: name ?? "", email: email ?? "" });
 
 /**

@@ -1,0 +1,82 @@
+import { beforeEach, expect, it, vi } from "vitest";
+
+type Data = Record<string, unknown>;
+const { store, state } = vi.hoisted(() => ({
+    store: { exam: new Map<string, Record<string, unknown>>(), examRuns: new Map<string, Record<string, unknown>>() },
+    state: { admin: true },
+}));
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+vi.mock("firebase-admin/firestore", () => ({ FieldValue: {}, Timestamp: { now: () => "2026-12-31" } }));
+vi.mock("@/lib/auth/guards", () => ({
+    assertAdmin: async () => {
+        if (!state.admin) throw new Error("Unauthorized");
+    },
+}));
+vi.mock("@/lib/exams/exams", () => ({
+    listFinishedExams: async () => [...store.exam]
+        .filter(([, exam]) => !exam.active && exam.finishedAt)
+        .map(([id, exam]) => ({ id, runId: exam.runId ?? null })),
+}));
+vi.mock("@/lib/firebase/batch", () => ({
+    deleteByQuery: async (_db: unknown, remove: () => void) => remove(),
+}));
+vi.mock("@/lib/firebase/admin-db", () => {
+    const collection = (name: keyof typeof store) => ({
+        doc: (id: string) => ({ name, id }),
+        where: (field: string, _operator: string, limit: string) => () => {
+            for (const [id, data] of store[name]) if (typeof data[field] === "string" && data[field] <= limit) store[name].delete(id);
+        },
+    });
+    type Ref = { name: keyof typeof store; id: string };
+    return {
+        adminDb: () => ({
+            collection,
+            runTransaction: (run: (tx: unknown) => Promise<unknown>) => run({
+                get: async ({ name, id }: Ref) => ({ exists: store[name].has(id), data: () => store[name].get(id) }),
+                delete: ({ name, id }: Ref) => void store[name].delete(id),
+                update: ({ name, id }: Ref, patch: Data) => void store[name].set(id, { ...store[name].get(id), ...patch }),
+            }),
+        }),
+    };
+});
+
+import { clearExamRuns, deleteExamRun } from "./exam-runs";
+
+beforeEach(() => {
+    state.admin = true;
+    store.exam.clear();
+    store.examRuns.clear();
+    store.examRuns.set("done", { finishedAt: "2026-12-26" });
+    store.examRuns.set("other", { finishedAt: "2026-12-27" });
+    store.examRuns.set("running", { finishedAt: null });
+    store.exam.set("old", { name: "Math", finishedAt: "2026-12-25" });
+    store.exam.set("live", { active: true, runId: "running" });
+});
+
+it("deletes one finished run and never a running one", async () => {
+    await deleteExamRun("done");
+    expect([...store.examRuns.keys()]).toEqual(["other", "running"]);
+    await expect(deleteExamRun("running")).rejects.toThrow("running");
+    expect(store.examRuns.has("running")).toBe(true);
+});
+
+it("hides a run stored in the exam itself and keeps the exam", async () => {
+    await deleteExamRun("old");
+    expect(store.exam.get("old")).toEqual({ name: "Math", finishedAt: "2026-12-25", runId: "hidden" });
+});
+
+it("clears the history but keeps exams and the running one", async () => {
+    await clearExamRuns();
+    expect([...store.examRuns.keys()]).toEqual(["running"]);
+    expect(store.exam.get("old")).toMatchObject({ name: "Math", runId: "hidden" });
+    expect(store.exam.get("live")).toEqual({ active: true, runId: "running" });
+});
+
+it("works only for administrators", async () => {
+    state.admin = false;
+    await expect(deleteExamRun("done")).rejects.toThrow("Unauthorized");
+    await expect(clearExamRuns()).rejects.toThrow("Unauthorized");
+    expect(store.examRuns.size).toBe(3);
+});

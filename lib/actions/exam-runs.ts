@@ -1,0 +1,48 @@
+"use server";
+
+import { Timestamp } from "firebase-admin/firestore";
+import { revalidatePath } from "next/cache";
+import { assertAdmin } from "@/lib/auth/guards";
+import { HIDDEN_RUN, RUNS_COLLECTION } from "@/lib/exams/exam-runs";
+import { listFinishedExams } from "@/lib/exams/exams";
+import { adminDb } from "@/lib/firebase/admin-db";
+import { deleteByQuery } from "@/lib/firebase/batch";
+import { isExamId } from "@/utils/validation/exam-validation";
+
+/**
+ * Удаляет одно завершённое проведение. Записи до появления истории хранятся только
+ * в самом экзамене и имеют его id: такая запись скрывается, экзамен не меняется.
+ */
+async function removeRun(id: string) {
+    const db = adminDb();
+    await db.runTransaction(async (tx) => {
+        const runRef = db.collection(RUNS_COLLECTION).doc(id);
+        const examRef = db.collection("exam").doc(id);
+        const [run, exam] = [await tx.get(runRef), (await tx.get(examRef)).data()];
+        if (run.exists) {
+            // Идущий экзамен ещё допишет сюда время завершения
+            if (!run.data()?.finishedAt) throw new Error("Exam is running");
+            tx.delete(runRef);
+        }
+        if (exam?.finishedAt && !exam.runId && exam.active !== true) tx.update(examRef, { runId: HIDDEN_RUN });
+    });
+}
+
+export async function deleteExamRun(id: string) {
+    await assertAdmin();
+    if (!isExamId(id)) throw new Error("Invalid request");
+    await removeRun(id);
+    revalidatePath("/");
+}
+
+/** Очищает историю. Экзамены, студенты и идущие сейчас проведения остаются. */
+export async function clearExamRuns() {
+    await assertAdmin();
+    const db = adminDb();
+    // У идущих проведений finishedAt равен null: сравнение с датой их не находит
+    await deleteByQuery(db, db.collection(RUNS_COLLECTION).where("finishedAt", "<=", Timestamp.now()));
+    for (const exam of await listFinishedExams()) {
+        if (!exam.runId) await removeRun(exam.id);
+    }
+    revalidatePath("/");
+}
