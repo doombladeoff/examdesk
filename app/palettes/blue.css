@@ -1,0 +1,17 @@
+/* Палитра «Синяя»: первая тема сайта. Как включить: см. импорт палитры в app/layout.tsx */
+:root {
+    --accent: #0066cc;
+    --accent-fill: #0071e3; /* фон под --on-accent */
+    --accent-hover: #0064c9;
+    --accent-soft: rgba(0, 113, 227, 0.09);
+    --on-accent: #ffffff;
+    --logo: linear-gradient(#2b8dff, #0066d6);
+}
+
+:root[data-theme="dark"] {
+    --accent: #47a6ff;
+    --accent-fill: #0071e3;
+    --accent-hover: #1a80e6;
+    --accent-soft: rgba(41, 151, 255, 0.14);
+    --on-accent: #ffffff;
+}

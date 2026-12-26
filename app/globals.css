@@ -101,12 +101,7 @@
     --border-strong: #aeaeb2;
     --panel-line: transparent; /* группы отделяет цвет фона, рамка нужна только при повышенном контрасте */
 
-    /* Accent */
-    --accent: #0066cc;
-    --accent-fill: #0071e3; /* фон под белым текстом */
-    --accent-hover: #0064c9;
-    --accent-soft: rgba(0, 113, 227, 0.09);
-    --on-accent: #ffffff;
+    /* Акцент (--accent*, --on-accent, --logo) задаёт палитра из app/palettes */
 
     /* States */
     --ok: #16723d;
@@ -168,12 +163,6 @@
 
     --line: rgba(84, 84, 88, 0.6);
     --border-strong: #636366;
-
-    --accent: #47a6ff;
-    --accent-fill: #0071e3;
-    --accent-hover: #1a80e6;
-    --accent-soft: rgba(41, 151, 255, 0.14);
-    --on-accent: #ffffff;
 
     --ok: #58d68d;
     --danger: #ff6961;

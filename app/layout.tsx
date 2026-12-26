@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+// Палитра сайта. Прежняя синяя тема: "./palettes/blue.css"
+import "./palettes/mono.css";
 import "./typography.css";
 import { Suspense } from "react";
 import { LeaveAlertsGate } from "@/components/tracking/leave-alerts-gate";
