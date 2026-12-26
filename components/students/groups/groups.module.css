@@ -110,15 +110,20 @@
 }
 
 .memberGroup {
-    padding: 0.0625rem 0.5rem;
+    padding: 0.125rem 0.625rem;
     border-radius: 999px;
     corner-shape: round;
-    background: var(--tint);
-    color: var(--muted);
-    font-size: var(--text-xs);
+    background: color-mix(in srgb, var(--ink) 16%, transparent);
+    color: var(--ink);
+    font-size: var(--text-sm);
     font-weight: 600;
     line-height: 1.4;
     overflow-wrap: anywhere;
+}
+
+/* С плашкой имени нужно больше места, иначе она переносится и строки разной высоты */
+.members:has(.memberGroup) {
+    columns: 21rem;
 }
 
 .memberName,
