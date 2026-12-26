@@ -21,8 +21,10 @@ export function Header() {
                 </Link>
 
                 <div className={styles.actions}>
-                    <LanguageSwitch />
-                    <ThemeToggle />
+                    <div className={styles.settings}>
+                        <LanguageSwitch />
+                        <ThemeToggle />
+                    </div>
                     <Suspense fallback={<Skeleton className={sk.account} />}>
                         <Account />
                     </Suspense>

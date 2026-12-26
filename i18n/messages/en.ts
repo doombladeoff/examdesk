@@ -25,6 +25,8 @@ export const en: Messages = {
             home: "Go to the home page",
         },
         nav: {
+            open: "Open menu",
+            menu: "Menu",
             admin: "Administration",
             management: "Management",
             collapse: "Collapse menu",
@@ -37,11 +39,12 @@ export const en: Messages = {
             students: "Students",
         },
         theme: {
+            short: "Theme",
             group: "Colour theme",
             light: "Light theme",
             dark: "Dark theme",
         },
-        lang: { label: "Interface language" },
+        lang: { short: "Language", label: "Interface language" },
         account: {
             signOut: "Sign out",
             title: "Sign out",

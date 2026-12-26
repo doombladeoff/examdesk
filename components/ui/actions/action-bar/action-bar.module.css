@@ -52,10 +52,9 @@
     }
 }
 
-/* Над нижним меню на телефоне */
 @media (max-width: 48rem) {
     .bar {
-        bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem + var(--tabbar-space));
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
     }
 }
 

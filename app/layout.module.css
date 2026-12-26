@@ -15,17 +15,6 @@
     margin-inline: auto;
 }
 
-/* Телефон: под последней строкой остаётся место для панели вкладок */
-@media (max-width: 48rem) {
-    .workspace:has([data-nav]) .main {
-        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.75rem);
-    }
-
-    :global(body):has([data-nav]) {
-        --tabbar-space: 3.75rem;
-    }
-}
-
 @media (min-width: 48.01rem) {
     .workspace:has([data-nav]) {
         display: grid;

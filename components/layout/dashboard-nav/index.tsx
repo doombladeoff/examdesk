@@ -5,19 +5,12 @@ import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { Activity, ClipboardList, House, PanelLeftClose, PanelLeftOpen, Ticket, Users, type LucideIcon } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { Avatar } from "@/components/ui/data/avatar";
 import { AccountClient } from "@/components/layout/header/account-client";
-import type { MessageKey } from "@/i18n/types";
+import { HOME_ITEM, MANAGEMENT_ITEMS, isActiveItem, type NavItem } from "./nav-items";
 import styles from "./dashboard-nav.module.css";
-
-type Item = { href: string; label: MessageKey; icon: LucideIcon };
-const home: Item = { href: "/", label: "shell.nav.home", icon: House };
-const exam: Item = { href: "/exam", label: "shell.nav.exam", icon: ClipboardList };
-const tracking: Item = { href: "/exam/tracking", label: "shell.nav.tracking", icon: Activity };
-const tickets: Item = { href: "/admin/ticket-sets", label: "shell.nav.tickets", icon: Ticket };
-const students: Item = { href: "/admin/students", label: "shell.nav.students", icon: Users };
 
 const collapseKey = "dashboard-nav-collapsed";
 const collapseListeners = new Set<() => void>();
@@ -61,12 +54,11 @@ export function DashboardNav({ isAdmin, account, signOutAction }: {
         setCollapsedPreference(value);
     }
 
-    function link({ href, label, icon: Icon }: Item) {
-        const active = href === "/exam" && pathname.startsWith("/exam/tracking")
-            ? false
-            : href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+    function link({ href, label, icon: Icon }: NavItem) {
+        const active = isActiveItem(href, pathname);
         return (
             <Link
+                key={href}
                 href={href}
                 className={styles.link}
                 data-active={active}
@@ -85,7 +77,7 @@ export function DashboardNav({ isAdmin, account, signOutAction }: {
             {isAdmin && (
                 <div className={styles.items}>
                     <div className={styles.primary}>
-                        {link(home)}
+                        {link(HOME_ITEM)}
                         <Button
                             variant="ghost"
                             unstyled
@@ -102,10 +94,7 @@ export function DashboardNav({ isAdmin, account, signOutAction }: {
                     <div className={styles.section}>
                         <Typography type="body-sm" color="muted" className={styles.sectionLabel}>{t("shell.nav.management")}</Typography>
                         <div className={styles.group}>
-                            {link(exam)}
-                            {link(tracking)}
-                            {link(tickets)}
-                            {link(students)}
+                            {MANAGEMENT_ITEMS.map(link)}
                         </div>
                     </div>
                     <div className={styles.accountFooter}>

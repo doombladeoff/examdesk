@@ -26,6 +26,8 @@ export const ru: Messages = {
             home: "На главную",
         },
         nav: {
+            open: "Открыть меню",
+            menu: "Меню",
             admin: "Администрирование",
             management: "Управление",
             collapse: "Свернуть меню",
@@ -38,11 +40,12 @@ export const ru: Messages = {
             students: "Студенты",
         },
         theme: {
+            short: "Тема",
             group: "Выбор темы оформления",
             light: "Светлая тема",
             dark: "Тёмная тема",
         },
-        lang: { label: "Язык интерфейса" },
+        lang: { short: "Язык", label: "Язык интерфейса" },
         account: {
             signOut: "Выйти",
             title: "Выход из аккаунта",

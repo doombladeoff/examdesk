@@ -49,6 +49,12 @@
     gap: 0.75rem;
 }
 
+.settings {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
 .account {
     display: flex;
     align-items: center;
@@ -80,33 +86,14 @@
     }
 }
 
-/* У администратора выход есть в боковом меню; в шапке он нужен только на телефоне */
-@media (min-width: 48.01rem) {
-    .phoneOnly {
-        display: none;
-    }
-}
-
-/* Телефон: разделы в нижней панели вкладок, здесь остаются логотип и действия */
+/*
+ * Телефон: язык, тема и выход в меню. Меню есть только после входа,
+ * поэтому гость видит язык и тему прямо в шапке.
+ */
 @media (max-width: 48rem) {
-    .inner {
-        grid-template-columns: 1fr auto;
-    }
-
-    .actions {
-        grid-column: 2;
-        gap: 0.5rem;
-    }
-}
-
-/* Узкий телефон: всё помещается в строку */
-@media (max-width: 26rem) {
-    .inner {
-        gap: 0.5rem;
-    }
-
-    .actions {
-        gap: 0.25rem;
+    .desktopOnly,
+    .actions:not(:has([data-guest])) .settings {
+        display: none;
     }
 }
 

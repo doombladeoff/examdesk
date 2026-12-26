@@ -28,6 +28,8 @@ export const uk = {
             home: "На головну",
         },
         nav: {
+            open: "Відкрити меню",
+            menu: "Меню",
             admin: "Адміністрування",
             management: "Керування",
             collapse: "Згорнути меню",
@@ -40,11 +42,12 @@ export const uk = {
             students: "Студенти",
         },
         theme: {
+            short: "Тема",
             group: "Вибір теми оформлення",
             light: "Світла тема",
             dark: "Темна тема",
         },
-        lang: { label: "Мова інтерфейсу" },
+        lang: { short: "Мова", label: "Мова інтерфейсу" },
         account: {
             signOut: "Вийти",
             title: "Вихід з акаунта",

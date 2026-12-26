@@ -1,7 +1,4 @@
-/*
- * Одно меню в двух видах: на компьютере боковая панель, на телефоне нижняя
- * панель вкладок. В обоих случаях она прижата к краям экрана и отделена линией.
- */
+/* Боковое меню компьютера: прижато к краю экрана и отделено линией. */
 .nav {
     min-width: 0;
     background: var(--bar);
@@ -59,8 +56,6 @@
     color: var(--muted);
     font-size: var(--text-xs);
 }
-
-/* ---------- Компьютер: боковая панель ---------- */
 
 @media (min-width: 48.01rem) {
     .nav {
@@ -207,50 +202,10 @@
     }
 }
 
-/* ---------- Телефон: нижняя панель вкладок ---------- */
-
+/* Телефон: разделы в меню из шапки, components/layout/mobile-menu */
 @media (max-width: 48rem) {
     .nav {
-        position: fixed;
-        inset: auto 0 0;
-        z-index: 20;
-        display: flex;
-        padding: 0.25rem max(0.25rem, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 0.25rem) max(0.25rem, env(safe-area-inset-left, 0px));
-        border-top: 1px solid var(--line);
-    }
-
-    /* Вложенные группы нужны только боковой панели */
-    .items,
-    .primary,
-    .section,
-    .group {
-        display: contents;
-    }
-
-    .collapseToggle,
-    .sectionLabel,
-    .accountFooter {
         display: none;
-    }
-
-    .link {
-        flex: 1 1 0;
-        flex-direction: column;
-        justify-content: center;
-        gap: 0.0625rem;
-        min-height: 3.25rem;
-        padding: 0.25rem;
-        border-radius: var(--radius-md);
-        font-size: 0.6875rem;
-        font-weight: 500;
-        letter-spacing: 0.005em;
-    }
-
-    .linkLabel {
-        max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 }
 

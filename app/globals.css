@@ -9,7 +9,6 @@
 
     /* Каркас */
     --header-h: 4rem;
-    --tabbar-space: 0rem; /* место под нижнюю панель вкладок; задаёт app/layout.module.css */
     --site-max: 2560px;
     --content-max: var(--site-max);
     --content-pad: clamp(1.5rem, 3vw, 2.5rem);
