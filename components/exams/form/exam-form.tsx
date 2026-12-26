@@ -135,6 +135,7 @@ export function ExamForm({ initial, ticketSets, groups }: {
     }, []);
 
     const pickFile = () => fileInput.current?.click();
+    const merged = groups.find(group => group.id === groupId)?.students.some(student => student.group) ?? false;
     const ticketSet = ticketSets.find(set => set.url === url.trim());
     const rowError = errors.row && t(ROW_ERRORS[errors.row.reason], { n: errors.row.index + 1 });
 
@@ -271,6 +272,7 @@ export function ExamForm({ initial, ticketSets, groups }: {
                             <RandomTickets
                                 students={students}
                                 ticketUrl={url}
+                                merged={merged}
                                 disabled={pending || reading}
                                 onDistribute={(rows, assigned) => {
                                     setStudents(rows);

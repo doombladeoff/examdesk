@@ -12,22 +12,28 @@ function groupKey(row: Row) {
     return row.group.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
+/** Есть ли в списке разные группы. */
+export function hasSeveralGroups(students: readonly Row[]) {
+    return new Set(students.map(groupKey)).size > 1;
+}
+
 function secureRandomInt(max: number) {
     return crypto.getRandomValues(new Uint32Array(1))[0] % max;
 }
 
 /**
  * Раздаёт билеты 1…tickets случайно, без повторов внутри группы.
+ * together: без повторов во всём списке, а не только внутри группы.
  * keep: уже назначенные номера остаются, раздаются только недостающие.
  */
 export function distributeTickets<T extends Row>(
     students: readonly T[],
     tickets: number,
-    { keep = false, randomInt = secureRandomInt }: { keep?: boolean; randomInt?: (max: number) => number } = {},
+    { keep = false, together = false, randomInt = secureRandomInt }: { keep?: boolean; together?: boolean; randomInt?: (max: number) => number } = {},
 ): Distribution<T> {
     const groups = new Map<string, number[]>();
     for (const [index, student] of students.entries()) {
-        const key = groupKey(student);
+        const key = together ? "" : groupKey(student);
         const rows = groups.get(key);
         if (rows) rows.push(index);
         else groups.set(key, [index]);
@@ -53,12 +59,12 @@ export function distributeTickets<T extends Row>(
     return { ok: true, students: result, assigned };
 }
 
-/** Есть ли в одной группе два одинаковых билета (например, так было в файле). */
-export function findRepeatedTicket(students: readonly Row[]): { group: string; ticketNumber: number } | null {
+/** Есть ли в одной группе (together: во всём списке) два одинаковых билета (например, так было в файле). */
+export function findRepeatedTicket(students: readonly Row[], together = false): { group: string; ticketNumber: number } | null {
     const seen = new Set<string>();
     for (const student of students) {
         if (student.ticketNumber === null) continue;
-        const key = `${student.ticketNumber}/${groupKey(student)}`;
+        const key = together ? String(student.ticketNumber) : `${student.ticketNumber}/${groupKey(student)}`;
         if (seen.has(key)) return { group: student.group.trim(), ticketNumber: student.ticketNumber };
         seen.add(key);
     }
