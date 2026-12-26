@@ -2,6 +2,7 @@ import { getSession, getVerifiedSession, verifiedEmail } from "@/lib/auth/sessio
 import { getDriveFileId } from "@/lib/tickets/ticket-link";
 import { getUserTicket } from "@/lib/tickets/user-ticket";
 import { findExamStudent } from "@/lib/exams/exams";
+import { getStudent } from "@/lib/students/students";
 import { TICKET_PREVIEW_HEADER } from "@/lib/tickets/constants";
 import { getTicketPage } from "@/lib/pdf/ticket-pdf";
 
@@ -10,7 +11,8 @@ import { getTicketPage } from "@/lib/pdf/ticket-pdf";
  * Адрес исходного файла браузеру не сообщается. Открыть маршрут как ссылку нельзя.
  * Без параметров: билет самого пользователя.
  * ?uid=<id документа>: билет этого студента, только для администратора
- * (с проверкой отзыва сессии).
+ * (с проверкой отзыва сессии). Вместе с examId: его билет в этом экзамене,
+ * в том числе до запуска и после завершения.
  */
 export async function GET(request: Request) {
     if (!request.headers.has(TICKET_PREVIEW_HEADER)) return new Response(null, { status: 403 });
@@ -23,9 +25,14 @@ export async function GET(request: Request) {
     if (!session) return new Response(null, { status: 401 });
 
     let ticket;
-    if (examId !== null) {
+    if (examId !== null && uid) {
+        if (!session.isAdmin) return new Response(null, { status: 403 });
+        const student = await getStudent(uid);
+        ticket = student && (await findExamStudent(examId, student.email))?.student;
+    }
+    else if (examId !== null) {
         const assignment = await findExamStudent(examId, verifiedEmail(session));
-        if (!assignment || !assignment.exam.active || uid) return new Response(null, { status: 403 });
+        if (!assignment || !assignment.exam.active) return new Response(null, { status: 403 });
         ticket = assignment.student;
     }
     else if (!session.isAdmin) return new Response(null, { status: 403 });

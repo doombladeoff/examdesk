@@ -12,6 +12,7 @@ export const en: Messages = {
         save: "Save",
         clearSearch: "Clear search",
         justNow: "just now",
+        copied: "Copied",
     },
 
     shell: {
@@ -301,17 +302,53 @@ export const en: Messages = {
         groupAdmin: "Student’s group",
         groupSelf: "Your group",
         loading: "Loading student",
+        copyEmail: "Copy email",
+        copyId: "Copy identifier",
+        write: "Write",
+        stats: {
+            exams: "Exams",
+            leaves: "Times left the window",
+            away: "Time away",
+        },
+        exams: {
+            title: "Exams",
+            emptyTitle: "No exams yet",
+            emptyText: "The student is not on the list of any exam.",
+            archived: "Archived",
+            ticket: "Ticket No. {n}",
+            noTicket: "No ticket",
+            leaves: {
+                one: "left the window {n} time",
+                other: "left the window {n} times",
+            },
+        },
+        leaves: {
+            emptyTitle: "The student never left the window",
+            emptyText: "Every time the student leaves the exam window will be listed here.",
+        },
+        note: {
+            title: "Note",
+            placeholder: "For example, what you agreed about a retake",
+            hint: "Only teachers can see it",
+            error: "The note could not be saved. Try again.",
+        },
+        group: {
+            field: "Group",
+            edit: "Change group",
+            hint: "This changes the profile only. Exam lists keep the group they have.",
+            error: "The group could not be changed. Try again.",
+        },
         details: {
             title: "Details",
             lastLogin: "Last sign-in",
             firstLogin: "First sign-in",
             id: "Identifier",
             never: "Never signed in",
+            listedAs: "In exam lists",
         },
         ticket: {
             title: "Exam ticket",
             emptyTitle: "No ticket assigned",
-            emptyAdmin: "It will appear after the answers spreadsheet is uploaded.",
             emptyStudent:
                 "It will appear here once your teacher records your choice.",
             uploadAnswers: "Upload answers",

@@ -1,19 +1,46 @@
 import { Messages } from "@/i18n/messages-provider";
+import type { StudentExam } from "@/lib/students/student-exams";
+import type { StudentNote as Note } from "@/lib/students/student-notes";
+import type { LeaveEvent } from "@/types/leave-event";
 import type { Student } from "@/types/student";
+import { summarizeAbsence } from "@/utils/tracking/summarize-absence";
 import { StudentDetails } from "./student-details";
+import { StudentExams } from "./student-exams";
 import { StudentHero } from "./student-hero";
+import { StudentLeaves } from "./student-leaves";
+import { StudentNote } from "./student-note";
+import { StudentStats } from "./student-stats";
 import { StudentTicket } from "./student-ticket";
 import styles from "./student-profile.module.css";
 
-/** Страница студента у администратора: шапка, данные и управление билетом. */
-export function StudentProfile({ student }: { student: Student }) {
+type Props = {
+    student: Student;
+    exams: StudentExam[];
+    events: LeaveEvent[];
+    note: Note;
+};
+
+/** Страница студента у администратора: кто это, его экзамены, уходы из окна и заметка. */
+export function StudentProfile({ student, exams, events, note }: Props) {
+    const { total, byExam } = summarizeAbsence(events);
+    // Билет, назначенный лично, а не в экзамене: остался у старых записей
+    const ownTicket = student.ticketNumber != null || !!student.choice || !!student.ticketUrl;
+
     return (
         <Messages ns={["profile"]}>
             <div className={styles.root}>
-                <StudentHero student={student} />
+                <StudentHero student={student} exams={exams} />
+                <StudentStats exams={exams.length} absence={total} lastLoginAt={student.lastLoginAt} />
                 <div className={styles.layout}>
-                    <StudentDetails student={student} />
-                    <StudentTicket student={student} />
+                    <div className={styles.column}>
+                        <StudentExams uid={student.id} exams={exams} absence={byExam} />
+                        <StudentLeaves events={events} />
+                    </div>
+                    <div className={styles.column}>
+                        <StudentDetails student={student} exams={exams} />
+                        <StudentNote uid={student.id} note={note} />
+                        {ownTicket && <StudentTicket student={student} />}
+                    </div>
                 </div>
             </div>
         </Messages>

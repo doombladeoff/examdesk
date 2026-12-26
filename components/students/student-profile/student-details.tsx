@@ -1,95 +1,49 @@
-import { Typography } from "@/components/ui/typography";
-import {
-    CalendarCheck,
-    Clock,
-    Fingerprint,
-    type LucideIcon,
-} from "lucide-react";
 import type { ReactNode } from "react";
-import type { Student } from "@/types/student";
-import type { Locale } from "@/i18n/config";
-import { getTranslator } from "@/i18n/server";
+import { CopyButton } from "@/components/ui/actions/copy-button";
 import { LocalTime } from "@/components/ui/data/local-time";
-import { formatRelative } from "@/utils/date/date";
+import { Section } from "@/components/ui/layout/section";
+import { getTranslator } from "@/i18n/server";
+import type { StudentExam } from "@/lib/students/student-exams";
+import type { Student } from "@/types/student";
+import { studentGroups } from "@/utils/students/student-groups";
+import { EditGroup } from "./edit-group";
 import styles from "./student-profile.module.css";
 
-type Props = {
-    student: Student;
-};
-
-/** Данные, которых нет в шапке и в панели билета: активность и идентификатор. */
-export async function StudentDetails({ student }: Props) {
-    const { t, locale } = await getTranslator();
-    const { id, lastLoginAt, createdAt } = student;
-    const justNow = t("common.justNow");
+/** Сведения о студенте, которых нет в шапке. */
+export async function StudentDetails({ student, exams }: { student: Student; exams: StudentExam[] }) {
+    const { t } = await getTranslator();
+    const { id, name, email, group, lastLoginAt, createdAt } = student;
+    const groups = studentGroups(group, exams);
+    // Имя в аккаунте студент выбирает сам, поэтому важно, как его записал преподаватель
+    const listed = [...new Set(exams.map(exam => exam.student.name).filter(item => item && item !== name.trim()))];
 
     return (
-        <section className={styles.panel}>
-            <Typography type="body-xs" as="h2" className="eyebrow">{t("profile.details.title")}</Typography>
-
-            <dl className={styles.list}>
-                <Row icon={Clock} label={t("profile.details.lastLogin")}>
-                    {lastLoginAt
-                        ? (
-                                <Moment iso={lastLoginAt} locale={locale} justNow={justNow} />
-                            )
-                        : (
-                                t("profile.details.never")
-                            )}
+        <Section id="student-details" title={t("profile.details.title")}>
+            <dl className={styles.card}>
+                {listed.length > 0 && <Row label={t("profile.details.listedAs")}>{listed.join(", ")}</Row>}
+                <Row label={t("profile.group.field")} action={<EditGroup uid={id} email={email} group={group} suggested={groups[0] ?? ""} />}>
+                    {groups.join(", ") || "—"}
                 </Row>
-
-                {createdAt && (
-                    <Row icon={CalendarCheck} label={t("profile.details.firstLogin")}>
-                        <Moment iso={createdAt} locale={locale} justNow={justNow} />
-                    </Row>
-                )}
-
-                <Row icon={Fingerprint} label={t("profile.details.id")}>
+                <Row label={t("profile.details.lastLogin")}>
+                    {lastLoginAt ? <LocalTime iso={lastLoginAt} /> : t("profile.details.never")}
+                </Row>
+                {createdAt && <Row label={t("profile.details.firstLogin")}><LocalTime iso={createdAt} /></Row>}
+                <Row label={t("profile.details.id")} action={<CopyButton value={id} label={t("profile.copyId")} />}>
                     <span className={styles.mono}>{id}</span>
                 </Row>
             </dl>
-        </section>
+        </Section>
     );
 }
 
-function Row({
-    icon: Icon,
-    label,
-    children,
-}: {
-    icon: LucideIcon;
-    label: string;
-    children: ReactNode;
-}) {
+function Row({ label, action, children }: { label: string; action?: ReactNode; children: ReactNode }) {
     return (
         <div className={styles.row}>
-            <dt>
-                <span className={styles.rowIcon} aria-hidden>
-                    <Icon />
-                </span>
-                {label}
-            </dt>
-            <dd>{children}</dd>
+            <dt>{label}</dt>
+            <dd>
+                {children}
+                {action}
+            </dd>
         </div>
-    );
-}
-
-/** Дата и, мелким шрифтом, «сколько прошло». */
-function Moment({
-    iso,
-    locale,
-    justNow,
-}: {
-    iso: string;
-    locale: Locale;
-    justNow: string;
-}) {
-    return (
-        <>
-            <LocalTime iso={iso} />
-            <span className={styles.sub}>
-                {formatRelative(iso, locale, justNow)}
-            </span>
-        </>
     );
 }

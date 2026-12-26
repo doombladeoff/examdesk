@@ -49,6 +49,20 @@ export async function listLeaveEvents(since?: Date): Promise<LeaveEvent[]> {
         .map(doc => toEvent(doc.id, doc.data()))
         .filter((e): e is LeaveEvent => e !== null);
 
+    return withExamNames(events);
+}
+
+/** Все уходы одного студента, новые сверху. Порядок задаётся здесь: запросу хватает обычного индекса по uid. */
+export async function listStudentLeaveEvents(uid: string): Promise<LeaveEvent[]> {
+    const snap = await adminDb().collection(LEAVE_COLLECTION).where("uid", "==", uid).get();
+    const events = snap.docs
+        .map(doc => toEvent(doc.id, doc.data()))
+        .filter((e): e is LeaveEvent => e !== null)
+        .sort((a, b) => b.at.localeCompare(a.at));
+    return withExamNames(events);
+}
+
+async function withExamNames(events: LeaveEvent[]): Promise<LeaveEvent[]> {
     // Older events may have an exam ID without a saved name.
     const missingIds = [...new Set(events.filter(e => !e.examName?.trim() && e.examId).map(e => e.examId!))];
     const names = new Map(await Promise.all(missingIds.map(async (id) => {

@@ -1,6 +1,5 @@
 import { Typography } from "@/components/ui/typography";
-import Link from "next/link";
-import { ClipboardList, ExternalLink, Link2, Ticket } from "lucide-react";
+import { ExternalLink, Link2 } from "lucide-react";
 import { parseTicketLink } from "@/lib/tickets/ticket-link";
 import { getTranslator } from "@/i18n/server";
 import type { Student } from "@/types/student";
@@ -10,32 +9,11 @@ import { DeleteTicket } from "./delete-ticket";
 import { DeleteTicketLink } from "./delete-ticket-link";
 import styles from "./student-profile.module.css";
 
-/** Билет студента и действия администратора с ним. */
+/** Личный билет студента, назначенный не в экзамене, и действия администратора с ним. */
 export async function StudentTicket({ student }: { student: Student }) {
     const { t } = await getTranslator();
     const { id, email, ticketNumber, choice, ticketUrl } = student;
     const link = parseTicketLink(ticketUrl);
-
-    if (ticketNumber == null && !choice) {
-        return (
-            <aside className={styles.panel} aria-labelledby="student-ticket">
-                <Typography type="h2" id="student-ticket" className="eyebrow">{t("profile.ticket.title")}</Typography>
-                <div className={styles.body}>
-                    <div className={styles.empty}>
-                        <Ticket className={styles.emptyIcon} aria-hidden />
-                        <Typography type="body" className={styles.emptyTitle}>{t("profile.ticket.emptyTitle")}</Typography>
-                        <Typography type="body" className={styles.emptyText}>{t("profile.ticket.emptyAdmin")}</Typography>
-                    </div>
-                </div>
-                <div className={styles.actions}>
-                    <Link href="/exam" className="btn btn-secondary">
-                        <ClipboardList size={16} aria-hidden />
-                        {t("shell.nav.exam")}
-                    </Link>
-                </div>
-            </aside>
-        );
-    }
 
     return (
         <aside className={styles.panel} aria-labelledby="student-ticket">
@@ -49,7 +27,7 @@ export async function StudentTicket({ student }: { student: Student }) {
                                 {ticketNumber}
                             </Typography>
                         )
-                    : <Typography type="body" className={styles.choiceLarge}>{choice}</Typography>}
+                    : <Typography type="body" className={styles.choiceLarge}>{choice || "—"}</Typography>}
 
                 {!link && (
                     <Typography
@@ -92,7 +70,7 @@ export async function StudentTicket({ student }: { student: Student }) {
                 <DeleteTicket
                     uid={id}
                     email={email}
-                    ticketLabel={ticketNumber != null ? `№ ${ticketNumber}` : `«${choice}»`}
+                    ticketLabel={ticketNumber != null ? `№ ${ticketNumber}` : `«${choice || "—"}»`}
                 />
             </div>
         </aside>

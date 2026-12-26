@@ -5,7 +5,10 @@ import { StudentProfile } from "@/components/students/student-profile";
 import { StudentProfileSkeleton } from "@/components/students/student-profile/student-profile-skeleton";
 import { getTranslator } from "@/i18n/server";
 import { requireAdmin } from "@/lib/auth/guards";
+import { listExamsOfStudent } from "@/lib/students/student-exams";
+import { getStudentNote } from "@/lib/students/student-notes";
 import { getStudent } from "@/lib/students/students";
+import { listStudentLeaveEvents } from "@/lib/tracking/leave-events";
 import { getUserAuthInfo } from "@/lib/auth/user-auth";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -36,8 +39,12 @@ async function Student({ params }: Props) {
 
     // Фото и дата первого входа сохраняются в документе при входе.
     // В Firebase Auth идём только за тем, чего там ещё нет (старые записи).
-    const auth
-        = student.photo && student.createdAt ? null : await getUserAuthInfo(id);
+    const [auth, exams, events, note] = await Promise.all([
+        student.photo && student.createdAt ? null : getUserAuthInfo(id),
+        listExamsOfStudent(student.email),
+        listStudentLeaveEvents(student.id),
+        getStudentNote(student.id),
+    ]);
 
     return (
         <StudentProfile
@@ -46,6 +53,9 @@ async function Student({ params }: Props) {
                 photo: student.photo ?? auth?.photo ?? null,
                 createdAt: student.createdAt ?? auth?.createdAt ?? null,
             }}
+            exams={exams}
+            events={events}
+            note={note}
         />
     );
 }
