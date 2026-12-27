@@ -24,16 +24,6 @@ const nextConfig: NextConfig = {
             dynamic: 30, // секунд: повторный переход на уже открытый раздел идёт без запроса
         },
     },
-    images: {
-        qualities: [50, 75],
-        remotePatterns: [
-            {
-                protocol: "https",
-                hostname: "lh3.googleusercontent.com",
-                pathname: "/**",
-            },
-        ],
-    },
     // Страницы «Ответы» и «Билеты» объединены в «Назначение билетов»
     async redirects() {
         return [
