@@ -1,36 +1,207 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+  <img src="docs/images/logo-light.svg" width="88" height="88" alt="">
+</picture>
 
-First, run the development server:
+# ExamDesk
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**Exam tickets without paper: a teacher starts the exam, and each student opens their own ticket.**
+
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-1d1d1f?logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![React 19](https://img.shields.io/badge/React-19-1d1d1f?logo=react&logoColor=white)](https://react.dev)
+[![TypeScript 5](https://img.shields.io/badge/TypeScript-5-1d1d1f?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-1d1d1f?logo=firebase&logoColor=white)](https://firebase.google.com)
+[![Vercel](https://img.shields.io/badge/Vercel-deployed-1d1d1f?logo=vercel&logoColor=white)](https://examdesk-pied.vercel.app)
+
+[Live site](https://examdesk-pied.vercel.app) ·
+[Features](#features) ·
+[Getting started](#getting-started) ·
+[Architecture](#architecture)
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/login-dark.png">
+  <img src="docs/images/login-light.png" width="820" alt="ExamDesk sign-in page">
+</picture>
+
+</div>
+
+## How it works
+
+All tickets live in one PDF on Google Drive, where **page number = ticket number**. ExamDesk gives each student a number and, while the exam is running, shows them that single page.
+
+```mermaid
+flowchart LR
+    A["Import students<br/>Excel or Moodle"] --> B["Assign tickets<br/>by hand or at random"]
+    B --> C["Check<br/>and start"]
+    C --> D["Students open<br/>their tickets"]
+    D --> E["Finish<br/>access closes"]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### For teachers
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Feature | What it does |
+|---|---|
+| **Exams** | Create, edit, copy, schedule, start and finish exams. Old ones can go to an archive and come back. |
+| **Student groups** | Import a Moodle participants page, merge groups, edit the members, reuse them in any exam. |
+| **Random tickets** | No repeats within a group, or none in the whole list. Tickets already assigned can stay. |
+| **Check before starting** | Finds missing emails, missing or repeated tickets, and a PDF that does not open or is too short. |
+| **Live progress** | Shows who has entered the exam and who has opened their ticket. |
+| **Overview** | Running and upcoming exams, exams that need attention, and the history of past ones. |
 
-## Learn More
+### For students
 
-To learn more about Next.js, take a look at the following resources:
+- Sign in with Google: exams are matched by email, there is nothing to fill in.
+- The exam page notices the start by itself, no reloading needed.
+- The ticket opens on the page, in full screen or in a new tab.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### For everyone
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Ukrainian, Russian and English · light and dark themes · phone and desktop layouts
 
-## Deploy on Vercel
+## Getting started
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+You need **Node.js 20.9 or newer** and a [Firebase](https://console.firebase.google.com) project.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**1. Install**
+
+```bash
+git clone https://github.com/doombladeoff/examdesk.git
+cd examdesk
+npm install
+```
+
+**2. Set up Firebase**
+
+- Authentication: turn on the **Google** provider.
+- Google Cloud → Credentials → the OAuth web client: add `https://localhost:3000/__/auth/handler` to the authorized redirect URIs.
+- Firestore: create a database.
+- Project settings → Service accounts: generate a private key.
+
+**3. Create `.env.local`**
+
+```dotenv
+# Web app: Project settings → General
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=localhost:3000
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
+
+# Service account: server only
+FIREBASE_PROJECT_ID=
+FIREBASE_CLIENT_EMAIL=
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+```
+
+> [!WARNING]
+> The service account key gives full access to the project. Keep it out of git: `.env*` files are already ignored.
+
+**4. Run**
+
+```bash
+npm run dev:https
+```
+
+Open <https://localhost:3000>. Google sign-in goes through the app's own address, so it needs HTTPS locally too.
+
+**5. Make yourself a teacher**
+
+Sign in once so that the account exists, then run:
+
+```bash
+node --env-file=.env.local scripts/set-admin.mjs teacher@example.com
+```
+
+Sign in again to get the new rights. Add `remove` after the email to take them away.
+
+## Preparing the files
+
+**Tickets.** One PDF on Google Drive, one ticket per page, shared as *Anyone with the link*.
+
+**Students.** The first sheet of an Excel file (`.xlsx`, `.xls`) or a saved Moodle participants page (`.html`). Column names can be in Ukrainian, Russian or English:
+
+| Data | Column |
+|---|---|
+| Last name | `Прізвище` · `Фамилия` · `Last name` |
+| First name | `Ім'я` · `Имя` · `First name` |
+| Email | `Електронна пошта` · `Адрес электронной почты` · `Email address` |
+| Group | `Група` · `Группа` · `Groups` |
+| Ticket number, optional | `Вибір` |
+
+> [!IMPORTANT]
+> The email must be the Google account the student signs in with. Without it they will not see the exam.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    S["Student or teacher"] -->|"session cookie"| N["Next.js on Vercel"]
+    S -->|"Google sign-in"| A["Firebase Auth"]
+    N -->|"checks the session"| A
+    N -->|"Admin SDK"| F[("Firestore")]
+    N -->|"downloads the PDF"| D["Google Drive"]
+    N -->|"one page only"| S
+```
+
+```text
+app/          routes, layouts and API handlers
+components/   UI by purpose: exams, students, teachers, tickets, ui
+lib/          server code: auth, Firestore, exams, PDF, server actions
+utils/        pure functions, most of them with tests
+i18n/         uk, ru and en texts; uk is the reference
+scripts/      command-line tools
+types/        shared TypeScript types
+```
+
+<details>
+<summary><b>Firestore collections</b></summary>
+
+<br>
+
+| Collection | What it stores |
+|---|---|
+| `users` | Accounts that have signed in, with their profile data |
+| `exam` | Exams, with `students` and `activity` subcollections |
+| `examRuns` | History of past exams |
+| `studentGroups` | Imported groups |
+| `ticketSets` | Saved links to ticket PDFs |
+| `studentNotes` | Teachers' notes about students |
+| `leaveEvents` | Log of leaving the exam window |
+
+Leave tracking is off now. The switch is `LEAVE_TRACKING_ENABLED` in [`utils/tracking/leave-tracking.ts`](utils/tracking/leave-tracking.ts).
+
+</details>
+
+### Access and privacy
+
+- A student gets only their own page, and only while the exam is running. The link to a PDF on Google Drive is never sent to them. A link to any other site is opened directly, so keep tickets on Drive.
+- Every server action and API route checks the rights itself. Teacher rights are a Firebase Auth claim, not a database field.
+- The browser never talks to Firestore, so its security rules can deny all client access.
+- The site asks search engines not to index it.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev:https` | Development server over HTTPS, needed for sign-in |
+| `npm run dev` | The same over HTTP |
+| `npm run build` | Production build |
+| `npm start` | Runs the production build |
+| `npm test` | Tests (Vitest) |
+| `npm run typecheck` | TypeScript check |
+| `npm run lint` | ESLint check |
+| `npm run format` | ESLint with automatic fixes |
+
+## Deployment
+
+The project runs on [Vercel](https://vercel.com) with no extra configuration:
+
+1. Import the repository.
+2. Add the variables from `.env.local` to the project settings, with the site's domain as `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`.
+3. In Firebase, add the domain to **Authentication → Settings → Authorized domains**.
+4. In Google Cloud, add `https://<domain>/__/auth/handler` to the authorized redirect URIs. The app forwards `/__/auth` to Firebase.
