@@ -1,0 +1,101 @@
+.panel {
+    overflow: hidden;
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius-xl);
+    background: var(--panel);
+}
+
+.selectAll {
+    padding: 0.625rem 1.25rem;
+    color: var(--muted);
+    font-size: var(--text-md);
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding: 0.875rem 0.875rem 0.875rem 1rem;
+    border-top: 1px solid var(--line);
+}
+
+.row[data-selected] {
+    background: var(--tint);
+}
+
+/* Под названием студенты и дата */
+.text {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.875rem;
+    min-width: 0;
+}
+
+.name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.restore {
+    margin-right: 0.5rem;
+}
+
+.error {
+    grid-column: 2 / -1;
+}
+
+.barSpace {
+    height: 5rem;
+}
+
+@media (hover: hover) {
+    .actions .delete:hover:not(:disabled) {
+        background: var(--danger-soft);
+        color: var(--danger);
+    }
+}
+
+/* Узкий экран: кнопки под названием */
+@media (max-width: 48rem) {
+    .row {
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 0.75rem;
+    }
+
+    .actions {
+        grid-column: 2;
+    }
+
+    .restore {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .error:not(:has(p)) {
+        display: none;
+    }
+
+    .barSpace {
+        height: 9rem;
+    }
+}

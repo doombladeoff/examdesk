@@ -56,7 +56,7 @@ vi.mock("@/lib/firebase/admin-db", () => ({
     },
 }));
 
-import { archiveExam, copyExam, createExam, deleteExam, editExam, restoreExam, setExamStatus } from "./exams";
+import { archiveExam, copyExam, createExam, deleteExams, editExam, restoreExams, setExamStatus } from "./exams";
 
 const ticketUrl = "https://drive.google.com/file/d/abc/view";
 
@@ -106,7 +106,7 @@ it("archives a running exam, blocks work with it and restores it stopped", async
     await expect(copyExam("source", "Math 2")).rejects.toThrow();
     await expect(archiveExam("source")).rejects.toThrow();
 
-    await restoreExam("source");
+    await restoreExams(["source"]);
     expect(exams.get("source")).toMatchObject({ archived: false, archivedAt: null, active: false });
     await setExamStatus("source", true);
     expect(exams.get("source")).toMatchObject({ active: true });
@@ -114,25 +114,41 @@ it("archives a running exam, blocks work with it and restores it stopped", async
 
 it("deletes for good only from the archive", async () => {
     state.students = 3;
-    await expect(deleteExam("source")).rejects.toThrow("not archived");
+    await expect(deleteExams(["source"])).rejects.toThrow("not archived");
     expect(exams.has("source")).toBe(true);
     expect(state.students).toBe(3);
     await archiveExam("source");
-    await deleteExam("source");
+    await deleteExams(["source"]);
     expect(exams.has("source")).toBe(false);
     expect(state.students).toBe(0);
 });
 
+it("restores and deletes several archived exams, and one failure does not stop the others", async () => {
+    const archived = { name: "Art", ticketUrl, ready: true, archived: true };
+    for (const id of ["a", "b", "c", "d"]) exams.set(id, { ...archived });
+    await restoreExams(["a", "b", "a"]);
+    expect([exams.get("a"), exams.get("b")]).toMatchObject([{ archived: false }, { archived: false }]);
+    expect(exams.get("c")).toMatchObject({ archived: true });
+
+    // «source» не в архиве: его не удаляют, остальные удаляют
+    await expect(deleteExams(["c", "source", "d"])).rejects.toThrow("not archived");
+    expect([exams.has("c"), exams.has("source"), exams.has("d")]).toEqual([false, true, false]);
+
+    await expect(deleteExams([])).rejects.toThrow("Invalid");
+    await expect(restoreExams(["a/b"])).rejects.toThrow("Invalid");
+});
+
 it("can repeat an interrupted deletion but not restore the exam", async () => {
     exams.set("source", { ...exams.get("source"), deleting: true });
-    await expect(restoreExam("source")).rejects.toThrow();
-    await deleteExam("source");
+    await expect(restoreExams(["source"])).rejects.toThrow();
+    await deleteExams(["source"]);
     expect(exams.has("source")).toBe(false);
 });
 
 it("archives, restores and deletes only for administrators", async () => {
     state.admin = false;
-    for (const action of [archiveExam, restoreExam, deleteExam]) await expect(action("source")).rejects.toThrow("Unauthorized");
+    await expect(archiveExam("source")).rejects.toThrow("Unauthorized");
+    for (const action of [restoreExams, deleteExams]) await expect(action(["source"])).rejects.toThrow("Unauthorized");
     expect(exams.get("source")).toMatchObject({ active: true });
 });
 
@@ -148,7 +164,7 @@ it("records every run with the people who started and finished it", async () => 
     expect(runs.get("run1")).toMatchObject({ startedBy: { uid: "olena" }, finishedAt: "now", finishedBy: { uid: "maksym" } });
     await setExamStatus("source", true);
     await archiveExam("source");
-    await deleteExam("source");
+    await deleteExams(["source"]);
     expect(runs.size).toBe(2);
     expect(runs.get("run2")).toMatchObject({ startedBy: { uid: "maksym" }, finishedAt: "now" });
 });
@@ -164,7 +180,7 @@ it("keeps runs that happened before the history existed", async () => {
     expect(runs.size).toBe(3);
 
     exams.set("removed", { name: "Art", ticketUrl, ready: true, archived: true, startedAt: "then", finishedAt: "later" });
-    await deleteExam("removed");
+    await deleteExams(["removed"]);
     expect(runs.get("removed")).toMatchObject({ name: "Art", finishedAt: "later" });
 });
 

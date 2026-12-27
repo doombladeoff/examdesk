@@ -14,7 +14,7 @@ import type { Answer } from "@/types/answer";
 import type { ExamSchedule } from "@/types/exam-schedule";
 import { checkExamData, type ExamCheck } from "@/utils/exams/check-exam";
 import { findScheduleError, readSchedule } from "@/utils/exams/schedule";
-import { MAX_EXAM_STUDENTS, findStudentRowError, isExamId, isTicketLink, isValidName, normalizeEmail } from "@/utils/validation/exam-validation";
+import { MAX_ARCHIVE_ACTION, MAX_EXAM_STUDENTS, findStudentRowError, isExamId, isTicketLink, isValidName, normalizeEmail } from "@/utils/validation/exam-validation";
 import { randomUUID } from "node:crypto";
 
 /** Страницы, на которых виден экзамен. */
@@ -237,9 +237,7 @@ export async function archiveExam(id: string) {
 }
 
 /** Возвращает экзамен из архива остановленным, даже если его убрали во время работы. */
-export async function restoreExam(id: string) {
-    await assertAdmin();
-    if (!isExamId(id)) throw new Error("Invalid request");
+async function restoreExam(id: string) {
     const db = adminDb();
     const ref = db.collection("exam").doc(id);
     await db.runTransaction(async (tx) => {
@@ -247,13 +245,10 @@ export async function restoreExam(id: string) {
         if (data?.archived !== true || data.deleting === true) throw new Error("Exam not found");
         tx.update(ref, { archived: false, archivedAt: null });
     });
-    refreshExam(id);
 }
 
 /** Удаляет навсегда. Только из архива: экзамен в работе сначала переносят туда. */
-export async function deleteExam(id: string) {
-    await assertAdmin();
-    if (!isExamId(id)) throw new Error("Invalid request");
+async function deleteExam(id: string) {
     const db = adminDb();
     const ref = db.collection("exam").doc(id);
     const exists = await db.runTransaction(async (tx) => {
@@ -271,5 +266,30 @@ export async function deleteExam(id: string) {
         await deleteByQuery(db, ref.collection(ACTIVITY));
         await ref.delete();
     }
-    refreshExam(id);
+}
+
+/** Выполняет действие над каждым экзаменом. Ошибка в одном не мешает остальным, но о ней сообщает общий ответ. */
+async function forEachExam(ids: string[], action: (id: string) => Promise<void>) {
+    await assertAdmin();
+    if (!Array.isArray(ids) || !ids.length || ids.length > MAX_ARCHIVE_ACTION || !ids.every(isExamId)) throw new Error("Invalid request");
+    const errors: unknown[] = [];
+    // По очереди: удаление одного экзамена само идёт большими пакетами
+    for (const id of new Set(ids)) {
+        try {
+            await action(id);
+        }
+        catch (error) { errors.push(error); }
+        refreshExam(id);
+    }
+    if (errors.length) throw errors[0];
+}
+
+/** Возвращает экзамены из архива в список. */
+export async function restoreExams(ids: string[]) {
+    await forEachExam(ids, restoreExam);
+}
+
+/** Удаляет экзамены из архива навсегда. */
+export async function deleteExams(ids: string[]) {
+    await forEachExam(ids, deleteExam);
 }
