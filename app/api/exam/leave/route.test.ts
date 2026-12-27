@@ -7,6 +7,7 @@ const { store, state } = vi.hoisted(() => ({
 }));
 
 vi.mock("firebase-admin/firestore", () => ({ FieldValue: { serverTimestamp: () => "now" } }));
+vi.mock("@/utils/tracking/leave-tracking", () => ({ LEAVE_TRACKING_ENABLED: true }));
 vi.mock("@/lib/tracking/leave-events", () => ({ LEAVE_COLLECTION: "leaveEvents" }));
 vi.mock("@/lib/auth/session", () => ({ getSession: async () => state.session, verifiedEmail: () => "a@example.com" }));
 vi.mock("@/lib/exams/exams", () => ({

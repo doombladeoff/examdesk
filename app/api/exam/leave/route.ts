@@ -5,6 +5,7 @@ import { errorCode } from "@/lib/async/pool";
 import { getSession, verifiedEmail } from "@/lib/auth/session";
 import { isLeaveReason } from "@/types/leave-event";
 import { findExamStudent } from "@/lib/exams/exams";
+import { LEAVE_TRACKING_ENABLED } from "@/utils/tracking/leave-tracking";
 
 /** События одного студента не чаще, чем раз в такое окно (мс): защита от спама. */
 const BUCKET_MS = 3000;
@@ -14,6 +15,8 @@ const BUCKET_MS = 3000;
  * чужое имя нельзя. У администраторов события не фиксируются.
  */
 async function readRequest(request: Request) {
+    // Вкладка, открытая до отключения контроля, ещё может прислать событие
+    if (!LEAVE_TRACKING_ENABLED) return new Response(null, { status: 204 });
     // Кросс-сайтовая форма не может отправить JSON без CORS-проверки
     if (!request.headers.get("content-type")?.includes("application/json")) {
         return new Response(null, { status: 415 });

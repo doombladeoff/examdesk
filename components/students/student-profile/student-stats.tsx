@@ -4,7 +4,8 @@ import { getTranslator } from "@/i18n/server";
 import { formatDuration, formatRelative } from "@/utils/date/date";
 import type { AbsenceSummary } from "@/utils/tracking/summarize-absence";
 
-type Props = { exams: number; absence: AbsenceSummary; lastLoginAt: string | null };
+/** absence null: уходы не отслеживаются. */
+type Props = { exams: number; absence: AbsenceSummary | null; lastLoginAt: string | null };
 
 /** Главные цифры о студенте. */
 export async function StudentStats({ exams, absence, lastLoginAt }: Props) {
@@ -14,8 +15,12 @@ export async function StudentStats({ exams, absence, lastLoginAt }: Props) {
         <ProfileStats
             items={[
                 { icon: ClipboardList, label: t("profile.stats.exams"), value: exams },
-                { icon: AppWindow, label: t("profile.stats.leaves"), value: absence.count },
-                { icon: Hourglass, label: t("profile.stats.away"), value: absence.totalMs ? formatDuration(absence.totalMs, locale) : "—" },
+                ...(absence
+                    ? [
+                            { icon: AppWindow, label: t("profile.stats.leaves"), value: absence.count },
+                            { icon: Hourglass, label: t("profile.stats.away"), value: absence.totalMs ? formatDuration(absence.totalMs, locale) : "—" },
+                        ]
+                    : []),
                 {
                     icon: Clock3,
                     label: t("profile.details.lastLogin"),

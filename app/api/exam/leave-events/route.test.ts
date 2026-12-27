@@ -5,6 +5,7 @@ const { state, listLeaveEvents } = vi.hoisted(() => ({
     listLeaveEvents: vi.fn(async () => [{ id: "a" }]),
 }));
 
+vi.mock("@/utils/tracking/leave-tracking", () => ({ LEAVE_TRACKING_ENABLED: true }));
 vi.mock("@/lib/tracking/leave-events", () => ({ listLeaveEvents }));
 vi.mock("@/lib/auth/session", () => ({ getVerifiedSession: async () => ({ isAdmin: true }) }));
 vi.mock("@/lib/exams/exams", () => ({ hasActiveExam: async () => state.active }));

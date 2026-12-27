@@ -15,6 +15,7 @@ import {
 import { Eye } from "lucide-react";
 import TicketPreview from "@/components/tickets/pdf-viewer/ticket-preview";
 import { useI18n } from "@/i18n/client";
+import { LEAVE_TRACKING_ENABLED } from "@/utils/tracking/leave-tracking";
 import { useLeaveGuard } from "./use-leave-guard";
 import styles from "./student-profile.module.css";
 import { examStatusUrl, useExamAvailability } from "./exam-availability";
@@ -88,7 +89,7 @@ export function StudentPreview({ version }: { version: string }) {
     const { t } = useI18n();
     const { opened, nonce } = useTicketSession();
     const { canOpen, examId } = useExamAvailability();
-    const { reportExternal } = useLeaveGuard(opened && canOpen, examId);
+    const { reportExternal } = useLeaveGuard(LEAVE_TRACKING_ENABLED && opened && canOpen, examId);
     const ref = useRef<HTMLElement>(null);
 
     useEffect(() => {
@@ -114,8 +115,8 @@ export function StudentPreview({ version }: { version: string }) {
                 </Typography>
             </div>
 
-            <Typography type="body" className={styles.notice}>{t("profile.exam.notice")}</Typography>
-            <TicketPreview version={version} examId={examId} immediate allowOpenExternal={canOpen} onOpenExternal={canOpen ? reportExternal : undefined} />
+            {LEAVE_TRACKING_ENABLED && <Typography type="body" className={styles.notice}>{t("profile.exam.notice")}</Typography>}
+            <TicketPreview version={version} examId={examId} immediate allowOpenExternal={canOpen} onOpenExternal={LEAVE_TRACKING_ENABLED && canOpen ? reportExternal : undefined} />
         </section>
     );
 }
