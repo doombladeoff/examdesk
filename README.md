@@ -13,9 +13,8 @@
 [![React 19](https://img.shields.io/badge/React-19-1d1d1f?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript 5](https://img.shields.io/badge/TypeScript-5-1d1d1f?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-1d1d1f?logo=firebase&logoColor=white)](https://firebase.google.com)
-[![Vercel](https://img.shields.io/badge/Vercel-deployed-1d1d1f?logo=vercel&logoColor=white)](https://examdesk-pied.vercel.app)
+[![Vercel](https://img.shields.io/badge/Vercel-deployed-1d1d1f?logo=vercel&logoColor=white)](https://vercel.com)
 
-[Live site](https://examdesk-pied.vercel.app) ·
 [Features](#features) ·
 [Getting started](#getting-started) ·
 [Architecture](#architecture)
