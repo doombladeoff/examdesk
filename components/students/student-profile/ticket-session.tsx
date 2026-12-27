@@ -14,7 +14,10 @@ import {
 } from "react";
 import { Eye } from "lucide-react";
 import TicketPreview from "@/components/tickets/pdf-viewer/ticket-preview";
+import { usePreloadViewer } from "@/components/tickets/pdf-viewer/use-preload-viewer";
 import { useI18n } from "@/i18n/client";
+import { today } from "@/utils/date/calendar";
+import { shouldPreloadViewer } from "@/utils/tickets/should-preload-viewer";
 import { LEAVE_TRACKING_ENABLED } from "@/utils/tracking/leave-tracking";
 import { useLeaveGuard } from "./use-leave-guard";
 import styles from "./student-profile.module.css";
@@ -53,10 +56,11 @@ export function TicketSessionProvider({ children }: { children: ReactNode }) {
 }
 
 /** Главная кнопка панели билета: открывает предпросмотр на странице, а не внешнюю ссылку. */
-export function OpenTicketButton({ disabled = false }: { disabled?: boolean }) {
+export function OpenTicketButton({ date, disabled = false }: { /** День экзамена: в этот день просмотр загружается заранее. */ date: string | null; disabled?: boolean }) {
     const { t } = useI18n();
     const { open } = useTicketSession();
     const { canOpen, name, examId } = useExamAvailability();
+    usePreloadViewer(shouldPreloadViewer({ canOpen, date, today: today() }));
 
     return (
         <Button

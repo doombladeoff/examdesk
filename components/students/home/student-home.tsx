@@ -42,9 +42,9 @@ export async function StudentHome({ student, schedule, ticketHidden = false }: {
                                     </div>
                                 </div>
                                 {link
-                                    ? <div className={styles.action}>{fileId ? <OpenTicketButton /> : <ExternalTicketLink href={link.href} />}</div>
+                                    ? <div className={styles.action}>{fileId ? <OpenTicketButton date={schedule.date} /> : <ExternalTicketLink href={link.href} />}</div>
                                     : ticketHidden
-                                        ? <div className={styles.action}><OpenTicketButton disabled /></div>
+                                        ? <div className={styles.action}><OpenTicketButton date={schedule.date} disabled /></div>
                                         : <Typography type="body" color="muted">{t("profile.ticket.missingStudent")}</Typography>}
                             </div>
                         )

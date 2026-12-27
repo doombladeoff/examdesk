@@ -90,7 +90,8 @@ class PreviewBoundary extends Component<
 }
 
 // react-pdf и pdfjs (~200 КБ gzip, плюс воркер) не входят в страницу:
-// чанк запрашивается, только когда дошло до рендера <PdfViewer>.
+// чанк запрашивается, только когда дошло до рендера <PdfViewer>
+// (студенту в день экзамена раньше, см. usePreloadViewer).
 const PdfViewer = dynamic(() => import("./pdf-viewer"), {
     ssr: false,
     loading: () => <Placeholder />,

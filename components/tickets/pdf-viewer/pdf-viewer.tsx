@@ -9,12 +9,10 @@ import { TICKET_PREVIEW_HEADER } from "@/lib/tickets/constants";
 import { createPreviewPdf } from "@/lib/pdf/preview-pdf";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/utils/styles/cn";
+import { pdfWorkerUrl } from "./pdf-worker";
 import styles from "./pdf-viewer.module.css";
 
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-    "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
-    import.meta.url,
-).toString();
+pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl();
 
 /** Показывает билет: сервер присылает PDF из одной страницы, 404 значит, что страницы с этим номером нет. */
 export default function PdfViewer({ src, allowOpenExternal, onOpenExternal }: {
