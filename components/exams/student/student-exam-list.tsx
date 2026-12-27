@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CalendarDays, ChevronRight, ClipboardList } from "lucide-react";
+import { CalendarDays, ChevronRight, ClipboardList, GraduationCap } from "lucide-react";
+import profile from "@/components/profile/profile.module.css";
 import { Avatar } from "@/components/ui/data/avatar";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { PageStack } from "@/components/ui/layout/page-header";
@@ -12,7 +13,7 @@ import { formatSchedule } from "@/utils/exams/schedule";
 import styles from "./student-exam-list.module.css";
 
 /** Личный кабинет студента: кто вошёл и какие экзамены назначены. */
-export async function StudentExamList({ student, exams }: { student: Student; exams: Exam[] }) {
+export async function StudentExamList({ student, groups, exams }: { student: Student; groups: string[]; exams: Exam[] }) {
     const { t, locale } = await getTranslator();
     // Идущие экзамены первыми: ради них сюда и заходят
     const sorted = [...exams].sort((a, b) => Number(b.active) - Number(a.active));
@@ -26,8 +27,18 @@ export async function StudentExamList({ student, exams }: { student: Student; ex
                 <div className={styles.identityText}>
                     <Typography type="h1" className={styles.name}>{student.name || t("profile.noName")}</Typography>
                     <Typography type="body-sm" color="muted" className={styles.email}>
-                        {[student.email, student.group].filter(Boolean).join(" · ")}
+                        {student.email}
                     </Typography>
+                    {groups.length > 0 && (
+                        <ul className={styles.groups} aria-label={t("profile.groupSelf")}>
+                            {groups.map(group => (
+                                <li key={group} className={profile.chip}>
+                                    <GraduationCap aria-hidden />
+                                    {group}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </div>
             </header>
 

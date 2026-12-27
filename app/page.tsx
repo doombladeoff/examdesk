@@ -6,7 +6,9 @@ import { RouteError } from "@/components/layout/route-error";
 import { PageSkeleton } from "@/components/ui/feedback/skeleton/page-skeleton";
 import { listStudentExams } from "@/lib/exams/exams";
 import { getSession, verifiedEmail } from "@/lib/auth/session";
+import { findStudentGroup } from "@/lib/groups/groups";
 import { getOwnStudent } from "@/lib/students/students";
+import { studentGroups } from "@/utils/students/student-groups";
 
 type Props = {
     searchParams: Promise<{ error?: string; page?: string }>;
@@ -35,9 +37,11 @@ async function HomeContent({ searchParams }: Props) {
 
 /** Личный кабинет: свои данные, только просмотр, без функций администратора. */
 async function StudentCabinet({ session }: { session: NonNullable<Awaited<ReturnType<typeof getSession>>> }) {
-    const [student, exams] = await Promise.all([
+    const email = verifiedEmail(session);
+    const [student, exams, group] = await Promise.all([
         getOwnStudent(session.uid, session.email, session.name),
-        listStudentExams(verifiedEmail(session)),
+        listStudentExams(email),
+        findStudentGroup(email),
     ]);
-    return <StudentExamList student={{ ...student, photo: session.picture ?? student.photo }} exams={exams} />;
+    return <StudentExamList student={{ ...student, photo: session.picture ?? student.photo }} groups={studentGroups(student.group || group, exams)} exams={exams} />;
 }

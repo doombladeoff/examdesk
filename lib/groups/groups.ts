@@ -1,8 +1,10 @@
 import "server-only";
 import { cache } from "react";
 import type { Timestamp } from "firebase-admin/firestore";
+import { createTtlCache } from "@/lib/cache/ttl-cache";
 import { adminDb } from "@/lib/firebase/admin-db";
 import type { GroupStudent, StudentGroup } from "@/types/group";
+import { resolveGroup } from "@/utils/groups/groups";
 
 export const STUDENT_GROUPS = "studentGroups";
 
@@ -31,3 +33,23 @@ export const listGroups = cache(async (): Promise<StudentGroup[]> => {
         })
         .sort((a, b) => a.name.localeCompare(b.name, "uk", { numeric: true }));
 });
+
+/** Главную открывает каждый студент, а списки групп меняются редко: читаем их не чаще раза в минуту. */
+const shared = createTtlCache<StudentGroup[]>({ ttlMs: 60_000, maxEntries: 1 });
+
+/** Группа студента по подтверждённой почте. Без неё страница работает дальше, поэтому ошибка не важна. */
+export async function findStudentGroup(email: string): Promise<string> {
+    if (!email) return "";
+    try {
+        return resolveGroup({ group: "", email }, await shared.get("all", listGroups) ?? []);
+    }
+    catch (error) {
+        console.error("[findStudentGroup]", error);
+        return "";
+    }
+}
+
+/** После правки групп на этом сервере студенты сразу видят новое. */
+export function forgetGroups() {
+    shared.delete("all");
+}

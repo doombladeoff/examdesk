@@ -4,12 +4,14 @@ import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/auth/guards";
 import { adminDb } from "@/lib/firebase/admin-db";
-import { STUDENT_GROUPS, groupVersion } from "@/lib/groups/groups";
+import { STUDENT_GROUPS, forgetGroups, groupVersion } from "@/lib/groups/groups";
 import type { GroupStudent } from "@/types/group";
 import { areValidGroupStudents, isValidGroupName, type GroupDraft } from "@/utils/groups/groups";
 import { MAX_GROUPS_IMPORT, isDocId, normalizeEmail } from "@/utils/validation/exam-validation";
 
 function refresh() {
+    forgetGroups();
+    revalidatePath("/");
     revalidatePath("/admin/students", "layout");
     revalidatePath("/exam/create");
     revalidatePath("/exam/[id]/edit", "page");

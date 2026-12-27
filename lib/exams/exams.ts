@@ -130,14 +130,18 @@ export async function findExamStudent(id: string, email: string): Promise<{ exam
     };
 }
 
-export async function listStudentExams(email: string): Promise<Exam[]> {
+/** Экзамены студента и группа, под которой он записан в каждом. */
+export async function listStudentExams(email: string): Promise<(Exam & { student: { group: string } })[]> {
     if (!email || email.length > MAX_EMAIL) return [];
     const exams = await listExams();
     if (!exams.length) return [];
     const db = adminDb();
     const docs = await db.getAll(...exams.map(exam =>
         db.collection("exam").doc(exam.id).collection("students").doc(studentKey(email, exam.studentVersion))));
-    return exams.filter((_, i) => docs[i].exists);
+    return exams.flatMap((exam, i) => {
+        const data = docs[i].data();
+        return data ? [{ ...exam, student: { group: typeof data.group === "string" ? data.group.trim() : "" } }] : [];
+    });
 }
 
 /** Действующий список студентов: после правки старые версии удаляются не сразу. */
