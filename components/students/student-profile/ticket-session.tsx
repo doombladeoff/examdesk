@@ -120,7 +120,7 @@ export function StudentPreview({ version }: { version: string }) {
             </div>
 
             {LEAVE_TRACKING_ENABLED && <Typography type="body" className={styles.notice}>{t("profile.exam.notice")}</Typography>}
-            <TicketPreview version={version} examId={examId} immediate allowOpenExternal={canOpen} onOpenExternal={LEAVE_TRACKING_ENABLED && canOpen ? reportExternal : undefined} />
+            <TicketPreview version={version} examId={examId} immediate externalHref={canOpen ? `/student/exam/${encodeURIComponent(examId)}/ticket` : undefined} onOpenExternal={LEAVE_TRACKING_ENABLED && canOpen ? reportExternal : undefined} />
         </section>
     );
 }

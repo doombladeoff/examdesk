@@ -494,7 +494,6 @@ export const en: Messages = {
             retry: "Retry",
             fullscreen: "Full screen",
             ticketError: "Could not retrieve the ticket",
-            openError: "Could not open the PDF.",
             openExternal: "Open in a new tab",
         },
         exam: {

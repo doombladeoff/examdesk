@@ -1,12 +1,10 @@
 "use client";
 
 import { Button } from "@/components/ui/actions/button";
-import { Typography } from "@/components/ui/typography";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { ExternalLink, FileWarning, Maximize2, Minimize2 } from "lucide-react";
 import { TICKET_PREVIEW_HEADER } from "@/lib/tickets/constants";
-import { createPreviewPdf } from "@/lib/pdf/preview-pdf";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/utils/styles/cn";
 import { pdfWorkerUrl } from "./pdf-worker";
@@ -15,9 +13,10 @@ import styles from "./pdf-viewer.module.css";
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl();
 
 /** Показывает билет: сервер присылает PDF из одной страницы, 404 значит, что страницы с этим номером нет. */
-export default function PdfViewer({ src, allowOpenExternal, onOpenExternal }: {
+export default function PdfViewer({ src, externalHref, onOpenExternal }: {
     src: string;
-    allowOpenExternal?: boolean;
+    /** Страница с этим же билетом для отдельной вкладки. */
+    externalHref?: string;
     onOpenExternal?: () => void;
 }) {
     const { t } = useI18n();
@@ -26,11 +25,7 @@ export default function PdfViewer({ src, allowOpenExternal, onOpenExternal }: {
     const [viewportHeight, setViewportHeight] = useState(0);
     const [aspectRatio, setAspectRatio] = useState(1 / Math.SQRT2);
     const ref = useRef<HTMLDivElement>(null);
-    const pageRef = useRef<HTMLDivElement>(null);
-    const dimensions = useRef<{ width: number; height: number } | null>(null);
     const [rendered, setRendered] = useState(false);
-    const [opening, setOpening] = useState(false);
-    const [openError, setOpenError] = useState(false);
     const [missingPage, setMissingPage] = useState(false);
     const [loadFailed, setLoadFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
@@ -40,34 +35,7 @@ export default function PdfViewer({ src, allowOpenExternal, onOpenExternal }: {
     function retry() {
         setLoadFailed(false);
         setRendered(false);
-        dimensions.current = null;
         setAttempt(value => value + 1);
-    }
-
-    async function openPage() {
-        const canvas = pageRef.current?.querySelector("canvas");
-        const size = dimensions.current;
-        if (!canvas || !size) return;
-        const tab = window.open("", "_blank");
-        if (!tab) {
-            setOpenError(true);
-            return;
-        }
-        tab.opener = null;
-        setOpening(true);
-        setOpenError(false);
-        try {
-            const pdf = await createPreviewPdf(canvas, size.width, size.height);
-            const url = URL.createObjectURL(pdf);
-            tab.location.replace(url);
-            onOpenExternal?.();
-            setTimeout(() => URL.revokeObjectURL(url), 60_000);
-        }
-        catch {
-            tab.close();
-            setOpenError(true);
-        }
-        finally { setOpening(false); }
     }
 
     // ширина страницы подстраивается под контейнер
@@ -101,11 +69,11 @@ export default function PdfViewer({ src, allowOpenExternal, onOpenExternal }: {
     return (
         <div ref={ref} className={cn(styles.viewer, "fade-in", full && styles.full)}>
             <div className={styles.actions}>
-                {allowOpenExternal && (
-                    <Button type="button" variant="secondary" disabled={!rendered || opening || missingPage} onClick={openPage}>
+                {externalHref && !missingPage && (
+                    <a className="btn btn-secondary" href={externalHref} target="_blank" rel="noopener" onClick={onOpenExternal}>
                         <ExternalLink size={16} aria-hidden />
                         {t("profile.preview.openExternal")}
-                    </Button>
+                    </a>
                 )}
                 <Button
                     type="button"
@@ -120,8 +88,6 @@ export default function PdfViewer({ src, allowOpenExternal, onOpenExternal }: {
                     {full ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}
                 </Button>
             </div>
-            {openError && <Typography type="body" role="alert" className="form-error">{t("profile.preview.openError")}</Typography>}
-
             {missingPage && <TicketError message={t("profile.preview.ticketError")} />}
             {!missingPage && (loadFailed
                 ? (
@@ -142,26 +108,23 @@ export default function PdfViewer({ src, allowOpenExternal, onOpenExternal }: {
                             loading={t("profile.preview.loading")}
                             error={null}
                         >
-                            <div ref={pageRef}>
-                                <Page
-                                    pageNumber={1}
-                                    onLoadSuccess={(page) => {
-                                        const size = page.getViewport({ scale: 1 });
-                                        dimensions.current = size;
-                                        setAspectRatio(size.width / size.height);
-                                    }}
-                                    onRenderSuccess={() => setRendered(true)}
-                                    onLoadError={() => setLoadFailed(true)}
-                                    onRenderError={() => setLoadFailed(true)}
-                                    devicePixelRatio={Math.min(typeof window === "undefined" ? 1 : window.devicePixelRatio || 1, 2)}
-                                    width={(full
-                                        ? Math.max(1, Math.min(width, 1100, (viewportHeight - 112) * aspectRatio))
-                                        : Math.min(width, 700)) || undefined}
-                                    className={styles.page}
-                                    renderTextLayer={false}
-                                    renderAnnotationLayer={false}
-                                />
-                            </div>
+                            <Page
+                                pageNumber={1}
+                                onLoadSuccess={(page) => {
+                                    const size = page.getViewport({ scale: 1 });
+                                    setAspectRatio(size.width / size.height);
+                                }}
+                                onRenderSuccess={() => setRendered(true)}
+                                onLoadError={() => setLoadFailed(true)}
+                                onRenderError={() => setLoadFailed(true)}
+                                devicePixelRatio={Math.min(typeof window === "undefined" ? 1 : window.devicePixelRatio || 1, 2)}
+                                width={(full
+                                    ? Math.max(1, Math.min(width, 1100, (viewportHeight - 112) * aspectRatio))
+                                    : Math.min(width, 700)) || undefined}
+                                className={styles.page}
+                                renderTextLayer={false}
+                                renderAnnotationLayer={false}
+                            />
                         </Document>
                     ))}
         </div>

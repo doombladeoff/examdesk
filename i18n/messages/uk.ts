@@ -507,7 +507,6 @@ export const uk = {
             retry: "Повторити",
             fullscreen: "На весь екран",
             ticketError: "Не вдалося отримати білет",
-            openError: "Не вдалося відкрити PDF.",
             openExternal: "Відкрити в новій вкладці",
         },
         exam: {

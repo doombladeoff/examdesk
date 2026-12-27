@@ -17,7 +17,8 @@ type Props = {
     examId?: string;
     /** Загружать сразу, без ожидания прокрутки (студент уже нажал «Открыть билет»). */
     immediate?: boolean;
-    allowOpenExternal?: boolean;
+    /** Страница с этим же билетом для отдельной вкладки. */
+    externalHref?: string;
     onOpenExternal?: () => void;
 };
 
@@ -104,7 +105,7 @@ const PdfViewer = dynamic(() => import("./pdf-viewer"), {
  * Запаса (rootMargin) нет намеренно: на типичном экране заголовок блока
  * выглядывает из-под первого экрана, и с запасом загрузка стартовала бы сразу.
  */
-export default function TicketPreview({ version, uid, examId, immediate, allowOpenExternal, onOpenExternal }: Props) {
+export default function TicketPreview({ version, uid, examId, immediate, externalHref, onOpenExternal }: Props) {
     const { t } = useI18n();
     const [load, setLoad] = useState(Boolean(immediate));
     const ref = useRef<HTMLDivElement>(null);
@@ -134,7 +135,7 @@ export default function TicketPreview({ version, uid, examId, immediate, allowOp
                             failedText={t("profile.preview.failed")}
                             retryText={t("profile.preview.retry")}
                         >
-                            <PdfViewer key={version} src={`/api/ticket-pdf?${params}`} allowOpenExternal={allowOpenExternal} onOpenExternal={onOpenExternal} />
+                            <PdfViewer key={version} src={`/api/ticket-pdf?${params}`} externalHref={externalHref} onOpenExternal={onOpenExternal} />
                         </PreviewBoundary>
                     )
                 : (
