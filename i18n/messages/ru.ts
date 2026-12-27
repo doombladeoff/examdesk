@@ -504,6 +504,7 @@ export const ru: Messages = {
             retry: "Повторить",
             fullscreen: "На весь экран",
             ticketError: "Не удалось получить билет",
+            openError: "Не удалось открыть PDF.",
             openExternal: "Открыть в новой вкладке",
         },
         exam: {

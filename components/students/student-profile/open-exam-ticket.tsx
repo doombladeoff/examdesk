@@ -32,9 +32,9 @@ export function OpenExamTicket({ uid, examId, examName }: Props) {
                 cache: "no-store",
             });
             if (!res.ok) throw new Error();
+            // Не отзываем: иначе вкладка с билетом не переживёт обновления
             const url = URL.createObjectURL(await res.blob());
             tab.location.replace(url);
-            setTimeout(() => URL.revokeObjectURL(url), 60_000);
         }
         catch {
             tab.close();

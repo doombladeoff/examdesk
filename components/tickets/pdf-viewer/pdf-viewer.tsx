@@ -1,10 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/actions/button";
+import { Typography } from "@/components/ui/typography";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { ExternalLink, FileWarning, Maximize2, Minimize2 } from "lucide-react";
 import { TICKET_PREVIEW_HEADER } from "@/lib/tickets/constants";
+import { createPreviewPdf } from "@/lib/pdf/preview-pdf";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/utils/styles/cn";
 import { pdfWorkerUrl } from "./pdf-worker";
@@ -16,10 +18,9 @@ pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl();
 const SCROLLBAR_WIDTH = 20;
 
 /** Показывает билет: сервер присылает PDF из одной страницы, 404 значит, что страницы с этим номером нет. */
-export default function PdfViewer({ src, externalHref, onOpenExternal }: {
+export default function PdfViewer({ src, allowOpenExternal, onOpenExternal }: {
     src: string;
-    /** Страница с этим же билетом для отдельной вкладки. */
-    externalHref?: string;
+    allowOpenExternal?: boolean;
     onOpenExternal?: () => void;
 }) {
     const { t } = useI18n();
@@ -28,7 +29,12 @@ export default function PdfViewer({ src, externalHref, onOpenExternal }: {
     const [viewportHeight, setViewportHeight] = useState(0);
     const [aspectRatio, setAspectRatio] = useState(1 / Math.SQRT2);
     const ref = useRef<HTMLDivElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
     const [rendered, setRendered] = useState(false);
+    /** PDF для новой вкладки. */
+    const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+    const pdfPixels = useRef(0);
+    const [openError, setOpenError] = useState(false);
     const [missingPage, setMissingPage] = useState(false);
     const [loadFailed, setLoadFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
@@ -39,6 +45,28 @@ export default function PdfViewer({ src, externalHref, onOpenExternal }: {
         setLoadFailed(false);
         setRendered(false);
         setAttempt(value => value + 1);
+    }
+
+    /**
+     * PDF готов до нажатия, поэтому кнопка это обычная ссылка. Адрес намеренно не отзываем: иначе вкладка
+     * с билетом не переживёт обновления, а Edge ещё и усыпляет вкладки. Память освободится вместе со страницей.
+     */
+    async function preparePdf(width: number, height: number) {
+        const canvas = canvasRef.current;
+        // Новый файл нужен, только если страница нарисована крупнее
+        if (!allowOpenExternal || !canvas || canvas.width <= pdfPixels.current) return;
+        const pixels = canvas.width;
+        pdfPixels.current = pixels;
+        try {
+            const url = URL.createObjectURL(await createPreviewPdf(canvas, width, height));
+            if (pdfPixels.current !== pixels) return URL.revokeObjectURL(url);
+            setPdfUrl(url);
+            setOpenError(false);
+        }
+        catch {
+            pdfPixels.current = 0;
+            setOpenError(true);
+        }
     }
 
     // ширина страницы подстраивается под контейнер
@@ -73,12 +101,19 @@ export default function PdfViewer({ src, externalHref, onOpenExternal }: {
     return (
         <div ref={ref} className={cn(styles.viewer, "fade-in", full && styles.full)}>
             <div className={styles.actions}>
-                {externalHref && !missingPage && (
-                    <a className="btn btn-secondary" href={externalHref} target="_blank" rel="noopener" onClick={onOpenExternal}>
-                        <ExternalLink size={16} aria-hidden />
-                        {t("profile.preview.openExternal")}
-                    </a>
-                )}
+                {allowOpenExternal && (pdfUrl
+                    ? (
+                            <a className="btn btn-secondary" href={pdfUrl} target="_blank" rel="noopener" onClick={onOpenExternal}>
+                                <ExternalLink size={16} aria-hidden />
+                                {t("profile.preview.openExternal")}
+                            </a>
+                        )
+                    : (
+                            <Button type="button" variant="secondary" disabled>
+                                <ExternalLink size={16} aria-hidden />
+                                {t("profile.preview.openExternal")}
+                            </Button>
+                        ))}
                 <Button
                     type="button"
                     variant="secondary"
@@ -92,6 +127,8 @@ export default function PdfViewer({ src, externalHref, onOpenExternal }: {
                     {full ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}
                 </Button>
             </div>
+            {openError && <Typography type="body" role="alert" className="form-error">{t("profile.preview.openError")}</Typography>}
+
             {missingPage && <TicketError message={t("profile.preview.ticketError")} />}
             {!missingPage && (loadFailed
                 ? (
@@ -114,11 +151,16 @@ export default function PdfViewer({ src, externalHref, onOpenExternal }: {
                         >
                             <Page
                                 pageNumber={1}
+                                canvasRef={canvasRef}
                                 onLoadSuccess={(page) => {
                                     const size = page.getViewport({ scale: 1 });
                                     setAspectRatio(size.width / size.height);
                                 }}
-                                onRenderSuccess={() => setRendered(true)}
+                                onRenderSuccess={(page) => {
+                                    setRendered(true);
+                                    const size = page.getViewport({ scale: 1 });
+                                    void preparePdf(size.width, size.height);
+                                }}
                                 onLoadError={() => setLoadFailed(true)}
                                 onRenderError={() => setLoadFailed(true)}
                                 devicePixelRatio={Math.min(typeof window === "undefined" ? 1 : window.devicePixelRatio || 1, 2)}
