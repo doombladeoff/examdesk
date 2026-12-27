@@ -20,13 +20,6 @@
 [Getting started](#getting-started) ·
 [Architecture](#architecture)
 
-<br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/login-dark.png">
-  <img src="docs/images/login-light.png" width="820" alt="ExamDesk sign-in page">
-</picture>
-
 </div>
 
 ## How it works
