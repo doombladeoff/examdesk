@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
-import MotionProvider from "@/components/layout/providers/motion-provider";
 import { LogoMark } from "@/components/ui/brand/logo-mark";
 import { Typography } from "@/components/ui/typography";
 import { Messages } from "@/i18n/messages-provider";
@@ -30,7 +29,7 @@ export default async function LoginPage({ searchParams }: Props) {
                     <Typography type="body" color="muted" className={styles.lead}>{t("auth.introDescription")}</Typography>
                 </div>
                 <Messages ns={["auth"]}>
-                    <MotionProvider><GoogleAuthButton next={target} /></MotionProvider>
+                    <GoogleAuthButton next={target} />
                 </Messages>
             </section>
         </div>

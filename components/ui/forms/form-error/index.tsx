@@ -1,9 +1,8 @@
 "use client";
 
-import { Typography } from "@/components/ui/typography";
-import { AnimatePresence } from "motion/react";
 import type { ReactNode } from "react";
 import { Collapse } from "@/components/ui/motion/collapse";
+import { Typography } from "@/components/ui/typography";
 
 /**
  * Контейнер role="alert" существует всегда, поэтому скринридеры
@@ -12,15 +11,9 @@ import { Collapse } from "@/components/ui/motion/collapse";
 export function FormError({ children }: { children?: ReactNode }) {
     return (
         <div role="alert" aria-live="polite">
-            <AnimatePresence initial={false}>
-                {children
-                    ? (
-                            <Collapse key="error">
-                                <Typography type="body" className="form-error">{children}</Typography>
-                            </Collapse>
-                        )
-                    : null}
-            </AnimatePresence>
+            <Collapse open={Boolean(children)}>
+                <Typography type="body" className="form-error">{children}</Typography>
+            </Collapse>
         </div>
     );
 }

@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/actions/button";
 import { Typography } from "@/components/ui/typography";
-import { AnimatePresence } from "motion/react";
 import { CircleAlert, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useI18n } from "@/i18n/client";
@@ -33,33 +32,29 @@ export function Alert({ title, children, onClose }: Props) {
     };
 
     return (
-        <AnimatePresence initial={false}>
-            {open && (
-                <Collapse key="alert">
-                    {/* Отступ внутри Collapse: он схлопывается вместе с блоком */}
-                    <div className={styles.wrap}>
-                        <div className={styles.alert} role="alert">
-                            <span className={styles.icon} aria-hidden><CircleAlert size={22} /></span>
+        <Collapse open={open}>
+            {/* Отступ внутри Collapse: он схлопывается вместе с блоком */}
+            <div className={styles.wrap}>
+                <div className={styles.alert} role="alert">
+                    <span className={styles.icon} aria-hidden><CircleAlert size={22} /></span>
 
-                            <div className={styles.body}>
-                                <Typography type="body" className={styles.title}>{title}</Typography>
-                                {children && <Typography type="body-sm" color="muted" className={styles.text}>{children}</Typography>}
-                            </div>
-
-                            <Button
-                                variant="ghost"
-                                unstyled
-                                type="button"
-                                className={styles.close}
-                                onClick={close}
-                                aria-label={t("common.closeMessage")}
-                            >
-                                <X size={18} aria-hidden />
-                            </Button>
-                        </div>
+                    <div className={styles.body}>
+                        <Typography type="body" className={styles.title}>{title}</Typography>
+                        {children && <Typography type="body-sm" color="muted" className={styles.text}>{children}</Typography>}
                     </div>
-                </Collapse>
-            )}
-        </AnimatePresence>
+
+                    <Button
+                        variant="ghost"
+                        unstyled
+                        type="button"
+                        className={styles.close}
+                        onClick={close}
+                        aria-label={t("common.closeMessage")}
+                    >
+                        <X size={18} aria-hidden />
+                    </Button>
+                </div>
+            </div>
+        </Collapse>
     );
 }

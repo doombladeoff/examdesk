@@ -7,13 +7,10 @@ import {
     getRedirectResult,
     signInWithRedirect,
 } from "firebase/auth";
-import { AnimatePresence } from "motion/react";
-import * as m from "motion/react-m";
 import { clientAuth } from "@/lib/firebase/firebase-client";
 import { FormError } from "@/components/ui/forms/form-error";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey, Params } from "@/i18n/types";
-import { swap } from "@/utils/motion/motion";
 import styles from "./google-auth-button.module.css";
 
 type Status = "checking" | "idle" | "redirecting" | "finishing";
@@ -103,6 +100,7 @@ export function GoogleAuthButton({ next }: { next: string }) {
         }
     }
 
+    const busy = status === "redirecting" || status === "finishing";
     const label
         = status === "redirecting"
             ? t("auth.redirecting")
@@ -119,7 +117,7 @@ export function GoogleAuthButton({ next }: { next: string }) {
                 className={styles.googlebtn}
                 onClick={handleClick}
                 disabled={status !== "idle"}
-                aria-busy={status === "redirecting" || status === "finishing"}
+                aria-busy={busy}
             >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path
@@ -139,11 +137,10 @@ export function GoogleAuthButton({ next }: { next: string }) {
                         d="M12 5.35c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.65 2.84C6.7 7.29 9.13 5.35 12 5.35z"
                     />
                 </svg>
-                <AnimatePresence mode="wait" initial={false}>
-                    <m.span key={label} {...swap}>
-                        {label}
-                    </m.span>
-                </AnimatePresence>
+                {/* key: подпись ожидания проявляется, обычная стоит на месте сразу */}
+                <span key={busy ? status : "idle"} className={busy ? "fade-in" : undefined}>
+                    {label}
+                </span>
             </Button>
 
             <FormError>{error && t(error.key, error.params)}</FormError>

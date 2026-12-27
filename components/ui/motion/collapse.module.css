@@ -1,0 +1,37 @@
+/* Высота через строку сетки: 0fr → 1fr раскрывает блок до его настоящей высоты */
+.collapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    transition:
+        grid-template-rows 0.3s var(--ease-spring-snappy),
+        opacity 0.3s var(--ease-spring-snappy),
+        visibility 0.3s;
+}
+
+/* visibility: исчезающую кнопку нельзя нажать или выбрать с клавиатуры */
+.collapse[data-open="false"] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* Браузер без @starting-style покажет блок сразу */
+@starting-style {
+    .collapse[data-animated] {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+}
+
+.inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Остаётся только проявление, высота меняется сразу */
+@media (prefers-reduced-motion: reduce) {
+    .collapse {
+        transition: opacity 0.2s, visibility 0.2s;
+    }
+}
