@@ -59,6 +59,20 @@ export function distributeTickets<T extends Row>(
     return { ok: true, students: result, assigned };
 }
 
+/** Повторы билетов в одной группе (together: во всём списке): строки списка и сами номера по возрастанию. */
+export function findRepeats(students: readonly Row[], together = false): { rows: ReadonlySet<number>; tickets: number[] } {
+    const byTicket = new Map<string, number[]>();
+    for (const [index, student] of students.entries()) {
+        if (student.ticketNumber === null) continue;
+        const key = together ? String(student.ticketNumber) : `${student.ticketNumber}/${groupKey(student)}`;
+        const rows = byTicket.get(key);
+        if (rows) rows.push(index);
+        else byTicket.set(key, [index]);
+    }
+    const rows = [...byTicket.values()].filter(same => same.length > 1).flat();
+    return { rows: new Set(rows), tickets: [...new Set(rows.map(row => students[row].ticketNumber!))].sort((a, b) => a - b) };
+}
+
 /** Есть ли в одной группе (together: во всём списке) два одинаковых билета (например, так было в файле). */
 export function findRepeatedTicket(students: readonly Row[], together = false): { group: string; ticketNumber: number } | null {
     const seen = new Set<string>();

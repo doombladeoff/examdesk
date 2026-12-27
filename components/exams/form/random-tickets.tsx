@@ -16,14 +16,14 @@ import styles from "./exam-form.module.css";
 type Props = {
     students: Answer[];
     ticketUrl: string;
-    /** Список взят из объединённой группы: билеты не должны повторяться ни у кого. */
-    merged: boolean;
+    /** Билеты не должны повторяться ни у кого в списке, а не только внутри группы. */
+    unique: boolean;
     disabled: boolean;
-    onDistribute: (students: Answer[], assigned: number) => void;
+    onDistribute: (students: Answer[], assigned: number, unique: boolean) => void;
 };
 
 /** Кнопка и окно случайной раздачи. Меняет только список в форме: сохраняет его сама форма. */
-export function RandomTickets({ students, ticketUrl, merged, disabled, onDistribute }: Props) {
+export function RandomTickets({ students, ticketUrl, unique, disabled, onDistribute }: Props) {
     const { t } = useI18n();
     const id = useId();
     const [open, setOpen] = useState(false);
@@ -50,8 +50,8 @@ export function RandomTickets({ students, ticketUrl, merged, disabled, onDistrib
         setPages(null);
         // Все билеты уже розданы: открыть окно имеет смысл только ради новой раздачи
         setReplace(assigned === students.length);
-        // Сохранённый экзамен не помнит об объединении, но билеты в нём уже розданы без повторов
-        setTogether(merged || (assigned > 1 && !findRepeatedTicket(students, true)));
+        // В файле могли быть билеты, уже розданные без повторов
+        setTogether(unique || (assigned > 1 && !findRepeatedTicket(students, true)));
         setOpen(true);
         setCounting(true);
         const found = await countTickets(ticketUrl).catch(() => null);
@@ -80,7 +80,7 @@ export function RandomTickets({ students, ticketUrl, merged, disabled, onDistrib
                 : t("home.randomErrorGroup", { group: groupName(group), students: waiting, tickets: free }));
             return;
         }
-        onDistribute(result.students, result.assigned);
+        onDistribute(result.students, result.assigned, together);
         setOpen(false);
     }
 

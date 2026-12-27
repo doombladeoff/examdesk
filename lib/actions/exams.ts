@@ -4,12 +4,16 @@ import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { assertAdmin } from "@/lib/auth/guards";
-import { examStudents, forgetLiveExam, isCurrentExam, studentKey } from "@/lib/exams/exams";
+import { ACTIVITY } from "@/lib/exams/exam-activity";
+import { examStudents, findExam, forgetLiveExam, isCurrentExam, listExamStudents, studentKey } from "@/lib/exams/exams";
 import { recordEarlierRun, recordRunFinish, recordRunStart } from "@/lib/exams/exam-runs";
 import { deleteByQuery, writeInBatches } from "@/lib/firebase/batch";
 import { getTicketCount } from "@/lib/pdf/ticket-pdf";
 import { getDriveFileId } from "@/lib/tickets/ticket-link";
 import type { Answer } from "@/types/answer";
+import type { ExamSchedule } from "@/types/exam-schedule";
+import { checkExamData, type ExamCheck } from "@/utils/exams/check-exam";
+import { findScheduleError, readSchedule } from "@/utils/exams/schedule";
 import { MAX_EXAM_STUDENTS, findStudentRowError, isExamId, isTicketLink, isValidName, normalizeEmail } from "@/utils/validation/exam-validation";
 import { randomUUID } from "node:crypto";
 
@@ -24,6 +28,17 @@ function refreshExam(id?: string) {
 
 function validateMetadata(name: string, ticketUrl: string) {
     if (!isValidName(name) || !isTicketLink(ticketUrl)) throw new Error("Invalid exam");
+}
+
+export type ExamOptions = {
+    schedule: ExamSchedule;
+    /** Билеты не повторяются ни у кого, а не только внутри группы. */
+    uniqueTickets: boolean;
+};
+
+function validateOptions({ schedule, uniqueTickets }: ExamOptions): ExamOptions {
+    if (!schedule || findScheduleError(schedule) || typeof uniqueTickets !== "boolean") throw new Error("Invalid schedule");
+    return { schedule: readSchedule(schedule), uniqueTickets };
 }
 
 function validateStudents(students: Answer[]) {
@@ -57,15 +72,17 @@ export async function countTickets(ticketUrl: string): Promise<number | null> {
     }
 }
 
-export async function createExam(name: string, ticketUrl: string, students: Answer[]) {
+export async function createExam(name: string, ticketUrl: string, students: Answer[], options: ExamOptions) {
     await assertAdmin();
     validateMetadata(name, ticketUrl);
+    const extra = validateOptions(options);
     const normalized = validateStudents(students);
     const db = adminDb();
     const ref = db.collection("exam").doc();
     await ref.set({
         name: name.trim(),
         ticketUrl: ticketUrl.trim(),
+        ...extra,
         active: false,
         ready: false,
         createdAt: FieldValue.serverTimestamp(),
@@ -84,10 +101,11 @@ export async function createExam(name: string, ticketUrl: string, students: Answ
     return ref.id;
 }
 
-export async function editExam(id: string, revision: number, name: string, ticketUrl: string, students: Answer[] | null) {
+export async function editExam(id: string, revision: number, name: string, ticketUrl: string, students: Answer[] | null, options: ExamOptions) {
     await assertAdmin();
     if (!isExamId(id) || !Number.isSafeInteger(revision) || revision < 0) throw new Error("Invalid request");
     validateMetadata(name, ticketUrl);
+    const extra = validateOptions(options);
     const normalized = students === null ? [] : validateStudents(students);
     const db = adminDb();
     const ref = db.collection("exam").doc(id);
@@ -105,6 +123,7 @@ export async function editExam(id: string, revision: number, name: string, ticke
             tx.update(ref, {
                 name: name.trim(),
                 ticketUrl: ticketUrl.trim(),
+                ...extra,
                 revision: revision + 1,
                 ...(version ? { studentVersion: version } : {}),
                 updatedAt: FieldValue.serverTimestamp(),
@@ -153,6 +172,28 @@ export async function copyExam(id: string, name: string) {
         createdAt: FieldValue.serverTimestamp(),
     });
     refreshExam();
+}
+
+/** Проверка перед запуском. Ничего не меняет: запускать экзамен с замечаниями можно. */
+export async function checkExam(id: string): Promise<ExamCheck> {
+    await assertAdmin();
+    const exam = await findExam(id);
+    if (!exam) throw new Error("Exam not found");
+    const fileId = getDriveFileId(exam.ticketUrl);
+    const [students, pages] = await Promise.all([
+        listExamStudents(exam),
+        fileId
+            ? getTicketCount(fileId).catch((error) => {
+                    console.error("Could not check tickets", error);
+                    return null;
+                })
+            : null,
+    ]);
+    return checkExamData(students, {
+        unique: exam.uniqueTickets === true,
+        pdf: !fileId ? "external" : pages ? "ok" : "failed",
+        pages: pages || null,
+    });
 }
 
 export async function setExamStatus(id: string, active: boolean) {
@@ -227,6 +268,7 @@ export async function deleteExam(id: string) {
     if (exists) {
         // Keep the parent until all student documents have been removed so deletion can be retried.
         await deleteByQuery(db, ref.collection("students"));
+        await deleteByQuery(db, ref.collection(ACTIVITY));
         await ref.delete();
     }
     refreshExam(id);

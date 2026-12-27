@@ -5,10 +5,13 @@ import { toDate } from "@/utils/date/date";
 import type { DocumentData, Query } from "firebase-admin/firestore";
 import { createTtlCache } from "@/lib/cache/ttl-cache";
 import { summarizeStudents, type StudentsSummary } from "@/utils/exams/summarize-students";
+import type { Answer } from "@/types/answer";
+import type { ExamSchedule } from "@/types/exam-schedule";
 import type { Student } from "@/types/student";
+import { readSchedule } from "@/utils/exams/schedule";
 import { MAX_EMAIL, isExamId, normalizeEmail } from "@/utils/validation/exam-validation";
 
-export type Exam = { id: string; name: string; ticketUrl: string; active: boolean; deleting: boolean; archivedAt: string | null; createdAt: string | null; startedAt: string | null; finishedAt: string | null; studentVersion: string | null; revision: number; runId: string | null };
+export type Exam = { id: string; name: string; ticketUrl: string; active: boolean; deleting: boolean; archivedAt: string | null; createdAt: string | null; startedAt: string | null; finishedAt: string | null; studentVersion: string | null; revision: number; runId: string | null; schedule: ExamSchedule; uniqueTickets: boolean | null };
 
 function toExam(id: string, data: DocumentData): Exam {
     return {
@@ -24,6 +27,9 @@ function toExam(id: string, data: DocumentData): Exam {
         studentVersion: typeof data.studentVersion === "string" ? data.studentVersion : null,
         revision: typeof data.revision === "number" ? data.revision : 0,
         runId: typeof data.runId === "string" ? data.runId : null,
+        schedule: readSchedule(data.schedule),
+        // null: экзамен сохранён до появления этой отметки
+        uniqueTickets: typeof data.uniqueTickets === "boolean" ? data.uniqueTickets : null,
     };
 }
 
@@ -158,15 +164,10 @@ export async function countStudents(exam: Pick<Exam, "id" | "studentVersion">) {
     return (await examStudents(exam.id, exam.studentVersion).count().get()).data().count;
 }
 
-export async function getExamForEditing(id: string) {
-    if (!isExamId(id)) return null;
-    const ref = adminDb().collection("exam").doc(id);
-    const doc = await ref.get();
-    const data = doc.data();
-    if (!isCurrentExam(data)) return null;
-    const exam = toExam(id, data);
-    const snapshot = await examStudents(id, exam.studentVersion).get();
-    const students = snapshot.docs.filter(d => exam.studentVersion ? true : !d.data().version).map((d) => {
+/** Список студентов экзамена в том виде, в каком его показывает форма. */
+export async function listExamStudents(exam: Pick<Exam, "id" | "studentVersion">): Promise<Answer[]> {
+    const snapshot = await examStudents(exam.id, exam.studentVersion).get();
+    return snapshot.docs.filter(d => exam.studentVersion ? true : !d.data().version).map((d) => {
         const student = d.data();
         return {
             name: typeof student.name === "string" ? student.name : "",
@@ -176,5 +177,11 @@ export async function getExamForEditing(id: string) {
             choice: "",
         };
     });
-    return { id, name: exam.name, ticketUrl: exam.ticketUrl, students, revision: exam.revision };
+}
+
+export async function getExamForEditing(id: string) {
+    const exam = await findExam(id);
+    if (!exam) return null;
+    const { name, ticketUrl, revision, schedule, uniqueTickets } = exam;
+    return { id, name, ticketUrl, revision, schedule, uniqueTickets, students: await listExamStudents(exam) };
 }

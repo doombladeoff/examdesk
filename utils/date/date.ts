@@ -6,13 +6,13 @@ const dateTimeFormats = new Map<string, Intl.DateTimeFormat>();
 export function formatDateTime(
     value: string | Date,
     locale: Locale,
-    { seconds = false, timeZone }: { seconds?: boolean; timeZone?: string } = {},
+    { seconds = false, timeOnly = false, timeZone }: { seconds?: boolean; timeOnly?: boolean; timeZone?: string } = {},
 ) {
-    const key = `${locale}|${seconds}|${timeZone ?? ""}`;
+    const key = `${locale}|${seconds}|${timeOnly}|${timeZone ?? ""}`;
     let format = dateTimeFormats.get(key);
     if (!format) {
         format = new Intl.DateTimeFormat(INTL_TAG[locale], {
-            dateStyle: "medium",
+            dateStyle: timeOnly ? undefined : "medium",
             timeStyle: seconds ? "medium" : "short",
             timeZone,
         });

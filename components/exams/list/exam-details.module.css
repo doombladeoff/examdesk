@@ -105,3 +105,25 @@
         text-decoration: underline;
     }
 }
+
+/* Та же плашка, но без подробностей при наведении */
+.schedule {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    corner-shape: round;
+    background: var(--fill);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.schedule svg {
+    flex: none;
+    width: 0.9375rem;
+    height: 0.9375rem;
+    color: var(--muted);
+}

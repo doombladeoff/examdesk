@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
+import { reportTicketOpened } from "@/lib/actions/exam-activity";
 import styles from "../home/student-home.module.css";
 
 type ExamStatus = { active: boolean; name: string; revision?: number };
@@ -20,6 +21,7 @@ export function ExamAvailability({ initial, assignedName, examId, children }: { 
     const lastName = useRef(initial.name);
     const lastActive = useRef(initial.active);
     const lastRevision = useRef(initial.revision);
+    const wasActive = useRef(initial.active);
     const router = useRouter();
     useEffect(() => {
         let live = true;
@@ -37,7 +39,8 @@ export function ExamAvailability({ initial, assignedName, examId, children }: { 
                     lastActive.current = next.active;
                     lastRevision.current = next.revision;
                     // Keep the mounted preview when the exam stops.
-                    if (next.active) router.refresh();
+                    if (next.active) wasActive.current = true;
+                    if (next.active || !wasActive.current) router.refresh();
                 }
                 if (live) setStatus(next);
             }
@@ -85,7 +88,7 @@ export function StudentExamStatus({ assignedName }: { assignedName?: string | nu
 }
 
 export function ExternalTicketLink({ href }: { href: string }) {
-    const { canOpen } = useExamAvailability();
+    const { canOpen, examId } = useExamAvailability();
     const { t } = useI18n();
     return (
         <a
@@ -94,6 +97,7 @@ export function ExternalTicketLink({ href }: { href: string }) {
             aria-disabled={!canOpen}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => canOpen && void reportTicketOpened(examId).catch(() => {})}
         >
             {t("profile.ticket.open")}
         </a>

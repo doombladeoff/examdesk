@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useId, useRef, useState, useTransition } from "react";
+import { useCallback, useId, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, FileSpreadsheet, Pencil, Save, Upload, UserPlus } from "lucide-react";
+import { Check, CircleAlert, FileSpreadsheet, Pencil, Save, Upload, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
+import { DatePicker } from "@/components/ui/forms/date-picker";
 import { FileDrop } from "@/components/ui/forms/file-drop";
 import { FormError } from "@/components/ui/forms/form-error";
 import { Select } from "@/components/ui/forms/select";
+import { TimeInput } from "@/components/ui/forms/time-input";
 import { Section } from "@/components/ui/layout/section";
 import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
@@ -15,17 +17,21 @@ import { createExam, editExam } from "@/lib/actions/exams";
 import { parseTicketLink } from "@/lib/tickets/ticket-link";
 import type { TicketSet } from "@/lib/tickets/ticket-sets";
 import type { Answer } from "@/types/answer";
+import type { ExamSchedule } from "@/types/exam-schedule";
 import type { StudentGroup } from "@/types/group";
+import { completeTime } from "@/utils/date/time-input";
+import { EMPTY_SCHEDULE, findScheduleError, type ScheduleError } from "@/utils/exams/schedule";
 import { groupToAnswers } from "@/utils/groups/groups";
 import { MAX_EXAM_NAME, MAX_EXAM_STUDENTS, findStudentRowError, type StudentRowError } from "@/utils/validation/exam-validation";
+import { findRepeatedTicket, findRepeats } from "@/utils/tickets/distribute-tickets";
 import { cn } from "@/utils/styles/cn";
 import { readAnswersFile } from "@/utils/answers/read-answers-file";
 import { RandomTickets } from "./random-tickets";
 import { StudentFields } from "./student-fields";
 import styles from "./exam-form.module.css";
 
-type InitialExam = { id: string; name: string; ticketUrl: string; students: Answer[]; revision: number };
-type Errors = { name?: boolean; link?: boolean; row?: StudentRowError; file?: boolean; save?: boolean };
+type InitialExam = { id: string; name: string; ticketUrl: string; students: Answer[]; revision: number; schedule: ExamSchedule; uniqueTickets: boolean | null };
+type Errors = { name?: boolean; link?: boolean; schedule?: ScheduleError; row?: StudentRowError; file?: boolean; save?: boolean };
 
 const ROW_ERRORS: Record<StudentRowError["reason"], MessageKey> = {
     email: "home.errorEmail",
@@ -33,6 +39,17 @@ const ROW_ERRORS: Record<StudentRowError["reason"], MessageKey> = {
     ticket: "home.errorTicket",
     name: "home.errorStudentName",
 };
+
+const SCHEDULE_ERRORS: Record<ScheduleError, MessageKey> = {
+    date: "home.schedule.errorTime",
+    time: "home.schedule.errorTime",
+    incomplete: "home.schedule.errorIncomplete",
+    order: "home.schedule.errorOrder",
+};
+
+/** Билеты уже розданы без единого повтора: значит, так и задумано. */
+const looksUnique = (students: Answer[]) =>
+    students.filter(student => student.ticketNumber !== null).length > 1 && !findRepeatedTicket(students, true);
 
 /** Создание и изменение экзамена: название, ссылка на билеты и список студентов. */
 export function ExamForm({ initial, ticketSets, groups }: {
@@ -48,6 +65,9 @@ export function ExamForm({ initial, ticketSets, groups }: {
     const [name, setName] = useState(initial?.name ?? "");
     const [url, setUrl] = useState(initial?.ticketUrl ?? "");
     const [students, setStudents] = useState<Answer[]>(initial?.students ?? []);
+    const [schedule, setSchedule] = useState(initial?.schedule ?? EMPTY_SCHEDULE);
+    /** Билеты не повторяются ни у кого, а не только внутри группы. */
+    const [unique, setUnique] = useState(() => initial ? initial.uniqueTickets ?? looksUnique(initial.students) : false);
     const [studentsChanged, setStudentsChanged] = useState(false);
     const [filename, setFilename] = useState("");
     /** Загруженная группа, из которой взят список. */
@@ -71,6 +91,7 @@ export function ExamForm({ initial, ticketSets, groups }: {
             const rows = await readAnswersFile(file);
             if (version !== readVersion.current) return;
             setStudents(rows);
+            setUnique(looksUnique(rows));
             setStudentsChanged(true);
             setFilename(file.name);
             setGroupId("");
@@ -92,6 +113,7 @@ export function ExamForm({ initial, ticketSets, groups }: {
         setReading(false);
         setGroupId(value);
         setStudents(group ? groupToAnswers(group) : []);
+        setUnique(group?.students.some(student => student.group) ?? false);
         setGroupRows(group?.students.length ?? 0);
         setEditingGroup(false);
         setStudentsChanged(true);
@@ -103,17 +125,21 @@ export function ExamForm({ initial, ticketSets, groups }: {
     function submit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const row = findStudentRowError(students) ?? undefined;
-        const next: Errors = { name: !name.trim(), link: !parseTicketLink(url), row };
+        // Enter отправляет форму, не дожидаясь, пока поле времени допишет нули
+        const when = { ...schedule, start: completeTime(schedule.start ?? "") || null, end: completeTime(schedule.end ?? "") || null };
+        setSchedule(when);
+        const next: Errors = { name: !name.trim(), link: !parseTicketLink(url), schedule: findScheduleError(when) ?? undefined, row };
         setErrors(next);
-        if (next.name || next.link || row) {
+        if (next.name || next.link || next.schedule || row) {
             // Фокус на первое поле с ошибкой, после того как оно помечено
             requestAnimationFrame(() => form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
             return;
         }
         startTransition(async () => {
+            const options = { schedule: when, uniqueTickets: unique };
             try {
-                if (initial) await editExam(initial.id, initial.revision, name, url, studentsChanged ? students : null);
-                else await createExam(name, url, students);
+                if (initial) await editExam(initial.id, initial.revision, name, url, studentsChanged ? students : null, options);
+                else await createExam(name, url, students, options);
                 router.push("/exam");
                 router.refresh();
             }
@@ -135,7 +161,11 @@ export function ExamForm({ initial, ticketSets, groups }: {
     }, []);
 
     const pickFile = () => fileInput.current?.click();
-    const merged = groups.find(group => group.id === groupId)?.students.some(student => student.group) ?? false;
+    const repeats = useMemo(() => findRepeats(students, unique), [students, unique]);
+    const changeTime = (patch: Partial<ExamSchedule>) => {
+        setSchedule(current => ({ ...current, ...patch }));
+        setErrors(prev => prev.schedule ? { ...prev, schedule: undefined } : prev);
+    };
     const ticketSet = ticketSets.find(set => set.url === url.trim());
     const rowError = errors.row && t(ROW_ERRORS[errors.row.reason], { n: errors.row.index + 1 });
 
@@ -219,6 +249,38 @@ export function ExamForm({ initial, ticketSets, groups }: {
                             <div id={`${id}-link-error`}><FormError>{errors.link && t("home.errorLink")}</FormError></div>
                         </div>
                     )}
+                    <DatePicker
+                        label={t("home.schedule.date")}
+                        placeholder={t("home.schedule.none")}
+                        value={schedule.date ?? ""}
+                        disabled={pending}
+                        onChange={date => changeTime({ date: date || null })}
+                    />
+                    <div className={styles.fieldGroup} role="group" aria-labelledby={`${id}-time`}>
+                        <span className="field" id={`${id}-time`}>{t("home.schedule.time")}</span>
+                        <div className={styles.times}>
+                            <TimeInput
+                                label={t("home.schedule.start")}
+                                placeholder="10:00"
+                                value={schedule.start ?? ""}
+                                disabled={pending}
+                                invalid={!!errors.schedule}
+                                describedBy={`${id}-time-error`}
+                                onChange={start => changeTime({ start: start || null })}
+                            />
+                            <span aria-hidden>–</span>
+                            <TimeInput
+                                label={t("home.schedule.end")}
+                                placeholder="12:00"
+                                value={schedule.end ?? ""}
+                                disabled={pending}
+                                invalid={!!errors.schedule}
+                                describedBy={`${id}-time-error`}
+                                onChange={end => changeTime({ end: end || null })}
+                            />
+                        </div>
+                        <div id={`${id}-time-error`}><FormError>{errors.schedule && t(SCHEDULE_ERRORS[errors.schedule])}</FormError></div>
+                    </div>
                 </div>
             </Section>
 
@@ -273,10 +335,11 @@ export function ExamForm({ initial, ticketSets, groups }: {
                             <RandomTickets
                                 students={students}
                                 ticketUrl={url}
-                                merged={merged}
+                                unique={unique}
                                 disabled={pending || reading}
-                                onDistribute={(rows, assigned) => {
+                                onDistribute={(rows, assigned, together) => {
                                     setStudents(rows);
+                                    setUnique(together);
                                     setStudentsChanged(true);
                                     setDistributed(assigned);
                                     setErrors(prev => ({ ...prev, row: undefined }));
@@ -312,6 +375,7 @@ export function ExamForm({ initial, ticketSets, groups }: {
                                         student={student}
                                         disabled={pending}
                                         locked={!editingGroup && i < groupRows}
+                                        repeated={repeats.rows.has(i)}
                                         invalid={errors.row?.index === i ? errors.row.reason : undefined}
                                         onChange={updateStudent}
                                         onRemove={removeStudent}
@@ -322,6 +386,14 @@ export function ExamForm({ initial, ticketSets, groups }: {
                     </div>
                 )}
                 <div className={styles.after}>
+                    <Typography type="body-sm" color="muted" role="status" className={styles.repeats}>
+                        {repeats.tickets.length > 0 && (
+                            <>
+                                <CircleAlert size={16} aria-hidden />
+                                <span>{t(unique ? "home.ticketsRepeatedAll" : "home.ticketsRepeated", { tickets: repeats.tickets.join(", ") })}</span>
+                            </>
+                        )}
+                    </Typography>
                     <FormError>{errors.file ? t("home.errorFile") : rowError}</FormError>
                     <Button
                         variant="secondary"

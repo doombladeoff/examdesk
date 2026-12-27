@@ -9,7 +9,7 @@ const { exams, runs, state } = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
-vi.mock("firebase-admin/firestore", () => ({ FieldValue: { serverTimestamp: () => "now" } }));
+vi.mock("firebase-admin/firestore", () => ({ FieldValue: { serverTimestamp: () => "now" }, Timestamp: {} }));
 vi.mock("@/lib/auth/guards", () => ({
     assertAdmin: async () => {
         if (!state.admin) throw new Error("Unauthorized");
@@ -30,10 +30,12 @@ vi.mock("@/lib/firebase/batch", () => ({
 }));
 vi.mock("@/lib/firebase/admin-db", () => ({
     adminDb: () => {
-        const doc = (id: string) => ({
+        const doc = (id = "created") => ({
+            id,
+            set: async (data: Data) => void exams.set(id, data),
             get: async () => ({ exists: exams.has(id), data: () => exams.get(id) }),
             delete: async () => void exams.delete(id),
-            collection: () => ({}),
+            collection: () => ({ get: async () => ({ docs: [] }) }),
             update: (patch: Data) => void exams.set(id, { ...exams.get(id), ...patch }),
         });
         const runDoc = (id = `run${runs.size + 1}`) => ({
@@ -54,7 +56,7 @@ vi.mock("@/lib/firebase/admin-db", () => ({
     },
 }));
 
-import { archiveExam, copyExam, deleteExam, restoreExam, setExamStatus } from "./exams";
+import { archiveExam, copyExam, createExam, deleteExam, editExam, restoreExam, setExamStatus } from "./exams";
 
 const ticketUrl = "https://drive.google.com/file/d/abc/view";
 
@@ -164,4 +166,19 @@ it("keeps runs that happened before the history existed", async () => {
     exams.set("removed", { name: "Art", ticketUrl, ready: true, archived: true, startedAt: "then", finishedAt: "later" });
     await deleteExam("removed");
     expect(runs.get("removed")).toMatchObject({ name: "Art", finishedAt: "later" });
+});
+
+it("saves the date and time of an exam and rejects an impossible range", async () => {
+    const schedule = { date: "2027-01-12", start: "10:00", end: "12:00" };
+    await createExam("Math", ticketUrl, [], { schedule, uniqueTickets: true });
+    expect(exams.get("created")).toMatchObject({ schedule, uniqueTickets: true, ready: true });
+
+    const empty = { date: null, start: null, end: null };
+    await editExam("source", 0, "Math", ticketUrl, null, { schedule: empty, uniqueTickets: false });
+    expect(exams.get("source")).toMatchObject({ schedule: empty, uniqueTickets: false, revision: 1 });
+
+    const wrong = { schedule: { ...schedule, end: "09:00" }, uniqueTickets: false };
+    await expect(createExam("Math", ticketUrl, [], wrong)).rejects.toThrow();
+    await expect(editExam("source", 1, "Math", ticketUrl, null, wrong)).rejects.toThrow();
+    expect(exams.get("source")).toMatchObject({ revision: 1 });
 });

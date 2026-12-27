@@ -1,21 +1,31 @@
 "use client";
 
-import { CircleAlert, CircleCheck, Clock3, FileText, Users } from "lucide-react";
+import { CalendarDays, CircleAlert, CircleCheck, Clock3, FileText, Users } from "lucide-react";
 import { ElapsedTime } from "@/components/ui/data/elapsed-time";
 import { LocalTime } from "@/components/ui/data/local-time";
 import { HoverCard } from "@/components/ui/overlay/hover-card";
 import { useI18n } from "@/i18n/client";
 import { formatDuration } from "@/utils/date/date";
+import { formatSchedule } from "@/utils/exams/schedule";
 import type { ExamListItem } from "./exam-list";
 import styles from "./exam-details.module.css";
 
 /** Плашки под названием экзамена. Кратко видно сразу, подробности при наведении или нажатии. */
 export function ExamDetails({ exam }: { exam: ExamListItem }) {
+    const { locale } = useI18n();
+    const schedule = formatSchedule(exam.schedule, locale);
+
     return (
         <div className={styles.details}>
             {exam.students.total > 0 && <Students exam={exam} />}
             <Tickets exam={exam} />
             <History exam={exam} />
+            {schedule && (
+                <span className={styles.schedule}>
+                    <CalendarDays aria-hidden />
+                    {schedule}
+                </span>
+            )}
         </div>
     );
 }

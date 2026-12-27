@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { recordActivity } from "@/lib/exams/exam-activity";
 import { getSession, getVerifiedSession, verifiedEmail } from "@/lib/auth/session";
 import { getDriveFileId } from "@/lib/tickets/ticket-link";
 import { getUserTicket } from "@/lib/tickets/user-ticket";
@@ -25,6 +27,7 @@ export async function GET(request: Request) {
     if (!session) return new Response(null, { status: 401 });
 
     let ticket;
+    let opened: (() => Promise<void>) | undefined;
     if (examId !== null && uid) {
         if (!session.isAdmin) return new Response(null, { status: 403 });
         const student = await getStudent(uid);
@@ -34,6 +37,8 @@ export async function GET(request: Request) {
         const assignment = await findExamStudent(examId, verifiedEmail(session));
         if (!assignment || !assignment.exam.active) return new Response(null, { status: 403 });
         ticket = assignment.student;
+        // Администратор может быть и в списке студентов, но это не открытие билета студентом
+        if (!session.isAdmin) opened = () => recordActivity(assignment.exam, assignment.student.email, "open");
     }
     else if (!session.isAdmin) return new Response(null, { status: 403 });
 
@@ -59,6 +64,7 @@ export async function GET(request: Request) {
     }
     if (!page) return new Response(null, { status: 404 });
 
+    if (opened) after(opened);
     return new Response(Buffer.from(page), {
         headers: {
             "Content-Type": "application/pdf",

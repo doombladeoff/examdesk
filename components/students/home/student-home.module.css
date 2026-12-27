@@ -25,6 +25,20 @@
     text-wrap: balance;
 }
 
+/* Когда экзамен, если преподаватель это указал */
+.when {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem var(--pad) 0;
+}
+
+.when svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
 .ticket {
     display: flex;
     flex-wrap: wrap;

@@ -10,6 +10,8 @@ type Props = {
     iso: string;
     /** Показать секунды (журнал событий). */
     seconds?: boolean;
+    /** Только время: дата понятна и так. */
+    timeOnly?: boolean;
     className?: string;
 };
 
@@ -18,13 +20,13 @@ type Props = {
  * до гидратации стоит невидимая заготовка той же ширины, поэтому нет ни
  * расхождения разметки, ни показа неверного времени.
  */
-export function LocalTime({ iso, seconds = false, className }: Props) {
+export function LocalTime({ iso, seconds = false, timeOnly = false, className }: Props) {
     const { locale } = useI18n();
     const ready = useSyncExternalStore(subscribe, () => true, () => false);
 
     return (
         <time dateTime={iso} className={className} style={ready ? undefined : { visibility: "hidden" }}>
-            {formatDateTime(iso, locale, { seconds, timeZone: ready ? undefined : "UTC" })}
+            {formatDateTime(iso, locale, { seconds, timeOnly, timeZone: ready ? undefined : "UTC" })}
         </time>
     );
 }

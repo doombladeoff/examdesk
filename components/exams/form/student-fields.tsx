@@ -14,13 +14,15 @@ type Props = {
     disabled: boolean;
     /** Строка из группы: меняется только билет. */
     locked: boolean;
+    /** Такой же билет есть у другого студента. */
+    repeated: boolean;
     invalid?: StudentRowError["reason"];
     onChange: (index: number, patch: Partial<Answer>) => void;
     onRemove: (index: number) => void;
 };
 
 /** Строка списка студентов. memo: в списке сотни строк, а меняется одна. */
-export const StudentFields = memo(function StudentFields({ index, student, disabled, locked, invalid, onChange, onRemove }: Props) {
+export const StudentFields = memo(function StudentFields({ index, student, disabled, locked, repeated, invalid, onChange, onRemove }: Props) {
     const { t } = useI18n();
     const emailInvalid = invalid === "email" || invalid === "duplicate";
 
@@ -75,6 +77,8 @@ export const StudentFields = memo(function StudentFields({ index, student, disab
                     placeholder="№"
                     value={student.ticketNumber ?? ""}
                     disabled={disabled}
+                    data-repeated={repeated || undefined}
+                    title={repeated ? t("home.ticketRepeated") : undefined}
                     aria-invalid={invalid === "ticket" || undefined}
                     onChange={e => onChange(index, { ticketNumber: e.target.value ? Number(e.target.value) : null })}
                 />

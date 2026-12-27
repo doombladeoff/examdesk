@@ -1,0 +1,48 @@
+.rows {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.875rem;
+    padding-block: 0.875rem;
+}
+
+.row + .row {
+    border-top: 1px solid var(--line);
+}
+
+.icon {
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: 0.125rem;
+    color: var(--muted);
+}
+
+.row[data-tone="ok"] .icon {
+    color: var(--ok);
+}
+
+.row[data-tone="warn"] .icon {
+    color: var(--warn);
+}
+
+.text {
+    display: grid;
+    min-width: 0;
+    line-height: 1.4;
+}
+
+.title {
+    font-weight: 600;
+}
+
+.note {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+}

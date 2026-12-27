@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { Archive, CircleAlert, ClipboardList, Pencil, Play, Plus, Square } from "lucide-react";
+import { Archive, CircleAlert, ClipboardList, ListChecks, Pencil, Play, Plus, Square } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { FormError } from "@/components/ui/forms/form-error";
@@ -18,10 +18,11 @@ import { ConfirmAction } from "@/components/ui/overlay/confirm-action";
 import { pollLeavesNow } from "@/components/tracking/leave-store";
 import { CopyExam } from "./copy-exam";
 import { ExamDetails } from "./exam-details";
+import { StartCheck } from "./start-check";
 import { cn } from "@/utils/styles/cn";
 import styles from "./exam-list.module.css";
 
-export type ExamListItem = Pick<Exam, "id" | "name" | "active" | "createdAt" | "startedAt" | "finishedAt"> & {
+export type ExamListItem = Pick<Exam, "id" | "name" | "active" | "createdAt" | "startedAt" | "finishedAt" | "schedule"> & {
     students: StudentsSummary;
     /** Ссылка на PDF с билетами. null: ссылка в экзамене испорчена. */
     ticketsHref: string | null;
@@ -74,6 +75,7 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
     const router = useRouter();
     const reasonId = useId();
     const [failed, setFailed] = useState(false);
+    const [checking, setChecking] = useState(false);
     const [pending, startTransition] = useTransition();
     const { active, students } = exam;
     // Без студентов запускать нечего, но идущий экзамен завершить можно всегда
@@ -84,6 +86,7 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
         setFailed(false);
         try {
             await setExamStatus(exam.id, !active);
+            setChecking(false);
             pollLeavesNow();
         }
         catch {
@@ -110,14 +113,28 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
                 <Button
                     variant={active ? "danger" : "primary"}
                     className={styles.toggle}
-                    isPending={pending}
+                    isPending={pending && !checking}
                     disabled={empty}
                     aria-describedby={empty ? reasonId : undefined}
-                    onClick={toggle}
+                    onClick={() => {
+                        setFailed(false);
+                        if (active) toggle();
+                        else setChecking(true);
+                    }}
                 >
-                    {!pending && (active ? <Square size={16} aria-hidden /> : <Play size={16} aria-hidden />)}
+                    {(!pending || checking) && (active ? <Square size={16} aria-hidden /> : <Play size={16} aria-hidden />)}
                     {t(active ? "home.finishExam" : "home.startExam")}
                 </Button>
+                {active && (
+                    <Link
+                        href={`/exam/${exam.id}/live`}
+                        prefetch={false}
+                        className={cn("btn btn-secondary", styles.live)}
+                    >
+                        <ListChecks size={16} aria-hidden />
+                        {t("home.live.title")}
+                    </Link>
+                )}
                 <Link
                     href={`/exam/${exam.id}/edit`}
                     prefetch={false}
@@ -150,7 +167,10 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
                     </span>
                 </Typography>
             )}
-            <div className={styles.error}><FormError>{failed && t("home.examError")}</FormError></div>
+            <div className={styles.error}><FormError>{failed && !checking && t("home.examError")}</FormError></div>
+            {checking && (
+                <StartCheck exam={exam} pending={pending} failed={failed} onClose={() => setChecking(false)} onStart={toggle} />
+            )}
         </li>
     );
 }

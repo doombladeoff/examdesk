@@ -32,6 +32,10 @@
     overflow-wrap: anywhere;
 }
 
+.live {
+    margin-left: auto;
+}
+
 .sections {
     display: grid;
     overflow: hidden;

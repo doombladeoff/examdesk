@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, ClipboardList } from "lucide-react";
+import { CalendarDays, ChevronRight, ClipboardList } from "lucide-react";
 import { Avatar } from "@/components/ui/data/avatar";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { PageStack } from "@/components/ui/layout/page-header";
@@ -8,13 +8,16 @@ import { Typography } from "@/components/ui/typography";
 import { getTranslator } from "@/i18n/server";
 import type { Exam } from "@/lib/exams/exams";
 import type { Student } from "@/types/student";
+import { formatSchedule } from "@/utils/exams/schedule";
 import styles from "./student-exam-list.module.css";
 
 /** Личный кабинет студента: кто вошёл и какие экзамены назначены. */
 export async function StudentExamList({ student, exams }: { student: Student; exams: Exam[] }) {
-    const { t } = await getTranslator();
+    const { t, locale } = await getTranslator();
     // Идущие экзамены первыми: ради них сюда и заходят
     const sorted = [...exams].sort((a, b) => Number(b.active) - Number(a.active));
+
+    const dates = new Map(sorted.map(exam => [exam.id, formatSchedule(exam.schedule, locale)]));
 
     return (
         <PageStack>
@@ -37,7 +40,15 @@ export async function StudentExamList({ student, exams }: { student: Student; ex
                                     <li key={exam.id}>
                                         <Link className={styles.exam} href={`/student/exam/${exam.id}`}>
                                             <span className={styles.examText}>
-                                                <span className={styles.examName}>{exam.name}</span>
+                                                <span className={styles.examTitle}>
+                                                    <span className={styles.examName}>{exam.name}</span>
+                                                    {dates.get(exam.id) && (
+                                                        <span className={styles.when}>
+                                                            <CalendarDays aria-hidden />
+                                                            {dates.get(exam.id)}
+                                                        </span>
+                                                    )}
+                                                </span>
                                                 <StatusPill tone={exam.active ? "ok" : "neutral"}>
                                                     {t(exam.active ? "home.examActive" : "home.examInactive")}
                                                 </StatusPill>

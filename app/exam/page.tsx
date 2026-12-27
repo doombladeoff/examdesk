@@ -29,6 +29,7 @@ export default async function ExamPage() {
         createdAt: exam.createdAt,
         startedAt: exam.startedAt,
         finishedAt: exam.finishedAt,
+        schedule: exam.schedule,
         ticketsHref: parseTicketLink(exam.ticketUrl)?.href ?? null,
         ticketSet: setNames.get(fileKey(exam.ticketUrl)) ?? null,
         students: await getStudentsSummary(exam),

@@ -90,6 +90,11 @@
     margin-right: 0.5rem;
 }
 
+/* Идущий экзамен: вторая кнопка, ради которой сюда возвращаются */
+.live {
+    margin-right: 0.5rem;
+}
+
 /* Архив: под названием студенты и дата */
 .archived {
     display: grid;
@@ -152,10 +157,25 @@
         grid-column: 1 / -1;
     }
 
+    .exam .actions {
+        flex-wrap: wrap;
+        row-gap: 0.625rem;
+    }
+
     .toggle,
     .restore {
         flex: 1;
         min-width: 0;
+    }
+
+    .live {
+        flex: 1;
+    }
+
+    /* Две кнопки и три значка в одну строку не помещаются */
+    .actions:has(.live) .toggle {
+        flex-basis: 100%;
+        margin-right: 0;
     }
 
     .reason {
