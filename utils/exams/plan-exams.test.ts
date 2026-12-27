@@ -26,6 +26,12 @@ it("lists upcoming exams from the nearest one", () => {
     ], today))).toEqual(["timed", "today", "again", "later"]);
 });
 
+it("waits for an exam that was finished before its new start on the same day", () => {
+    const at = (id: string, start: string | null) => exam(id, today, { finishedAt: "2027-01-12T11:54:00Z", schedule: { date: today, start, end: null } });
+    // Завершён в 13:54 по Киеву
+    expect(ids(upcomingExams([at("again", "15:00"), at("held", "13:00"), at("exact", "13:54"), at("untimed", null)], today))).toEqual(["again"]);
+});
+
 it("does not check exams that are over", () => {
     expect(ids(pendingExams([
         exam("new", null),

@@ -1,13 +1,16 @@
 import type { ExamSchedule } from "@/types/exam-schedule";
-import { dayInKyiv } from "@/utils/date/calendar";
+import { dayInKyiv, timeInKyiv } from "@/utils/date/calendar";
 import { findRepeats } from "@/utils/tickets/distribute-tickets";
 
 type PlannedExam = { active: boolean; finishedAt: string | null; schedule: ExamSchedule };
 type Row = { email: string; group: string; ticketNumber: number | null };
 
-/** Экзамен прошёл. Назначенный на будущий день после прошлого проведения снова ждёт запуска. */
-function isDone({ finishedAt, schedule: { date } }: PlannedExam, today: string) {
-    return finishedAt !== null && (!date || date < today || dayInKyiv(finishedAt) >= date);
+/** Экзамен прошёл. Если его завершили раньше назначенного начала, он снова ждёт запуска. */
+function isDone({ finishedAt, schedule: { date, start } }: PlannedExam, today: string) {
+    if (finishedAt === null) return false;
+    if (!date || date < today) return true;
+    const day = dayInKyiv(finishedAt);
+    return day > date || (day === date && (!start || timeInKyiv(finishedAt) >= start));
 }
 
 /** Экзамены, которые ещё нужно провести или которые идут: только их и стоит проверять. */

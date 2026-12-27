@@ -32,3 +32,8 @@ export function dayInKyiv(moment: string | Date) {
     // en-CA пишет дату как YYYY-MM-DD
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(moment));
 }
+
+/** Время по киевскому времени в виде HH:MM. */
+export function timeInKyiv(moment: string | Date) {
+    return new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit" }).format(new Date(moment));
+}
