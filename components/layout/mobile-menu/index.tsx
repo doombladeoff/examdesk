@@ -10,6 +10,7 @@ import { AccountClient } from "@/components/layout/header/account-client";
 import { HOME_ITEM, MANAGEMENT_ITEMS, isActiveItem } from "@/components/layout/dashboard-nav/nav-items";
 import { LanguageSegments } from "@/components/layout/language-switch/language-segments";
 import ThemeToggle from "@/components/layout/theme-toggle";
+import { useScrollLock } from "@/components/ui/overlay/scroll-lock";
 import { useI18n } from "@/i18n/client";
 import styles from "./mobile-menu.module.css";
 
@@ -31,6 +32,7 @@ export function MobileMenu({ isAdmin, account, signOutAction }: Props) {
     const open = openedAt === pathname;
     const ref = useRef<HTMLDialogElement>(null);
     const close = () => setOpenedAt(null);
+    useScrollLock(open);
 
     useEffect(() => {
         const dialog = ref.current;
