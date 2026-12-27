@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo, useState, useTransition } from "react";
 import { CalendarDays, Clock3, Square } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
 import { ElapsedTime } from "@/components/ui/data/elapsed-time";
@@ -17,9 +16,8 @@ import type { ExamActivity } from "@/types/exam-activity";
 import { formatDuration } from "@/utils/date/date";
 import { formatSchedule } from "@/utils/exams/schedule";
 import { matchesTokens, tokenize } from "@/utils/text/search";
+import { useExamActivity } from "./use-exam-activity";
 import styles from "./live-exam.module.css";
-
-const POLL_MS = 10_000;
 
 export type LiveStudent = { name: string; email: string; group: string; ticketNumber: number | null };
 type Stage = "absent" | "entered" | "opened";
@@ -37,61 +35,20 @@ type Props = {
 /** Ход экзамена: кто открыл страницу экзамена и билет. Обновляется, пока экзамен идёт. */
 export function LiveExam({ exam, students, activity, cursor }: Props) {
     const { t, locale } = useI18n();
-    const router = useRouter();
-    const [updates, setUpdates] = useState<ExamActivity[]>([]);
-    const [offline, setOffline] = useState(false);
+    const { byEmail, offline } = useExamActivity({ exam, activity, cursor });
     const [filter, setFilter] = useState<Filter>("all");
     const [query, setQuery] = useState("");
     const [failed, setFailed] = useState(false);
     const [pending, startTransition] = useTransition();
-    const { id, active, revision, startedAt, finishedAt } = exam;
-
-    useEffect(() => {
-        if (!active) return;
-        let live = true;
-        let inFlight = false;
-        let since = cursor;
-
-        const poll = async () => {
-            if (inFlight || document.visibilityState === "hidden") return;
-            inFlight = true;
-            try {
-                const res = await fetch(`/api/exam/activity?${new URLSearchParams({ examId: id, since })}`, { cache: "no-store" });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const next = await res.json() as { active: boolean; revision: number; activity: ExamActivity[]; cursor: string };
-                if (!live) return;
-                since = next.cursor;
-                setOffline(false);
-                if (next.activity.length) {
-                    setUpdates(known => [...new Map([...known, ...next.activity].map(item => [item.email, item])).values()]);
-                }
-                // Экзамен завершили или изменили список: остальное загрузит сервер
-                if (!next.active || next.revision !== revision) router.refresh();
-            }
-            catch {
-                if (live) setOffline(true);
-            }
-            finally {
-                inFlight = false;
-            }
-        };
-        const timer = setInterval(poll, POLL_MS);
-        document.addEventListener("visibilitychange", poll);
-        return () => {
-            live = false;
-            clearInterval(timer);
-            document.removeEventListener("visibilitychange", poll);
-        };
-    }, [active, cursor, id, revision, router]);
+    const { id, active, startedAt, finishedAt } = exam;
 
     const rows = useMemo(() => {
-        const byEmail = new Map([...activity, ...updates].map(item => [item.email, item]));
         return students.map((student) => {
             const seen = byEmail.get(student.email);
             const stage: Stage = seen?.openedAt ? "opened" : seen?.enteredAt ? "entered" : "absent";
             return { student, stage, at: seen?.openedAt ?? seen?.enteredAt ?? null };
         });
-    }, [students, activity, updates]);
+    }, [students, byEmail]);
 
     // «Увійшли» считает всех вошедших, в том числе открывших билет
     const matches = (stage: Stage, by: Filter) => by === "all" || by === stage || (by === "entered" && stage === "opened");

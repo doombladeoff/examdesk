@@ -11,31 +11,6 @@
     padding: 1.5rem;
 }
 
-.running {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.running li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.375rem 0.875rem;
-    min-width: 0;
-}
-
-.examName {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.live {
-    margin-left: auto;
-}
-
 .sections {
     display: grid;
     overflow: hidden;

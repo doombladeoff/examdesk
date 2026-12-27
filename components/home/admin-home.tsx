@@ -1,22 +1,31 @@
 import Link from "next/link";
-import { Activity, ChevronRight, ClipboardList, ListChecks, Presentation, Ticket, Users } from "lucide-react";
+import { Activity, ChevronRight, ClipboardList, Presentation, Ticket, Users } from "lucide-react";
 import { PageHeader, PageStack } from "@/components/ui/layout/page-header";
 import { Section } from "@/components/ui/layout/section";
-import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { getTranslator } from "@/i18n/server";
 import { Messages } from "@/i18n/messages-provider";
 import { RUNS_PAGE_SIZE, listExamRuns } from "@/lib/exams/exam-runs";
 import { listExams } from "@/lib/exams/exams";
-import { cn } from "@/utils/styles/cn";
+import { dayInKyiv } from "@/utils/date/calendar";
+import { pendingExams, upcomingExams } from "@/utils/exams/plan-exams";
 import { LEAVE_TRACKING_ENABLED } from "@/utils/tracking/leave-tracking";
 import { ExamHistory } from "./exam-history";
+import { AttentionList } from "./overview/attention-list";
+import { loadAttention, loadRunning, loadUpcoming } from "./overview/load-overview";
+import { RunningExams } from "./overview/running-exams";
+import { UpcomingExams } from "./overview/upcoming-exams";
 import styles from "./admin-home.module.css";
 
 /** Главная администратора: что идёт прямо сейчас, переход в разделы и прошедшие экзамены. */
 export async function AdminHome({ page }: { page: number }) {
     const [{ t }, exams, history] = await Promise.all([getTranslator(), listExams(), listExamRuns(page)]);
-    const running = exams.filter(exam => exam.active);
+    const today = dayInKyiv(new Date());
+    const [running, attention, upcoming] = await Promise.all([
+        loadRunning(exams.filter(exam => exam.active)),
+        loadAttention(pendingExams(exams, today), today),
+        loadUpcoming(upcomingExams(exams, today)),
+    ]);
     const sections = [
         { href: "/exam", icon: ClipboardList, title: t("home.exams"), hint: t("home.examPageHint") },
         ...(LEAVE_TRACKING_ENABLED ? [{ href: "/exam/tracking", icon: Activity, title: t("shell.nav.tracking"), hint: t("home.trackingHint") }] : []),
@@ -30,25 +39,17 @@ export async function AdminHome({ page }: { page: number }) {
             <PageHeader title={t("home.adminHeading")} />
 
             <Section id="running-title" title={t("home.runningNow")}>
-                <div className={styles.panel}>
-                    {running.length
-                        ? (
-                                <ul className={styles.running}>
-                                    {running.map(exam => (
-                                        <li key={exam.id}>
-                                            <Typography type="h5" as="h3" className={styles.examName}>{exam.name}</Typography>
-                                            <StatusPill tone="ok">{t("home.examActive")}</StatusPill>
-                                            <Link className={cn("btn btn-secondary", styles.live)} href={`/exam/${exam.id}/live`} prefetch={false}>
-                                                <ListChecks size={16} aria-hidden />
-                                                {t("home.live.title")}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )
-                        : <Typography type="body" color="muted">{t("home.noneRunning")}</Typography>}
-                </div>
+                {running.length
+                    ? <Messages ns={["home"]}><RunningExams exams={running} /></Messages>
+                    : (
+                            <div className={styles.panel}>
+                                <Typography type="body" color="muted">{t("home.noneRunning")}</Typography>
+                            </div>
+                        )}
             </Section>
+
+            {attention.length > 0 && <AttentionList exams={attention} />}
+            <UpcomingExams exams={upcoming} today={today} />
 
             <Section id="actions-title" title={t("home.quickActions")}>
                 <nav className={styles.sections} aria-labelledby="actions-title">

@@ -15,7 +15,7 @@ type StudentData = { name?: unknown; email?: unknown; group?: unknown; ticketNum
 const text = (value: unknown) => typeof value === "string" ? value.trim() : "";
 
 /** Сводка по списку студентов экзамена. Данные из базы, поэтому типы проверяются. */
-export function summarizeStudents(students: StudentData[]): StudentsSummary {
+export function summarizeStudents(students: readonly StudentData[]): StudentsSummary {
     const groups = new Map<string, number>();
     for (const student of students) {
         const name = text(student.group);

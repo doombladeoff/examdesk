@@ -158,6 +158,23 @@ export const ru: Messages = {
     },
 
     home: {
+        overview: {
+            upcoming: "Ближайшие экзамены",
+            noUpcoming: "Нет экзаменов с указанной датой.",
+            tomorrow: "Завтра",
+            attention: "Требует внимания",
+            more: "Ещё экзаменов: {n}",
+            entered: "Вошли",
+            opened: "Открыли билет",
+            of: "{n} из {total}",
+            problems: {
+                overdue: "Дата прошла, экзамен не проведён",
+                noStudents: "Нет студентов",
+                withoutEmail: "Без почты: {n}",
+                withoutTicket: "Без билета: {n}",
+                repeated: "Повторы билетов: {tickets}",
+            },
+        },
         schedule: {
             date: "Дата (необязательно)",
             time: "Время (необязательно)",

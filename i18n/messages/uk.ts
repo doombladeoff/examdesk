@@ -160,6 +160,23 @@ export const uk = {
     },
 
     home: {
+        overview: {
+            upcoming: "Найближчі іспити",
+            noUpcoming: "Немає іспитів із вказаною датою.",
+            tomorrow: "Завтра",
+            attention: "Потребує уваги",
+            more: "Ще іспитів: {n}",
+            entered: "Увійшли",
+            opened: "Відкрили квиток",
+            of: "{n} з {total}",
+            problems: {
+                overdue: "Дата минула, іспит не проведено",
+                noStudents: "Немає студентів",
+                withoutEmail: "Без пошти: {n}",
+                withoutTicket: "Без квитка: {n}",
+                repeated: "Повтори квитків: {tickets}",
+            },
+        },
         schedule: {
             date: "Дата (необов’язково)",
             time: "Час (необов’язково)",

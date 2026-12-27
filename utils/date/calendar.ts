@@ -26,3 +26,9 @@ export function monthGrid(day: string) {
     const start = shiftDays(first, -((parse(first).getUTCDay() + 6) % 7));
     return Array.from({ length: 42 }, (_, index) => shiftDays(start, index));
 }
+
+/** День по киевскому времени. Сервер живёт по UTC, а даты экзаменов записаны по местному времени. */
+export function dayInKyiv(moment: string | Date) {
+    // en-CA пишет дату как YYYY-MM-DD
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(moment));
+}

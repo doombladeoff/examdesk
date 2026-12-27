@@ -156,6 +156,23 @@ export const en: Messages = {
     },
 
     home: {
+        overview: {
+            upcoming: "Upcoming exams",
+            noUpcoming: "No exams with a date yet.",
+            tomorrow: "Tomorrow",
+            attention: "Needs attention",
+            more: "More exams: {n}",
+            entered: "Entered",
+            opened: "Opened the ticket",
+            of: "{n} of {total}",
+            problems: {
+                overdue: "The date has passed, the exam was not held",
+                noStudents: "No students",
+                withoutEmail: "Without an email: {n}",
+                withoutTicket: "Without a ticket: {n}",
+                repeated: "Repeated tickets: {tickets}",
+            },
+        },
         schedule: {
             date: "Date (optional)",
             time: "Time (optional)",

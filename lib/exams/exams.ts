@@ -147,17 +147,18 @@ export function examStudents(id: string, version?: string | null): Query {
 }
 
 /**
- * Сводке нужны все документы списка, а это чтение базы на каждого студента. Список меняется
- * только вместе с версией, поэтому сводка одной версии хранится долго.
+ * Сводкам нужны все документы списка, а это чтение базы на каждого студента. Список меняется
+ * только вместе с версией, поэтому одна версия хранится долго.
  */
-const summaries = createTtlCache<StudentsSummary>({ ttlMs: 60 * 60_000 });
+const lists = createTtlCache<Answer[]>({ ttlMs: 60 * 60_000, maxEntries: 200 });
 
-export async function getStudentsSummary({ id, studentVersion }: Pick<Exam, "id" | "studentVersion">): Promise<StudentsSummary> {
-    const summary = await summaries.get(`${id}/${studentVersion ?? ""}`, async () => {
-        const snap = await examStudents(id, studentVersion).select("name", "email", "group", "ticketNumber").get();
-        return summarizeStudents(snap.docs.map(doc => doc.data()));
-    });
-    return summary ?? summarizeStudents([]);
+/** Список студентов для сводок. Для формы и проверки перед запуском есть listExamStudents: она читает базу всегда. */
+export async function getExamStudents(exam: Pick<Exam, "id" | "studentVersion">): Promise<readonly Answer[]> {
+    return await lists.get(`${exam.id}/${exam.studentVersion ?? ""}`, () => listExamStudents(exam)) ?? [];
+}
+
+export async function getStudentsSummary(exam: Pick<Exam, "id" | "studentVersion">): Promise<StudentsSummary> {
+    return summarizeStudents(await getExamStudents(exam));
 }
 
 export async function countStudents(exam: Pick<Exam, "id" | "studentVersion">) {
