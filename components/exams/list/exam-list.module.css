@@ -1,4 +1,6 @@
 .list {
+    /* Слева от списка может быть меню: раскладка зависит от места, а не от ширины экрана */
+    container-type: inline-size;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -131,7 +133,23 @@
     }
 }
 
-@media (max-width: 48rem) {
+/* У идущего экзамена на кнопку больше: действия уходят под сведения раньше */
+@container (max-width: 60rem) {
+    .exam:has(.live) {
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 0.875rem;
+    }
+
+    .exam:has(.live) .actions {
+        grid-column: 1 / -1;
+    }
+
+    .exam:has(.live) :is(.toggle, .live) {
+        flex: 1;
+    }
+}
+
+@container (max-width: 45rem) {
     .row {
         grid-template-columns: minmax(0, 1fr);
         gap: 0.875rem;
