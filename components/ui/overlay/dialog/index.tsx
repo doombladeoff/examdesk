@@ -7,6 +7,7 @@ import { Trash2, TriangleAlert, X } from "lucide-react";
 import { useScrollLock } from "@/components/ui/overlay/scroll-lock";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/utils/styles/cn";
+import { keepHyphens } from "@/utils/text/keep-hyphens";
 import styles from "./dialog.module.css";
 
 type Props = {
@@ -21,9 +22,6 @@ type Props = {
     pending?: boolean;
     children: ReactNode;
 };
-
-/** Названия вроде «КБ-26-1» не рвутся на дефисе: после него стоит невидимый знак, запрещающий перенос. */
-const keepHyphens = (text: string) => text.replaceAll("-", "-\u2060");
 
 /**
  * Модальное окно на нативном <dialog>: фокус остаётся внутри,

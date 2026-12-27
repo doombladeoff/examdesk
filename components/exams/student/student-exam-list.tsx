@@ -1,19 +1,18 @@
 import Link from "next/link";
-import { CalendarDays, ChevronRight, ClipboardList, GraduationCap } from "lucide-react";
-import profile from "@/components/profile/profile.module.css";
-import { Avatar } from "@/components/ui/data/avatar";
+import { CalendarDays, ChevronRight, ClipboardList, Ticket } from "lucide-react";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { PageStack } from "@/components/ui/layout/page-header";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { getTranslator } from "@/i18n/server";
-import type { Exam } from "@/lib/exams/exams";
+import type { StudentAssignment } from "@/lib/exams/exams";
 import type { Student } from "@/types/student";
 import { formatSchedule } from "@/utils/exams/schedule";
+import { StudentHeader } from "./student-header";
 import styles from "./student-exam-list.module.css";
 
 /** Личный кабинет студента: кто вошёл и какие экзамены назначены. */
-export async function StudentExamList({ student, groups, exams }: { student: Student; groups: string[]; exams: Exam[] }) {
+export async function StudentExamList({ student, groups, exams }: { student: Student; groups: string[]; exams: StudentAssignment[] }) {
     const { t, locale } = await getTranslator();
     // Идущие экзамены первыми: ради них сюда и заходят
     const sorted = [...exams].sort((a, b) => Number(b.active) - Number(a.active));
@@ -22,25 +21,7 @@ export async function StudentExamList({ student, groups, exams }: { student: Stu
 
     return (
         <PageStack>
-            <header className={styles.identity}>
-                <Avatar name={student.name} email={student.email} photo={student.photo} eager />
-                <div className={styles.identityText}>
-                    <Typography type="h1" className={styles.name}>{student.name || t("profile.noName")}</Typography>
-                    <Typography type="body-sm" color="muted" className={styles.email}>
-                        {student.email}
-                    </Typography>
-                    {groups.length > 0 && (
-                        <ul className={styles.groups} aria-label={t("profile.groupSelf")}>
-                            {groups.map(group => (
-                                <li key={group} className={profile.chip}>
-                                    <GraduationCap aria-hidden />
-                                    {group}
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
-            </header>
+            <StudentHeader student={student} groups={groups} exams={exams} />
 
             <section className={styles.exams} aria-labelledby="exams-title">
                 <Typography type="h4" as="h2" id="exams-title">{t("home.exams")}</Typography>
@@ -53,10 +34,20 @@ export async function StudentExamList({ student, groups, exams }: { student: Stu
                                             <span className={styles.examText}>
                                                 <span className={styles.examTitle}>
                                                     <span className={styles.examName}>{exam.name}</span>
-                                                    {dates.get(exam.id) && (
-                                                        <span className={styles.when}>
-                                                            <CalendarDays aria-hidden />
-                                                            {dates.get(exam.id)}
+                                                    {(dates.get(exam.id) || exam.student.ticketNumber !== null) && (
+                                                        <span className={styles.meta}>
+                                                            {dates.get(exam.id) && (
+                                                                <span>
+                                                                    <CalendarDays aria-hidden />
+                                                                    {dates.get(exam.id)}
+                                                                </span>
+                                                            )}
+                                                            {exam.student.ticketNumber !== null && (
+                                                                <span>
+                                                                    <Ticket aria-hidden />
+                                                                    {t("home.cabinet.ticket", { n: exam.student.ticketNumber })}
+                                                                </span>
+                                                            )}
                                                         </span>
                                                     )}
                                                 </span>

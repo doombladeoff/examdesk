@@ -130,8 +130,10 @@ export async function findExamStudent(id: string, email: string): Promise<{ exam
     };
 }
 
-/** Экзамены студента и группа, под которой он записан в каждом. */
-export async function listStudentExams(email: string): Promise<(Exam & { student: { group: string } })[]> {
+/** Экзамен студента и то, как он записан в списке этого экзамена. */
+export type StudentAssignment = Exam & { student: { name: string; group: string; ticketNumber: number | null } };
+
+export async function listStudentExams(email: string): Promise<StudentAssignment[]> {
     if (!email || email.length > MAX_EMAIL) return [];
     const exams = await listExams();
     if (!exams.length) return [];
@@ -140,7 +142,15 @@ export async function listStudentExams(email: string): Promise<(Exam & { student
         db.collection("exam").doc(exam.id).collection("students").doc(studentKey(email, exam.studentVersion))));
     return exams.flatMap((exam, i) => {
         const data = docs[i].data();
-        return data ? [{ ...exam, student: { group: typeof data.group === "string" ? data.group.trim() : "" } }] : [];
+        if (!data) return [];
+        return [{
+            ...exam,
+            student: {
+                name: typeof data.name === "string" ? data.name.trim() : "",
+                group: typeof data.group === "string" ? data.group.trim() : "",
+                ticketNumber: typeof data.ticketNumber === "number" ? data.ticketNumber : null,
+            },
+        }];
     });
 }
 

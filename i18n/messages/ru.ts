@@ -158,6 +158,15 @@ export const ru: Messages = {
     },
 
     home: {
+        cabinet: {
+            noGroup: "Не указана",
+            running: "Идёт сейчас",
+            next: "Ближайший экзамен",
+            noNext: "Пока нет",
+            noDate: "Дата ещё не указана",
+            assigned: "Назначено экзаменов",
+            ticket: "Билет № {n}",
+        },
         overview: {
             upcoming: "Ближайшие экзамены",
             noUpcoming: "Нет экзаменов с указанной датой.",

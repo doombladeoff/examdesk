@@ -5,6 +5,7 @@ import { createTtlCache } from "@/lib/cache/ttl-cache";
 import { adminDb } from "@/lib/firebase/admin-db";
 import type { GroupStudent, StudentGroup } from "@/types/group";
 import { resolveGroup } from "@/utils/groups/groups";
+import { normalizeEmail } from "@/utils/validation/exam-validation";
 
 export const STUDENT_GROUPS = "studentGroups";
 
@@ -37,15 +38,19 @@ export const listGroups = cache(async (): Promise<StudentGroup[]> => {
 /** Главную открывает каждый студент, а списки групп меняются редко: читаем их не чаще раза в минуту. */
 const shared = createTtlCache<StudentGroup[]>({ ttlMs: 60_000, maxEntries: 1 });
 
-/** Группа студента по подтверждённой почте. Без неё страница работает дальше, поэтому ошибка не важна. */
-export async function findStudentGroup(email: string): Promise<string> {
-    if (!email) return "";
+/** Группа и имя студента из загруженных списков по подтверждённой почте. Без них страница работает дальше, поэтому ошибка не важна. */
+export async function findStudentInGroups(email: string): Promise<{ group: string; name: string }> {
+    const unknown = { group: "", name: "" };
+    if (!email) return unknown;
     try {
-        return resolveGroup({ group: "", email }, await shared.get("all", listGroups) ?? []);
+        const groups = await shared.get("all", listGroups) ?? [];
+        const key = normalizeEmail(email);
+        const member = groups.flatMap(group => group.students).find(student => student.email === key);
+        return { group: resolveGroup({ group: "", email }, groups), name: member?.name ?? "" };
     }
     catch (error) {
-        console.error("[findStudentGroup]", error);
-        return "";
+        console.error("[findStudentInGroups]", error);
+        return unknown;
     }
 }
 

@@ -160,6 +160,15 @@ export const uk = {
     },
 
     home: {
+        cabinet: {
+            noGroup: "Не вказано",
+            running: "Триває зараз",
+            next: "Найближчий іспит",
+            noNext: "Поки немає",
+            noDate: "Дату ще не вказано",
+            assigned: "Призначено іспитів",
+            ticket: "Квиток № {n}",
+        },
         overview: {
             upcoming: "Найближчі іспити",
             noUpcoming: "Немає іспитів із вказаною датою.",

@@ -6,7 +6,7 @@ import { RouteError } from "@/components/layout/route-error";
 import { PageSkeleton } from "@/components/ui/feedback/skeleton/page-skeleton";
 import { listStudentExams } from "@/lib/exams/exams";
 import { getSession, verifiedEmail } from "@/lib/auth/session";
-import { findStudentGroup } from "@/lib/groups/groups";
+import { findStudentInGroups } from "@/lib/groups/groups";
 import { getOwnStudent } from "@/lib/students/students";
 import { studentGroups } from "@/utils/students/student-groups";
 
@@ -38,10 +38,18 @@ async function HomeContent({ searchParams }: Props) {
 /** Личный кабинет: свои данные, только просмотр, без функций администратора. */
 async function StudentCabinet({ session }: { session: NonNullable<Awaited<ReturnType<typeof getSession>>> }) {
     const email = verifiedEmail(session);
-    const [student, exams, group] = await Promise.all([
+    const [student, exams, listed] = await Promise.all([
         getOwnStudent(session.uid, session.email, session.name),
         listStudentExams(email),
-        findStudentGroup(email),
+        findStudentInGroups(email),
     ]);
-    return <StudentExamList student={{ ...student, photo: session.picture ?? student.photo }} groups={studentGroups(student.group || group, exams)} exams={exams} />;
+    // В аккаунте часто псевдоним: имя из списков преподавателя точнее
+    const name = listed.name || exams.find(exam => exam.student.name)?.student.name || student.name;
+    return (
+        <StudentExamList
+            student={{ ...student, name, photo: session.picture ?? student.photo }}
+            groups={studentGroups(student.group || listed.group, exams)}
+            exams={exams}
+        />
+    );
 }

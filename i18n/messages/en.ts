@@ -156,6 +156,15 @@ export const en: Messages = {
     },
 
     home: {
+        cabinet: {
+            noGroup: "Not set",
+            running: "Running now",
+            next: "Next exam",
+            noNext: "None yet",
+            noDate: "No date yet",
+            assigned: "Exams assigned",
+            ticket: "Ticket No. {n}",
+        },
         overview: {
             upcoming: "Upcoming exams",
             noUpcoming: "No exams with a date yet.",
