@@ -19,7 +19,7 @@ import { formatSchedule } from "@/utils/exams/schedule";
 import { matchesTokens, tokenize } from "@/utils/text/search";
 import styles from "./live-exam.module.css";
 
-const POLL_MS = 5_000;
+const POLL_MS = 10_000;
 
 export type LiveStudent = { name: string; email: string; group: string; ticketNumber: number | null };
 type Stage = "absent" | "entered" | "opened";

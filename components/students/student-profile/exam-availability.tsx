@@ -6,6 +6,7 @@ import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
 import { reportTicketOpened } from "@/lib/actions/exam-activity";
+import { statusDelay } from "@/utils/exams/status-delay";
 import styles from "../home/student-home.module.css";
 
 type ExamStatus = { active: boolean; name: string; revision?: number };
@@ -26,10 +27,13 @@ export function ExamAvailability({ initial, assignedName, examId, children }: { 
     useEffect(() => {
         let live = true;
         let inFlight = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
         const controller = new AbortController();
         const refresh = async () => {
             if (document.visibilityState === "hidden" || inFlight) return;
             inFlight = true;
+            clearTimeout(timer);
+            let failed = false;
             try {
                 const res = await fetch(examStatusUrl(examId), { cache: "no-store", signal: controller.signal });
                 if (!res.ok) throw new Error();
@@ -45,23 +49,25 @@ export function ExamAvailability({ initial, assignedName, examId, children }: { 
                 if (live) setStatus(next);
             }
             catch {
+                failed = true;
                 if (live) setStatus(prev => ({ ...prev, active: false }));
             }
             finally {
                 inFlight = false;
+                // Скрытая вкладка не опрашивает сервер: спросит сразу, когда её откроют
+                if (live) timer = setTimeout(refresh, statusDelay({ active: lastActive.current, wasActive: wasActive.current, failed }));
             }
         };
         const onVisibility = () => {
             if (document.visibilityState === "visible") void refresh();
         };
         void refresh();
-        const timer = setInterval(refresh, 5000);
         window.addEventListener("focus", refresh);
         document.addEventListener("visibilitychange", onVisibility);
         return () => {
             live = false;
             controller.abort();
-            clearInterval(timer);
+            clearTimeout(timer);
             window.removeEventListener("focus", refresh);
             document.removeEventListener("visibilitychange", onVisibility);
         };
