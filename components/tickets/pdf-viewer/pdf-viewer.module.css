@@ -1,4 +1,6 @@
 .viewer {
+    /* Ширину задаёт страница, а не лист: иначе после поворота телефона лист не даёт ей сузиться */
+    contain: inline-size;
     min-width: 0;
     overflow: visible;
 }
