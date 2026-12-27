@@ -12,6 +12,9 @@ import styles from "./pdf-viewer.module.css";
 
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl();
 
+/** С запасом: на компьютере полоса прокрутки занимает 15–17 px. */
+const SCROLLBAR_WIDTH = 20;
+
 /** Показывает билет: сервер присылает PDF из одной страницы, 404 значит, что страницы с этим номером нет. */
 export default function PdfViewer({ src, externalHref, onOpenExternal }: {
     src: string;
@@ -40,8 +43,9 @@ export default function PdfViewer({ src, externalHref, onOpenExternal }: {
 
     // ширина страницы подстраивается под контейнер
     useEffect(() => {
-        const observer = new ResizeObserver(([entry]) =>
-            setWidth(entry.contentRect.width));
+        const observer = new ResizeObserver(([{ contentRect: { width: next } }]) =>
+            // Лист сам включает и выключает полосу прокрутки: из-за неё он перерисовывался бы без конца
+            setWidth(prev => next > prev && next - prev <= SCROLLBAR_WIDTH ? prev : next));
         observer.observe(ref.current!);
         return () => observer.disconnect();
     }, []);
