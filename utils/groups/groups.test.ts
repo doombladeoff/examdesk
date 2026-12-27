@@ -60,7 +60,7 @@ it("checks students", () => {
 });
 
 it("prefers the group from the profile", () => {
-    const groups = [{ id: "1", name: "G", students: [{ name: "A", email: "a@x.com" }] }];
+    const groups = [{ id: "1", version: "1.0", name: "G", students: [{ name: "A", email: "a@x.com" }] }];
     expect(resolveGroup({ group: "Own", email: "a@x.com" }, groups)).toBe("Own");
     expect(resolveGroup({ group: "", email: "A@x.com" }, groups)).toBe("G");
     expect(resolveGroup({ group: "", email: "" }, groups)).toBe("");

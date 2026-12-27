@@ -24,14 +24,17 @@ vi.mock("@/lib/firebase/admin-db", () => {
         adminDb: () => ({
             collection: () => collection,
             runTransaction: (run: (tx: unknown) => Promise<void>) => run({
-                get: async (query: unknown) => query,
+                get: async (target: { id?: string }) => target.id
+                    ? { ref: target, exists: state.groups.has(target.id), updateTime: { seconds: 5, nanoseconds: 7 } }
+                    : target,
+                update: (ref: { id: string }, data: Doc) => state.groups.set(ref.id, { ...state.groups.get(ref.id), ...data }),
                 set: (ref: { id: string }, data: Doc) => state.groups.set(ref.id, { ...state.groups.get(ref.id), ...data }),
             }),
         }),
     };
 });
 
-import { deleteGroup, importGroups } from "./groups";
+import { deleteGroup, importGroups, updateGroup } from "./groups";
 
 const students = [{ name: " A ", email: "A@x.com " }];
 
@@ -54,6 +57,24 @@ it("replaces the list of a group with the same name", async () => {
 it("keeps the original group of a student", async () => {
     await importGroups([{ name: "G1, G2", students: [{ name: "A", email: "a@x.com", group: " G2 " }, { name: "B", email: "b@x.com" }] }]);
     expect([...state.groups.values()][1].students).toEqual([{ name: "A", email: "a@x.com", group: "G2" }, { name: "B", email: "b@x.com" }]);
+});
+
+it("edits the name and the list of a group", async () => {
+    expect(await updateGroup("old", "5.7", { name: " G1 new ", students: [{ name: " B ", email: "B@x.com" }] })).toBeNull();
+    expect([...state.groups]).toEqual([["old", { name: "G1 new", students: [{ name: "B", email: "b@x.com" }], createdAt: "before", updatedAt: "now" }]]);
+});
+
+it("does not overwrite another group or newer changes", async () => {
+    state.groups.set("other", { name: "G2", students: [] });
+    const before = structuredClone([...state.groups]);
+    expect(await updateGroup("old", "5.7", { name: "G2", students })).toBe("name");
+    expect(await updateGroup("old", "5.6", { name: "G1", students })).toBe("changed");
+    expect(await updateGroup("gone", "5.7", { name: "G1", students })).toBe("changed");
+    await expect(updateGroup("old", "5.7", { name: "G1", students: [] })).rejects.toThrow("Invalid");
+    await expect(updateGroup("old", "5.7", { name: "G1", students: [...students, ...students] })).rejects.toThrow("Invalid");
+    state.admin = false;
+    await expect(updateGroup("old", "5.7", { name: "G1", students })).rejects.toThrow("Unauthorized");
+    expect([...state.groups]).toEqual(before);
 });
 
 it("deletes a group", async () => {

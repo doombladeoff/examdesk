@@ -2,7 +2,7 @@ import type { Answer } from "@/types/answer";
 import type { GroupStudent, StudentGroup } from "@/types/group";
 import { MAX_GROUP_STUDENTS, MAX_STUDENT_GROUP, findStudentRowError, normalizeEmail } from "@/utils/validation/exam-validation";
 
-export type GroupDraft = Omit<StudentGroup, "id">;
+export type GroupDraft = Omit<StudentGroup, "id" | "version">;
 
 /** По почте, а без неё по имени: так один человек не попадёт в группу дважды. */
 const memberKey = ({ name, email }: GroupStudent) => email || `name:${name}`;
