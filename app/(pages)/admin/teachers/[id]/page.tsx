@@ -27,9 +27,8 @@ export default async function TeacherPage({ params }: Props) {
 
 async function Teacher({ params }: Props) {
     const { id } = await params;
-    await requireAdmin();
-    const teacher = await getTeacher(id);
+    const [, teacher, runs] = await Promise.all([requireAdmin(), getTeacher(id), listTeacherRuns(id)]);
     if (!teacher) notFound();
 
-    return <TeacherProfile teacher={teacher} runs={await listTeacherRuns(teacher.id)} />;
+    return <TeacherProfile teacher={teacher} runs={runs} />;
 }

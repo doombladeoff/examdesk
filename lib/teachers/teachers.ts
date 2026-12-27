@@ -1,6 +1,7 @@
 import "server-only";
 import type { DocumentData } from "firebase-admin/firestore";
 import { getAccounts, type Account } from "@/lib/auth/user-auth";
+import { listTeacherRuns } from "@/lib/exams/exam-runs";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { TEACHER_ROLE } from "@/lib/teachers/role";
 import type { Teacher } from "@/types/teacher";
@@ -20,12 +21,15 @@ function toTeacher(id: string, data: DocumentData, account?: Account): Teacher {
     };
 }
 
-/** Преподаватели по имени. */
-export async function listTeachers(): Promise<Teacher[]> {
+/** Преподаватели по имени и сколько экзаменов провёл каждый. Аккаунты и проведения читаются одновременно. */
+export async function listTeachers(): Promise<(Teacher & { runs: number })[]> {
     const { docs } = await adminDb().collection("users").where("role", "==", TEACHER_ROLE).get();
-    const accounts = await getAccounts(docs.map(doc => doc.id));
+    const [accounts, runs] = await Promise.all([
+        getAccounts(docs.map(doc => doc.id)),
+        Promise.all(docs.map(doc => listTeacherRuns(doc.id))),
+    ]);
     return docs
-        .map(doc => toTeacher(doc.id, doc.data(), accounts.get(doc.id)))
+        .map((doc, i) => ({ ...toTeacher(doc.id, doc.data(), accounts.get(doc.id)), runs: runs[i].length }))
         .sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email));
 }
 

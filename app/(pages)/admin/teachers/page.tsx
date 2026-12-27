@@ -5,7 +5,6 @@ import { PageSkeleton } from "@/components/ui/feedback/skeleton/page-skeleton";
 import { PageHeader, PageStack } from "@/components/ui/layout/page-header";
 import { getTranslator } from "@/i18n/server";
 import { requireAdmin } from "@/lib/auth/guards";
-import { listTeacherRuns } from "@/lib/exams/exam-runs";
 import { listTeachers } from "@/lib/teachers/teachers";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,14 +21,13 @@ export default function TeachersPage() {
 }
 
 async function Teachers() {
-    await requireAdmin();
-    const [{ t }, teachers] = await Promise.all([getTranslator(), listTeachers()]);
-    const runs = await Promise.all(teachers.map(teacher => listTeacherRuns(teacher.id)));
+    // Проверка прав и чтение идут параллельно: без прав до вывода дело не дойдёт
+    const [, { t }, teachers] = await Promise.all([requireAdmin(), getTranslator(), listTeachers()]);
 
     return (
         <PageStack>
             <PageHeader title={t("shell.nav.teachers")} hint={t("teachers.pageHint")} />
-            <TeachersList teachers={teachers.map((teacher, i) => ({ ...teacher, runs: runs[i].length }))} />
+            <TeachersList teachers={teachers} />
         </PageStack>
     );
 }
