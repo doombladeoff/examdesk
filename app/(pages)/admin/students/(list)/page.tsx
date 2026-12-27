@@ -22,7 +22,7 @@ export default async function StudentsPage() {
                 hint={t("students.pageHint")}
                 action={<Messages ns={["students"]}><ImportGroup /></Messages>}
             />
-            <Suspense fallback={<StudentsSkeleton label={t("students.loading")} />}>
+            <Suspense fallback={<StudentsSkeleton label={t("students.loading")} groupsTitle={t("students.groups.title")} />}>
                 <StudentsTable />
             </Suspense>
         </PageStack>

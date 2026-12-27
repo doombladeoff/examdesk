@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { TicketSets } from "@/components/tickets/ticket-sets/ticket-sets";
-import { PageSkeleton } from "@/components/ui/feedback/skeleton/page-skeleton";
 import { PageStack } from "@/components/ui/layout/page-header";
 import { Messages } from "@/i18n/messages-provider";
 import { getTranslator } from "@/i18n/server";
@@ -13,15 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     return { title: t("ticketSets.title") };
 }
 
-export default function TicketSetsPage() {
-    return (
-        <Suspense fallback={<PageSkeleton />}>
-            <Sets />
-        </Suspense>
-    );
-}
-
-async function Sets() {
+export default async function TicketSetsPage() {
     // Проверка прав и чтение идут параллельно: без прав до вывода дело не дойдёт
     const [, sets] = await Promise.all([requireAdmin(), listTicketSets()]);
 

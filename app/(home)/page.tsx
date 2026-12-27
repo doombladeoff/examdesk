@@ -1,9 +1,7 @@
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 import { StudentExamList } from "@/components/exams/student/student-exam-list";
 import { AdminHome } from "@/components/home/admin-home";
 import { RouteError } from "@/components/layout/route-error";
-import { PageSkeleton } from "@/components/ui/feedback/skeleton/page-skeleton";
 import { listStudentExams } from "@/lib/exams/exams";
 import { getSession, verifiedEmail } from "@/lib/auth/session";
 import { findStudentInGroups } from "@/lib/groups/groups";
@@ -14,15 +12,7 @@ type Props = {
     searchParams: Promise<{ error?: string; page?: string }>;
 };
 
-export default function Home({ searchParams }: Props) {
-    return (
-        <Suspense fallback={<PageSkeleton />}>
-            <HomeContent searchParams={searchParams} />
-        </Suspense>
-    );
-}
-
-async function HomeContent({ searchParams }: Props) {
+export default async function Home({ searchParams }: Props) {
     const { error, page } = await searchParams;
     const session = await getSession();
     if (!session) redirect("/login");
