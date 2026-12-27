@@ -46,24 +46,21 @@
     border-radius: var(--radius-lg);
     background: var(--elevated);
     box-shadow: var(--shadow-lg);
-    transform-origin: top left;
-    transform: scale(0.97);
+    /* Без масштаба: после него браузер заново выравнивает буквы по пикселям, и текст дёргается */
     opacity: 0;
+    will-change: opacity; /* слой не пересоздаётся в конце появления */
     transition:
         opacity 0.15s,
-        transform 0.25s var(--ease-spring-snappy),
-        display 0.25s allow-discrete;
+        display 0.15s allow-discrete;
 }
 
 .popup[data-open="true"] {
     display: grid;
-    transform: none;
     opacity: 1;
 }
 
 @starting-style {
     .popup[data-open="true"] {
-        transform: scale(0.97);
         opacity: 0;
     }
 }
@@ -140,12 +137,5 @@
 @media (hover: hover) {
     .day:hover:not([aria-pressed="true"]) {
         background: var(--fill);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .popup,
-    .popup[data-open="true"] {
-        transform: none;
     }
 }
