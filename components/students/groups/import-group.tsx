@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/client";
 import { importGroups } from "@/lib/actions/groups";
 import { readAnswersFile } from "@/utils/answers/read-answers-file";
 import { areValidGroupStudents, isValidGroupName, mergeGroups, splitByGroup, type GroupDraft } from "@/utils/groups/groups";
+import { replaceParam } from "@/utils/url/replace-param";
 import { MAX_GROUPS_IMPORT, MAX_STUDENT_GROUP } from "@/utils/validation/exam-validation";
 import { GroupMembers } from "./group-members";
 import styles from "./groups.module.css";
@@ -120,6 +121,8 @@ function ImportForm({ onPending, onClose }: { onPending: (pending: boolean) => v
             onPending(true);
             try {
                 await importGroups(groups);
+                // Импорт запускают и с вкладки студентов: показываем, что получилось
+                replaceParam("tab", "groups");
                 onClose();
             }
             catch { setError("save"); }

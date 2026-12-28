@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, useTransition, type CSSProperties } from "react";
-import { Pencil, Save, UserPlus, X } from "lucide-react";
+import { Save, UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
 import { FormError } from "@/components/ui/forms/form-error";
 import { Dialog, DialogActions } from "@/components/ui/overlay/dialog";
@@ -12,34 +12,24 @@ import { groupToAnswers, isValidGroupName } from "@/utils/groups/groups";
 import { MAX_GROUP_STUDENTS, MAX_STUDENT_GROUP, findStudentRowError } from "@/utils/validation/exam-validation";
 import styles from "./groups.module.css";
 
-/** Кнопка и окно правки группы: название, состав и данные студентов. */
-export function EditGroup({ group }: { group: StudentGroup }) {
+type Props = { group: StudentGroup; open: boolean; onClose: () => void };
+
+/** Окно правки группы: название, состав и данные студентов. */
+export function EditGroup({ group, open, onClose }: Props) {
     const { t } = useI18n();
-    const [open, setOpen] = useState(false);
     const [pending, setPending] = useState(false);
 
     return (
-        <>
-            <Button
-                variant="ghost"
-                isIconOnly
-                aria-label={`${t("students.groups.edit.title")}: ${group.name}`}
-                title={t("students.groups.edit.title")}
-                onClick={() => setOpen(true)}
-            >
-                <Pencil size={18} aria-hidden />
-            </Button>
-            <Dialog
-                wide
-                open={open}
-                onClose={() => setOpen(false)}
-                pending={pending}
-                title={t("students.groups.edit.title")}
-                description={t("students.groups.edit.hint")}
-            >
-                {open && <EditForm group={group} onPending={setPending} onClose={() => setOpen(false)} />}
-            </Dialog>
-        </>
+        <Dialog
+            wide
+            open={open}
+            onClose={onClose}
+            pending={pending}
+            title={t("students.groups.edit.title")}
+            description={t("students.groups.edit.hint")}
+        >
+            {open && <EditForm group={group} onPending={setPending} onClose={onClose} />}
+        </Dialog>
     );
 }
 

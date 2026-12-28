@@ -29,6 +29,7 @@ import { useI18n } from "@/i18n/client";
 import type { StudentListItem } from "@/types/student";
 import { cn } from "@/utils/styles/cn";
 import { matchesTokens, tokenize } from "@/utils/text/search";
+import { replaceParam } from "@/utils/url/replace-param";
 import { SelectionBar } from "./selection-bar";
 import { type RowStatus, useClearTicketLinks } from "./use-clear-ticket-links";
 import styles from "./students-list.module.css";
@@ -36,12 +37,7 @@ import styles from "./students-list.module.css";
 const PAGE_SIZE = 15;
 
 /** Номер страницы хранится в адресе: из профиля студента кнопка «Назад» вернёт на то же место списка. */
-function savePage(page: number) {
-    const url = new URL(window.location.href);
-    if (page > 1) url.searchParams.set("page", String(page));
-    else url.searchParams.delete("page");
-    window.history.replaceState(null, "", url);
-}
+const savePage = (page: number) => replaceParam("page", page > 1 ? String(page) : null);
 
 /**
  * Список студентов: поиск по всему списку, выбор строк и массовое удаление ссылок на билеты.

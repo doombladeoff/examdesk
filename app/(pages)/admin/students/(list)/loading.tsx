@@ -19,7 +19,7 @@ export default async function Loading() {
                     </span>
                 )}
             />
-            <StudentsSkeleton label={t("students.loading")} groupsTitle={t("students.groups.title")} />
+            <StudentsSkeleton label={t("students.loading")} />
         </PageStack>
     );
 }

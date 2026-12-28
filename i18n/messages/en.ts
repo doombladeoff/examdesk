@@ -555,7 +555,12 @@ export const en: Messages = {
     },
 
     students: {
+        tabs: "Students and groups",
         groups: {
+            search: "Search groups",
+            actions: "Group actions",
+            empty: "No groups yet",
+            emptyHint: "Import a Moodle participants page or an Excel table to pick the group when creating an exam.",
             import: "Import group",
             title: "Groups",
             importTitle: "Import group",

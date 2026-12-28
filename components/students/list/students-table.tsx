@@ -4,8 +4,7 @@ import { listGroups } from "@/lib/groups/groups";
 import { getStudentList } from "@/lib/students/students";
 import { Messages } from "@/i18n/messages-provider";
 import { resolveGroup } from "@/utils/groups/groups";
-import { GroupsList } from "@/components/students/groups/groups-list";
-import { StudentsList } from "./students-list";
+import { StudentsTabs } from "@/components/students/tabs/students-tabs";
 
 /**
  * Серверная часть списка. Проверка прав и чтение коллекции идут параллельно:
@@ -22,8 +21,7 @@ export async function StudentsTable() {
 
     return (
         <Messages ns={["students"]}>
-            <GroupsList groups={groups} />
-            <StudentsList students={students.map(student => ({ ...student, group: resolveGroup(student, groups) }))} />
+            <StudentsTabs groups={groups} students={students.map(student => ({ ...student, group: resolveGroup(student, groups) }))} />
         </Messages>
     );
 }
