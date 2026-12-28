@@ -5,6 +5,7 @@
 }
 
 .run {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 8rem 12rem;
     align-items: center;
@@ -19,6 +20,34 @@
 
 .text {
     min-width: 0;
+}
+
+.link {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Нажимается вся строка */
+.link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.link:focus-visible {
+    outline: none;
+}
+
+.link:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+    border-radius: var(--radius-lg);
+}
+
+@media (hover: hover) {
+    .run:hover {
+        background: var(--tint);
+    }
 }
 
 .name {

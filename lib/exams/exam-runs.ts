@@ -1,7 +1,7 @@
 import "server-only";
 import { FieldValue, type DocumentData, type Transaction } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin-db";
-import { listFinishedExams } from "@/lib/exams/exams";
+import { listFinishedExams, readExam, type Exam } from "@/lib/exams/exams";
 import type { ExamRun, RunPerson } from "@/types/exam-run";
 import { toDate } from "@/utils/date/date";
 
@@ -82,21 +82,26 @@ function toRun(id: string, data: DocumentData): ExamRun {
     };
 }
 
+/** Проведение, которое записано только в самом экзамене: его id и есть id экзамена. */
+function toEarlierRun({ id, name, startedAt, finishedAt }: Exam): ExamRun {
+    return { id, name, startedAt, finishedAt: finishedAt!, startedBy: null, finishedBy: null, students: null };
+}
+
+/** Завершённое проведение и экзамен, к которому оно относится. */
+export async function findExamRun(id: string): Promise<{ run: ExamRun; examId: string | null } | null> {
+    const data = (await runs().doc(id).get()).data();
+    if (data) return data.finishedAt ? { run: toRun(id, data), examId: typeof data.examId === "string" ? data.examId : null } : null;
+    const exam = await readExam(id);
+    return exam?.finishedAt && !exam.active && !exam.runId ? { run: toEarlierRun(exam), examId: id } : null;
+}
+
 /** Страница завершённых проведений, новые сверху. Несуществующая страница заменяется ближайшей. */
 export async function listExamRuns(requestedPage: number): Promise<{ runs: ExamRun[]; page: number; pages: number }> {
     // Сравнение с датой отсеивает идущие проведения: у них finishedAt равен null
     const recorded = runs().where("finishedAt", ">", new Date(0)).orderBy("finishedAt", "desc");
     const [count, finished] = await Promise.all([recorded.count().get(), listFinishedExams()]);
     // Экзамены, завершённые до появления истории: время взято из самого экзамена
-    const earlier = finished.filter(exam => !exam.runId).map((exam): ExamRun => ({
-        id: exam.id,
-        name: exam.name,
-        startedAt: exam.startedAt,
-        finishedAt: exam.finishedAt!,
-        startedBy: null,
-        finishedBy: null,
-        students: null,
-    }));
+    const earlier = finished.filter(exam => !exam.runId).map(toEarlierRun);
 
     const pages = Math.max(1, Math.ceil((count.data().count + earlier.length) / RUNS_PAGE_SIZE));
     const page = Math.min(Math.max(1, Math.trunc(requestedPage) || 1), pages);

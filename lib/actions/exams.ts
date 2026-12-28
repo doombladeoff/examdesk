@@ -7,6 +7,7 @@ import { assertAdmin } from "@/lib/auth/guards";
 import { ACTIVITY } from "@/lib/exams/exam-activity";
 import { examStudents, findExam, forgetLiveExam, isCurrentExam, listExamStudents, studentKey } from "@/lib/exams/exams";
 import { recordEarlierRun, recordRunFinish, recordRunStart } from "@/lib/exams/exam-runs";
+import { saveRunReport } from "@/lib/exams/run-report";
 import { deleteByQuery, writeInBatches } from "@/lib/firebase/batch";
 import { getTicketCount } from "@/lib/pdf/ticket-pdf";
 import { getDriveFileId } from "@/lib/tickets/ticket-link";
@@ -201,6 +202,8 @@ export async function setExamStatus(id: string, active: boolean) {
     if (!isExamId(id) || typeof active !== "boolean") throw new Error("Invalid request");
     const db = adminDb();
     const ref = db.collection("exam").doc(id);
+    // Новый запуск начнёт отметки студентов заново: прошлые должны остаться в отчёте
+    if (active) await saveRunReport(id);
     await db.runTransaction(async (tx) => {
         const data = (await tx.get(ref)).data();
         if (!isCurrentExam(data)) throw new Error("Exam not found");
@@ -214,6 +217,7 @@ export async function setExamStatus(id: string, active: boolean) {
         }
         else tx.update(ref, { active, finishedAt: FieldValue.serverTimestamp(), ...recordRunFinish(tx, id, data, admin) });
     });
+    if (!active) await saveRunReport(id);
     refreshExam(id);
 }
 
@@ -233,6 +237,7 @@ export async function archiveExam(id: string) {
             ...(data.active === true ? { finishedAt: FieldValue.serverTimestamp(), ...recordRunFinish(tx, id, data, admin) } : {}),
         });
     });
+    await saveRunReport(id);
     refreshExam(id);
 }
 
@@ -251,6 +256,7 @@ async function restoreExam(id: string) {
 async function deleteExam(id: string) {
     const db = adminDb();
     const ref = db.collection("exam").doc(id);
+    await saveRunReport(id);
     const exists = await db.runTransaction(async (tx) => {
         const doc = await tx.get(ref);
         if (!doc.exists) return false;

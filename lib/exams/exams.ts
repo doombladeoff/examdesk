@@ -72,6 +72,13 @@ export async function hasActiveExam() {
     return !(await adminDb().collection("exam").where("active", "==", true).limit(1).select().get()).empty;
 }
 
+/** Экзамен в любом состоянии, в том числе из архива. */
+export async function readExam(id: string): Promise<Exam | null> {
+    const doc = await adminDb().collection("exam").doc(id).get();
+    const data = doc.data();
+    return data?.ready === true ? toExam(doc.id, data) : null;
+}
+
 export async function findExam(id: string): Promise<Exam | null> {
     if (!isExamId(id)) return null;
     const doc = await adminDb().collection("exam").doc(id).get();

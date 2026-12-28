@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 type Data = Record<string, unknown>;
 const { store, state } = vi.hoisted(() => ({
-    store: { exam: new Map<string, Record<string, unknown>>(), examRuns: new Map<string, Record<string, unknown>>() },
+    store: { examRunReports: new Map<string, Record<string, unknown>>(), exam: new Map<string, Record<string, unknown>>(), examRuns: new Map<string, Record<string, unknown>>() },
     state: { admin: true },
 }));
 
@@ -14,19 +14,21 @@ vi.mock("@/lib/auth/guards", () => ({
         if (!state.admin) throw new Error("Unauthorized");
     },
 }));
+vi.mock("@/lib/exams/exam-activity", () => ({}));
 vi.mock("@/lib/exams/exams", () => ({
     listFinishedExams: async () => [...store.exam]
         .filter(([, exam]) => !exam.active && exam.finishedAt)
         .map(([id, exam]) => ({ id, runId: exam.runId ?? null })),
 }));
 vi.mock("@/lib/firebase/batch", () => ({
+    writeInBatches: async () => {},
     deleteByQuery: async (_db: unknown, remove: () => void) => remove(),
 }));
 vi.mock("@/lib/firebase/admin-db", () => {
     const collection = (name: keyof typeof store) => ({
         doc: (id: string) => ({ name, id }),
-        where: (field: string, _operator: string, limit: string) => () => {
-            for (const [id, data] of store[name]) if (typeof data[field] === "string" && data[field] <= limit) store[name].delete(id);
+        where: (field: string, operator: string, limit: string) => () => {
+            for (const [id, data] of store[name]) if (typeof data[field] === "string" && (operator === "==" ? data[field] === limit : data[field] <= limit)) store[name].delete(id);
         },
     });
     type Ref = { name: keyof typeof store; id: string };
@@ -47,6 +49,9 @@ import { clearExamRuns, deleteExamRuns } from "./exam-runs";
 beforeEach(() => {
     state.admin = true;
     store.exam.clear();
+    store.examRunReports.clear();
+    store.examRunReports.set("done~0", { runId: "done", finishedAt: "2026-12-26" });
+    store.examRunReports.set("other~0", { runId: "other", finishedAt: "2026-12-27" });
     store.examRuns.clear();
     store.examRuns.set("done", { finishedAt: "2026-12-26" });
     store.examRuns.set("other", { finishedAt: "2026-12-27" });
@@ -58,6 +63,7 @@ beforeEach(() => {
 it("deletes one finished run and never a running one", async () => {
     await deleteExamRuns(["done"]);
     expect([...store.examRuns.keys()]).toEqual(["other", "running"]);
+    expect([...store.examRunReports.keys()]).toEqual(["other~0"]);
     await expect(deleteExamRuns(["running"])).rejects.toThrow("running");
     expect(store.examRuns.has("running")).toBe(true);
 });
@@ -79,6 +85,7 @@ it("hides a run stored in the exam itself and keeps the exam", async () => {
 it("clears the history but keeps exams and the running one", async () => {
     await clearExamRuns();
     expect([...store.examRuns.keys()]).toEqual(["running"]);
+    expect(store.examRunReports.size).toBe(0);
     expect(store.exam.get("old")).toMatchObject({ name: "Math", runId: "hidden" });
     expect(store.exam.get("live")).toEqual({ active: true, runId: "running" });
 });

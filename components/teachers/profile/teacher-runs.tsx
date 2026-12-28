@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { ClipboardList } from "lucide-react";
 import profile from "@/components/profile/profile.module.css";
@@ -31,7 +32,7 @@ export function TeacherRuns({ runs }: { runs: ExamRun[] }) {
                                 {runs.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(({ id, name, students, startedAt, finishedAt }) => (
                                     <li key={id} className={styles.run}>
                                         <div className={styles.text}>
-                                            <span className={styles.name} title={name}>{name}</span>
+                                            <Link href={`/exam/runs/${id}`} className={styles.link}><span className={styles.name} title={name}>{name}</span></Link>
                                             {students !== null && <span className={styles.meta}>{plural("home.studentsPlural", students)}</span>}
                                         </div>
                                         <span className={styles.meta}>

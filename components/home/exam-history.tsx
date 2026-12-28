@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type CSSProperties } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { ActionBar } from "@/components/ui/actions/action-bar";
@@ -153,7 +154,7 @@ type RowProps = {
     onRemove: () => Promise<void>;
 };
 
-function Row({ run: { name, startedAt, finishedAt, startedBy, finishedBy, students }, selected, onToggle, onRemove }: RowProps) {
+function Row({ run: { id, name, startedAt, finishedAt, startedBy, finishedBy, students }, selected, onToggle, onRemove }: RowProps) {
     const { t, plural, locale } = useI18n();
     const duration = startedAt ? Date.parse(finishedAt) - Date.parse(startedAt) : 0;
     const conductor = startedBy ?? finishedBy;
@@ -166,7 +167,7 @@ function Row({ run: { name, startedAt, finishedAt, startedBy, finishedBy, studen
                 <Checkbox checked={selected} onChange={onToggle} label={t("home.history.select", { name })} />
             </td>
             <td className={styles.exam}>
-                <span className={styles.name} title={name}>{name}</span>
+                <Link href={`/exam/runs/${id}`} className={styles.link}><span className={styles.name} title={name}>{name}</span></Link>
                 {students !== null && <span className={styles.sub}>{plural("home.studentsPlural", students)}</span>}
             </td>
             <td className={styles.date}><LocalTime iso={startedAt ?? finishedAt} /></td>

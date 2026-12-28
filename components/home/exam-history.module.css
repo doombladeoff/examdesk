@@ -54,6 +54,37 @@
     overflow-wrap: anywhere;
 }
 
+.link {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Нажимается вся строка, кроме флажка и кнопки удаления */
+.table tbody tr {
+    position: relative;
+}
+
+.link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.link:focus-visible {
+    outline: none;
+}
+
+.link:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+    border-radius: var(--radius-lg);
+}
+
+.table :where(td.select, td.action) {
+    position: relative;
+    z-index: 1;
+}
+
 .sub {
     display: block;
     overflow: hidden;
@@ -116,6 +147,12 @@ td.duration {
 
 .table tr[data-selected] {
     background: var(--tint);
+}
+
+@media (hover: hover) {
+    .table tbody tr:hover {
+        background: var(--tint);
+    }
 }
 
 .elsewhere {

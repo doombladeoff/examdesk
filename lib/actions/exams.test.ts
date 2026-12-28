@@ -4,7 +4,7 @@ type Data = Record<string, unknown>;
 const { exams, runs, state } = vi.hoisted(() => ({
     exams: new Map<string, Record<string, unknown>>(),
     runs: new Map<string, Record<string, unknown>>(),
-    state: { students: 0, admin: true, uid: "olena" },
+    state: { students: 0, admin: true, uid: "olena", reports: [] as string[] },
 }));
 
 vi.mock("server-only", () => ({}));
@@ -21,6 +21,10 @@ vi.mock("@/lib/exams/exams", async importOriginal => ({
     forgetLiveExam: () => {},
     studentKey: (email: string) => email,
     examStudents: () => ({ count: () => ({ get: async () => ({ data: () => ({ count: state.students }) }) }) }),
+}));
+// Отчёт читает экзамен таким, какой он в этот момент: по отметке видно, до или после записи его сохранили
+vi.mock("@/lib/exams/run-report", () => ({
+    saveRunReport: async (id: string) => void state.reports.push(`${exams.get(id)?.active ? "running" : "stopped"} ${state.students}`),
 }));
 vi.mock("@/lib/firebase/batch", () => ({
     writeInBatches: async () => {},
@@ -63,6 +67,7 @@ const ticketUrl = "https://drive.google.com/file/d/abc/view";
 beforeEach(() => {
     exams.clear();
     runs.clear();
+    state.reports = [];
     state.uid = "olena";
     exams.set("source", { name: "Math", ticketUrl, active: true, ready: true, studentVersion: "v1", startedAt: "before" });
     state.students = 0;
@@ -167,6 +172,15 @@ it("records every run with the people who started and finished it", async () => 
     await deleteExams(["source"]);
     expect(runs.size).toBe(2);
     expect(runs.get("run2")).toMatchObject({ startedBy: { uid: "maksym" }, finishedAt: "now" });
+});
+
+it("saves the report after finishing and before the data can be lost", async () => {
+    state.students = 2;
+    await setExamStatus("source", false);
+    await setExamStatus("source", true);
+    await archiveExam("source");
+    await deleteExams(["source"]);
+    expect(state.reports).toEqual(Array(4).fill("stopped 2"));
 });
 
 it("keeps runs that happened before the history existed", async () => {

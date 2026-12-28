@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/auth/guards";
 import { HIDDEN_RUN, RUNS_COLLECTION } from "@/lib/exams/exam-runs";
 import { listFinishedExams } from "@/lib/exams/exams";
+import { REPORTS_COLLECTION } from "@/lib/exams/run-report";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { deleteByQuery } from "@/lib/firebase/batch";
 import { MAX_RUNS_DELETE, isExamId } from "@/utils/validation/exam-validation";
@@ -26,6 +27,7 @@ async function removeRun(id: string) {
         }
         if (exam?.finishedAt && !exam.runId && exam.active !== true) tx.update(examRef, { runId: HIDDEN_RUN });
     });
+    await deleteByQuery(db, db.collection(REPORTS_COLLECTION).where("runId", "==", id));
 }
 
 /** Удаляет выбранные записи, в том числе с разных страниц. */
@@ -40,8 +42,10 @@ export async function deleteExamRuns(ids: string[]) {
 export async function clearExamRuns() {
     await assertAdmin();
     const db = adminDb();
+    const now = Timestamp.now();
     // У идущих проведений finishedAt равен null: сравнение с датой их не находит
-    await deleteByQuery(db, db.collection(RUNS_COLLECTION).where("finishedAt", "<=", Timestamp.now()));
+    await deleteByQuery(db, db.collection(RUNS_COLLECTION).where("finishedAt", "<=", now));
+    await deleteByQuery(db, db.collection(REPORTS_COLLECTION).where("finishedAt", "<=", now));
     for (const exam of await listFinishedExams()) {
         if (!exam.runId) await removeRun(exam.id);
     }
