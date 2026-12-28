@@ -633,10 +633,8 @@ export const ru: Messages = {
             placeholder: "Поиск студентов",
             label: "Поиск по имени, email или группе",
         },
-        selectAll: {
-            all: "Выбрать всех ({count})",
-            found: "Выбрать всех найденных ({count})",
-        },
+        pages: "Страницы списка",
+        selectPage: "Выбрать всех на странице",
         selectRow: "Выбрать: {name}",
         columns: {
             student: "Студент",
@@ -674,6 +672,7 @@ export const ru: Messages = {
             resultDone: "удалено {done}",
             resultErrors: "удалено {done}, ошибок: {failed}",
             selected: "Выбрано:",
+            elsewhere: "на других страницах: {n}",
             withLink: "со ссылкой: {n}",
             clear: "Снять выбор",
             deleteLink: "Удалить ссылку",

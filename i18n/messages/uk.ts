@@ -636,10 +636,8 @@ export const uk = {
             placeholder: "Пошук студентів",
             label: "Пошук за іменем, email або групою",
         },
-        selectAll: {
-            all: "Вибрати всіх ({count})",
-            found: "Вибрати всіх знайдених ({count})",
-        },
+        pages: "Сторінки списку",
+        selectPage: "Вибрати всіх на сторінці",
         selectRow: "Вибрати: {name}",
         columns: {
             student: "Студент",
@@ -677,6 +675,7 @@ export const uk = {
             resultDone: "видалено {done}",
             resultErrors: "видалено {done}, помилок: {failed}",
             selected: "Вибрано:",
+            elsewhere: "на інших сторінках: {n}",
             withLink: "з посиланням: {n}",
             clear: "Зняти вибір",
             deleteLink: "Видалити посилання",

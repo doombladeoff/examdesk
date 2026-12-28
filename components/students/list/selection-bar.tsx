@@ -13,6 +13,8 @@ import styles from "./selection-bar.module.css";
 
 type Props = {
     selected: number;
+    /** Из выбранных: сколько на других страницах списка. */
+    elsewhere: number;
     /** Из выбранных: у скольких есть ссылка (только их затронет удаление). */
     withLink: number;
     run: Run | null;
@@ -27,6 +29,7 @@ type Props = {
  */
 export function SelectionBar({
     selected,
+    elsewhere,
     withLink,
     run,
     onClear,
@@ -74,6 +77,12 @@ export function SelectionBar({
                                     {t("students.bar.selected")}
                                     {" "}
                                     <b>{selected}</b>
+                                    {elsewhere > 0 && (
+                                        <span className={styles.count}>
+                                            {" · "}
+                                            {t("students.bar.elsewhere", { n: elsewhere })}
+                                        </span>
+                                    )}
                                     {withLink < selected && (
                                         <span className={styles.count}>
                                             {" · "}

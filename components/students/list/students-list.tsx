@@ -2,7 +2,8 @@
 
 import { Typography } from "@/components/ui/typography";
 import Link from "next/link";
-import { memo, useCallback, useDeferredValue, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { memo, useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
     Check,
@@ -22,6 +23,7 @@ import { Avatar } from "@/components/ui/data/avatar";
 import { Checkbox } from "@/components/ui/forms/checkbox";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { LocalTime } from "@/components/ui/data/local-time";
+import { Pagination } from "@/components/ui/data/pagination";
 import { SearchInput } from "@/components/ui/forms/search-input";
 import { useI18n } from "@/i18n/client";
 import type { StudentListItem } from "@/types/student";
@@ -31,8 +33,18 @@ import { SelectionBar } from "./selection-bar";
 import { type RowStatus, useClearTicketLinks } from "./use-clear-ticket-links";
 import styles from "./students-list.module.css";
 
+const PAGE_SIZE = 15;
+
+/** Номер страницы хранится в адресе: из профиля студента кнопка «Назад» вернёт на то же место списка. */
+function savePage(page: number) {
+    const url = new URL(window.location.href);
+    if (page > 1) url.searchParams.set("page", String(page));
+    else url.searchParams.delete("page");
+    window.history.replaceState(null, "", url);
+}
+
 /**
- * Список студентов: поиск, выбор строк и массовое удаление ссылок на билеты.
+ * Список студентов: поиск по всему списку, выбор строк и массовое удаление ссылок на билеты.
  * Строка ведёт на страницу студента, чекбокс слева выбирает её.
  */
 export function StudentsList({ students }: { students: StudentListItem[] }) {
@@ -43,6 +55,8 @@ export function StudentsList({ students }: { students: StudentListItem[] }) {
     const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
     const { rows, run, start, reset } = useClearTicketLinks();
     const running = run?.phase === "running";
+    const panel = useRef<HTMLElement>(null);
+    const requested = Number(useSearchParams().get("page"));
 
     const filtered = useMemo(() => {
         const tokens = tokenize(deferred);
@@ -52,7 +66,11 @@ export function StudentsList({ students }: { students: StudentListItem[] }) {
             matchesTokens(`${s.name} ${s.email} ${s.group}`, tokens));
     }, [students, deferred]);
 
-    // Действуем только над тем, что сейчас видно: скрытые поиском строки не затрагиваются
+    const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const page = Number.isInteger(requested) ? Math.min(Math.max(requested, 1), pages) : 1;
+    const shown = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+    // Выбор общий для всех страниц, но скрытые поиском строки действие не затрагивает
     const selectedRows = useMemo(
         () => filtered.filter(s => selected.has(s.id)),
         [filtered, selected],
@@ -74,16 +92,28 @@ export function StudentsList({ students }: { students: StudentListItem[] }) {
             return next;
         }), [touchSelection]);
 
-    const allShown = filtered.length > 0 && selectedRows.length === filtered.length;
+    const selectedHere = shown.filter(s => selected.has(s.id)).length;
+    const allShown = shown.length > 0 && selectedHere === shown.length;
     const toggleAll = (checked: boolean) =>
         touchSelection((prev) => {
             const next = new Set(prev);
-            for (const s of filtered) {
+            for (const s of shown) {
                 if (checked) next.add(s.id);
                 else next.delete(s.id);
             }
             return next;
         });
+
+    const search = (value: string) => {
+        setQuery(value);
+        if (page > 1) savePage(1);
+    };
+
+    const openPage = (next: number) => {
+        savePage(next);
+        // Кнопки под списком: новую страницу показываем с первой строки
+        panel.current?.scrollIntoView({ block: "start" });
+    };
 
     const deleteLinks = async () => {
         const cleared = await start(withLink.map(s => s.id));
@@ -106,7 +136,7 @@ export function StudentsList({ students }: { students: StudentListItem[] }) {
                 <Metric icon={<GraduationCap />} label={t("students.summary.withGroup")} value={withGroup} />
                 <Metric icon={<Ticket />} label={t("students.summary.withTicket")} value={withTicket} />
             </div>
-            <section className={cn(styles.panel, "fade-in")} aria-labelledby="students-list-title">
+            <section ref={panel} className={cn(styles.panel, "fade-in")} aria-labelledby="students-list-title">
                 <div className={styles.toolbar}>
                     <div className={styles.summary}>
                         <Typography type="h5" as="h2" id="students-list-title" className={styles.listTitle}>{t("students.listTitle")}</Typography>
@@ -126,7 +156,7 @@ export function StudentsList({ students }: { students: StudentListItem[] }) {
                         placeholder={t("students.search.placeholder")}
                         label={t("students.search.label")}
                         value={query}
-                        onChange={setQuery}
+                        onChange={search}
                     />
                 </div>
 
@@ -148,18 +178,12 @@ export function StudentsList({ students }: { students: StudentListItem[] }) {
                                         <div className={styles.mobileSelect}>
                                             <Checkbox
                                                 checked={allShown}
-                                                indeterminate={selectedRows.length > 0 && !allShown}
+                                                indeterminate={selectedHere > 0 && !allShown}
                                                 onChange={toggleAll}
                                                 disabled={running}
-                                                label={searching
-                                                    ? t("students.selectAll.found", { count: filtered.length })
-                                                    : t("students.selectAll.all", { count: filtered.length })}
+                                                label={t("students.selectPage")}
                                             />
-                                            <span aria-hidden>
-                                                {searching
-                                                    ? t("students.selectAll.found", { count: filtered.length })
-                                                    : t("students.selectAll.all", { count: filtered.length })}
-                                            </span>
+                                            <span aria-hidden>{t("students.selectPage")}</span>
                                         </div>
                                         <table className={cn("table", styles.table)}>
                                             <colgroup>
@@ -175,18 +199,10 @@ export function StudentsList({ students }: { students: StudentListItem[] }) {
                                                     <th scope="col" className={styles.checkCell}>
                                                         <Checkbox
                                                             checked={allShown}
-                                                            indeterminate={selectedRows.length > 0 && !allShown}
+                                                            indeterminate={selectedHere > 0 && !allShown}
                                                             onChange={toggleAll}
                                                             disabled={running}
-                                                            label={
-                                                                searching
-                                                                    ? t("students.selectAll.found", {
-                                                                            count: filtered.length,
-                                                                        })
-                                                                    : t("students.selectAll.all", {
-                                                                            count: filtered.length,
-                                                                        })
-                                                            }
+                                                            label={t("students.selectPage")}
                                                         />
                                                     </th>
                                                     <th scope="col">
@@ -223,7 +239,7 @@ export function StudentsList({ students }: { students: StudentListItem[] }) {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {filtered.map(s => (
+                                                {shown.map(s => (
                                                     <StudentRow
                                                         key={s.id}
                                                         student={s}
@@ -238,11 +254,19 @@ export function StudentsList({ students }: { students: StudentListItem[] }) {
                                     </div>
                                 )}
                 </div>
+                {pages > 1 && (
+                    <div className={styles.pages}>
+                        <Pagination page={page} pages={pages} label={t("students.pages")} onChange={openPage} />
+                    </div>
+                )}
             </section>
 
+            {/* Место под плавающую панель: она не закрывает последние строки и страницы */}
+            {(selectedRows.length > 0 || run) && <div className={styles.barSpace} />}
             {(selectedRows.length > 0 || run) && (
                 <SelectionBar
                     selected={selectedRows.length}
+                    elsewhere={selectedRows.length - selectedHere}
                     withLink={withLink.length}
                     run={run}
                     onClear={() => touchSelection(() => new Set())}

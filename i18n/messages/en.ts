@@ -621,10 +621,8 @@ export const en: Messages = {
             placeholder: "Search students",
             label: "Search by name, email or group",
         },
-        selectAll: {
-            all: "Select all ({count})",
-            found: "Select all found ({count})",
-        },
+        pages: "List pages",
+        selectPage: "Select all on this page",
         selectRow: "Select: {name}",
         columns: {
             student: "Student",
@@ -662,6 +660,7 @@ export const en: Messages = {
             resultDone: "deleted {done}",
             resultErrors: "deleted {done}, errors: {failed}",
             selected: "Selected:",
+            elsewhere: "on other pages: {n}",
             withLink: "with link: {n}",
             clear: "Clear selection",
             deleteLink: "Delete link",

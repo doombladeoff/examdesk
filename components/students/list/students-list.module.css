@@ -110,6 +110,15 @@
     min-height: 18rem;
 }
 
+.pages {
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--line);
+}
+
+.barSpace {
+    height: 5rem;
+}
+
 .table {
     width: 100%;
     table-layout: fixed;
@@ -356,6 +365,7 @@
 }
 
 @media (max-width: 36rem) {
+    .barSpace { height: 12rem; }
     .metrics { gap: 0.375rem; }
     .metric { padding: 0.75rem 0.5rem; }
     .metricIcon { width: 2rem; height: 2rem; }
