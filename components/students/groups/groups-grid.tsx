@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/actions/button";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { ActionMenu } from "@/components/ui/overlay/action-menu";
 import { ConfirmDialog } from "@/components/ui/overlay/confirm-dialog";
-import { Dialog } from "@/components/ui/overlay/dialog";
+import { Dialog, DialogActions } from "@/components/ui/overlay/dialog";
 import { useI18n } from "@/i18n/client";
 import { deleteGroup } from "@/lib/actions/groups";
 import type { StudentGroup } from "@/types/group";
@@ -38,10 +38,13 @@ export function GroupsGrid({ groups, query }: { groups: StudentGroup[]; query: s
     );
 }
 
+type GroupDialog = "members" | "edit" | "delete";
+
 function GroupCard({ group }: { group: StudentGroup }) {
     const { t, plural } = useI18n();
-    const [dialog, setDialog] = useState<"members" | "edit" | "delete" | null>(null);
-    const close = () => setDialog(null);
+    const [dialog, setDialog] = useState<GroupDialog | null>(null);
+    // Закрываем только своё окно: из просмотра переходят в правку, и его закрытие приходит, когда она уже открыта
+    const closing = (own: GroupDialog) => () => setDialog(current => current === own ? null : current);
     const { id, name, students } = group;
     const count = plural("students.groups.countPlural", students.length);
 
@@ -60,17 +63,30 @@ function GroupCard({ group }: { group: StudentGroup }) {
                 ]}
             />
 
-            <Dialog wide open={dialog === "members"} onClose={close} title={name} description={count}>
+            <Dialog wide open={dialog === "members"} onClose={closing("members")} title={name} description={count}>
                 {dialog === "members" && (
-                    <div className={`${styles.preview} ${styles.view}`} tabIndex={0} role="region" aria-label={t("students.groups.members", { name })}>
-                        <GroupMembers students={students} />
-                    </div>
+                    <>
+                        <div className={`${styles.preview} ${styles.view}`} tabIndex={0} role="region" aria-label={t("students.groups.members", { name })}>
+                            <GroupMembers students={students} />
+                        </div>
+                        <DialogActions>
+                            {/* Нейтральная: красной кнопка станет в окне подтверждения */}
+                            <Button variant="tertiary" onClick={() => setDialog("delete")}>
+                                <Trash2 size={16} aria-hidden />
+                                {t("students.groups.delete")}
+                            </Button>
+                            <Button variant="primary" onClick={() => setDialog("edit")}>
+                                <Pencil size={16} aria-hidden />
+                                {t("students.groups.edit.title")}
+                            </Button>
+                        </DialogActions>
+                    </>
                 )}
             </Dialog>
-            <EditGroup group={group} open={dialog === "edit"} onClose={close} />
+            <EditGroup group={group} open={dialog === "edit"} onClose={closing("edit")} />
             <ConfirmDialog
                 open={dialog === "delete"}
-                onClose={close}
+                onClose={closing("delete")}
                 icon={Trash2}
                 danger
                 label={t("students.groups.delete")}
