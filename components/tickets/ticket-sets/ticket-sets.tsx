@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { ExternalLink, Pencil, Plus, Save, Ticket, Trash2 } from "lucide-react";
+import { ArrowUpRight, FileText, Pencil, Plus, Save, Ticket, Trash2 } from "lucide-react";
 import { ActionBar } from "@/components/ui/actions/action-bar";
 import { Button } from "@/components/ui/actions/button";
 import { Checkbox } from "@/components/ui/forms/checkbox";
@@ -14,9 +14,16 @@ import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
 import { deleteTicketSets, saveTicketSet } from "@/lib/actions/ticket-sets";
+import { getDriveFileId } from "@/lib/tickets/ticket-link";
 import type { TicketSet } from "@/lib/tickets/ticket-sets";
 import { MAX_EXAM_NAME, isTicketLink, isValidName } from "@/utils/validation/exam-validation";
 import styles from "./ticket-sets.module.css";
+
+/** Где лежит файл: сам адрес длинный и ничего не говорит, он остаётся в подсказке. */
+function linkSource(url: string) {
+    if (getDriveFileId(url)) return "Google Drive";
+    return URL.canParse(url) ? new URL(url).hostname : url;
+}
 
 /** Наборы билетов: создание, правка, удаление по одному и сразу нескольких. */
 export function TicketSets({ sets }: { sets: TicketSet[] }) {
@@ -102,6 +109,7 @@ function SetRow({ set, selected, onToggle, onEdit }: {
     onEdit: () => void;
 }) {
     const { t } = useI18n();
+    const source = linkSource(set.url);
 
     return (
         <li className={styles.row} data-selected={selected || undefined}>
@@ -113,9 +121,10 @@ function SetRow({ set, selected, onToggle, onEdit }: {
                         {set.tickets ? t("ticketSets.count", { n: set.tickets }) : t("ticketSets.unreadable")}
                     </StatusPill>
                 </div>
-                <a className={styles.link} href={set.url} target="_blank" rel="noreferrer">
-                    <span>{set.url}</span>
-                    <ExternalLink size={14} aria-hidden />
+                <a className={styles.link} href={set.url} title={set.url} aria-label={`${source}: ${set.name}`} target="_blank" rel="noreferrer">
+                    <FileText size={16} aria-hidden />
+                    <span>{source}</span>
+                    <ArrowUpRight className={styles.arrow} size={14} aria-hidden />
                 </a>
                 {!set.tickets && <Typography type="body-sm" color="muted">{t("ticketSets.unreadableHint")}</Typography>}
             </div>
