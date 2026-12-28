@@ -7,7 +7,7 @@
 
 # ExamDesk
 
-**Exam tickets without paper: a teacher starts the exam, and each student opens their own ticket.**
+**Екзаменаційні білети без паперу: викладач починає іспит, а кожен студент відкриває свій білет.**
 
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-1d1d1f?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React 19](https://img.shields.io/badge/React-19-1d1d1f?logo=react&logoColor=white)](https://react.dev)
@@ -15,52 +15,55 @@
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-1d1d1f?logo=firebase&logoColor=white)](https://firebase.google.com)
 [![Vercel](https://img.shields.io/badge/Vercel-deployed-1d1d1f?logo=vercel&logoColor=white)](https://vercel.com)
 
-[Features](#features) ·
-[Getting started](#getting-started) ·
-[Architecture](#architecture)
+[English](README.en.md)
+
+[Можливості](#можливості) ·
+[Швидкий старт](#швидкий-старт) ·
+[Архітектура](#архітектура)
 
 </div>
 
-## How it works
+## Як це працює
 
-All tickets live in one PDF on Google Drive, where **page number = ticket number**. ExamDesk gives each student a number and, while the exam is running, shows them that single page.
+Усі білети лежать в одному PDF на Google Drive, де **номер сторінки = номер білета**. ExamDesk призначає кожному студентові номер і, поки триває іспит, показує йому лише цю сторінку.
 
 ```mermaid
 flowchart LR
-    A["Import students<br/>Excel or Moodle"] --> B["Assign tickets<br/>by hand or at random"]
-    B --> C["Check<br/>and start"]
-    C --> D["Students open<br/>their tickets"]
-    D --> E["Finish<br/>access closes"]
+    A["Імпорт студентів<br/>Excel або Moodle"] --> B["Призначення білетів<br/>вручну чи випадково"]
+    B --> C["Перевірка<br/>і початок"]
+    C --> D["Студенти відкривають<br/>свої білети"]
+    D --> E["Завершення<br/>доступ закрито"]
 ```
 
-## Features
+## Можливості
 
-### For teachers
+### Для викладачів
 
-| Feature | What it does |
+| Можливість | Що робить |
 |---|---|
-| **Exams** | Create, edit, copy, schedule, start and finish exams. Old ones can go to an archive and come back. |
-| **Student groups** | Import a Moodle participants page, merge groups, edit the members, reuse them in any exam. |
-| **Random tickets** | No repeats within a group, or none in the whole list. Tickets already assigned can stay. |
-| **Check before starting** | Finds missing emails, missing or repeated tickets, and a PDF that does not open or is too short. |
-| **Live progress** | Shows who has entered the exam and who has opened their ticket. |
-| **Overview** | Running and upcoming exams, exams that need attention, and the history of past ones. |
+| **Іспити** | Створення, редагування, копіювання, розклад, початок і завершення. Старі іспити можна перенести в архів і повернути. |
+| **Групи студентів** | Імпорт сторінки учасників із Moodle, об'єднання груп, редагування складу. Групу можна вибрати в будь-якому іспиті. |
+| **Випадкові білети** | Без повторів у межах групи або в усьому списку. Уже призначені білети можна залишити. |
+| **Перевірка перед початком** | Знаходить студентів без пошти, відсутні й повторні білети, а також PDF, який не відкривається або має замало сторінок. |
+| **Хід іспиту** | Показує, хто увійшов і хто відкрив свій білет. |
+| **Огляд** | Поточні та найближчі іспити, іспити, які потребують уваги, та історія проведених. |
+| **Звіт про іспит** | Для кожного завершеного іспиту: підсумки, список студентів і стрічка подій, хто й коли увійшов та відкрив білет. |
 
-### For students
+### Для студентів
 
-- Sign in with Google: exams are matched by email, there is nothing to fill in.
-- The exam page notices the start by itself, no reloading needed.
-- The ticket opens on the page, in full screen or in a new tab.
+- Вхід через Google: іспити знаходяться за поштою, нічого заповнювати не треба.
+- Сторінка іспиту сама помічає його початок, оновлювати її не потрібно.
+- Білет відкривається на сторінці, на весь екран або в новій вкладці.
 
-### For everyone
+### Для всіх
 
-Ukrainian, Russian and English · light and dark themes · phone and desktop layouts
+Українська, російська та англійська мови · світла й темна теми · вигляд для телефона та комп'ютера
 
-## Getting started
+## Швидкий старт
 
-You need **Node.js 20.9 or newer** and a [Firebase](https://console.firebase.google.com) project.
+Потрібні **Node.js 20.9 або новіший** і проєкт у [Firebase](https://console.firebase.google.com).
 
-**1. Install**
+**1. Встановіть**
 
 ```bash
 git clone https://github.com/doombladeoff/examdesk.git
@@ -68,132 +71,133 @@ cd examdesk
 npm install
 ```
 
-**2. Set up Firebase**
+**2. Налаштуйте Firebase**
 
-- Authentication: turn on the **Google** provider.
-- Google Cloud → Credentials → the OAuth web client: add `https://localhost:3000/__/auth/handler` to the authorized redirect URIs.
-- Firestore: create a database.
-- Project settings → Service accounts: generate a private key.
+- Authentication: увімкніть вхід через **Google**.
+- Google Cloud → Credentials → вебклієнт OAuth: додайте `https://localhost:3000/__/auth/handler` до дозволених адрес перенаправлення (Authorized redirect URIs).
+- Firestore: створіть базу даних.
+- Project settings → Service accounts: створіть приватний ключ.
 
-**3. Create `.env.local`**
+**3. Створіть `.env.local`**
 
 ```dotenv
-# Web app: Project settings → General
+# Вебзастосунок: Project settings → General
 NEXT_PUBLIC_FIREBASE_API_KEY=
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=localhost:3000
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=
 NEXT_PUBLIC_FIREBASE_APP_ID=
 
-# Service account: server only
+# Сервісний акаунт: лише для сервера
 FIREBASE_PROJECT_ID=
 FIREBASE_CLIENT_EMAIL=
 FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
 ```
 
 > [!WARNING]
-> The service account key gives full access to the project. Keep it out of git: `.env*` files are already ignored.
+> Ключ сервісного акаунта дає повний доступ до проєкту. Не додавайте його в git: файли `.env*` уже в `.gitignore`.
 
-**4. Run**
+**4. Запустіть**
 
 ```bash
 npm run dev:https
 ```
 
-Open <https://localhost:3000>. Google sign-in goes through the app's own address, so it needs HTTPS locally too.
+Відкрийте <https://localhost:3000>. Вхід через Google проходить через адресу самого застосунку, тому HTTPS потрібен і локально.
 
-**5. Make yourself a teacher**
+**5. Надайте собі права викладача**
 
-Sign in once so that the account exists, then run:
+Увійдіть один раз, щоб акаунт з'явився, а потім виконайте:
 
 ```bash
 node --env-file=.env.local scripts/set-admin.mjs teacher@example.com
 ```
 
-Sign in again to get the new rights. Add `remove` after the email to take them away.
+Увійдіть знову, щоб отримати нові права. Щоб забрати їх, додайте `remove` після пошти.
 
-## Preparing the files
+## Підготовка файлів
 
-**Tickets.** One PDF on Google Drive, one ticket per page, shared as *Anyone with the link*.
+**Білети.** Один PDF на Google Drive, один білет на сторінку, доступ *Усі, хто має посилання*. Скопіюйте посилання кнопкою **Поділитися**.
 
-**Students.** The first sheet of an Excel file (`.xlsx`, `.xls`) or a saved Moodle participants page (`.html`). Column names can be in Ukrainian, Russian or English:
+**Студенти.** Перший аркуш файлу Excel (`.xlsx`, `.xls`) або збережена сторінка учасників Moodle (`.html`). Назви стовпців можуть бути українською, російською чи англійською:
 
-| Data | Column |
+| Дані | Стовпець |
 |---|---|
-| Last name | `Прізвище` · `Фамилия` · `Last name` |
-| First name | `Ім'я` · `Имя` · `First name` |
-| Email | `Електронна пошта` · `Адрес электронной почты` · `Email address` |
-| Group | `Група` · `Группа` · `Groups` |
-| Ticket number, optional | `Вибір` |
+| Прізвище | `Прізвище` · `Фамилия` · `Last name` |
+| Ім'я | `Ім'я` · `Имя` · `First name` |
+| Пошта | `Електронна пошта` · `Адрес электронной почты` · `Email address` |
+| Група | `Група` · `Группа` · `Groups` |
+| Номер білета, необов'язково | `Вибір` |
 
 > [!IMPORTANT]
-> The email must be the Google account the student signs in with. Without it they will not see the exam.
+> Пошта має збігатися з акаунтом Google, через який входить студент. Без неї він не побачить іспит.
 
-## Architecture
+## Архітектура
 
 ```mermaid
 flowchart LR
-    S["Student or teacher"] -->|"session cookie"| N["Next.js on Vercel"]
-    S -->|"Google sign-in"| A["Firebase Auth"]
-    N -->|"checks the session"| A
+    S["Студент або викладач"] -->|"cookie сесії"| N["Next.js на Vercel"]
+    S -->|"вхід через Google"| A["Firebase Auth"]
+    N -->|"перевіряє сесію"| A
     N -->|"Admin SDK"| F[("Firestore")]
-    N -->|"downloads the PDF"| D["Google Drive"]
-    N -->|"one page only"| S
+    N -->|"завантажує PDF"| D["Google Drive"]
+    N -->|"лише одна сторінка"| S
 ```
 
 ```text
-app/          routes, layouts and API handlers
-components/   UI by purpose: exams, students, teachers, tickets, ui
-lib/          server code: auth, Firestore, exams, PDF, server actions
-utils/        pure functions, most of them with tests
-i18n/         uk, ru and en texts; uk is the reference
-scripts/      command-line tools
-types/        shared TypeScript types
+app/          маршрути, макети й обробники API
+components/   інтерфейс за призначенням: іспити, студенти, викладачі, білети, ui
+lib/          серверний код: вхід, Firestore, іспити, PDF, серверні дії
+utils/        чисті функції, більшість із тестами
+i18n/         тексти uk, ru та en; основна мова uk
+scripts/      інструменти командного рядка
+types/        спільні типи TypeScript
 ```
 
 <details>
-<summary><b>Firestore collections</b></summary>
+<summary><b>Колекції Firestore</b></summary>
 
 <br>
 
-| Collection | What it stores |
+| Колекція | Що зберігає |
 |---|---|
-| `users` | Accounts that have signed in, with their profile data |
-| `exam` | Exams, with `students` and `activity` subcollections |
-| `examRuns` | History of past exams |
-| `studentGroups` | Imported groups |
-| `ticketSets` | Saved links to ticket PDFs |
-| `studentNotes` | Teachers' notes about students |
-| `leaveEvents` | Log of leaving the exam window |
+| `users` | Акаунти, які входили в систему, і дані їхніх профілів |
+| `exam` | Іспити з підколекціями `students` та `activity` |
+| `examRuns` | Історія проведених іспитів |
+| `examRunReports` | Списки студентів і їхня активність на проведених іспитах |
+| `studentGroups` | Імпортовані групи |
+| `ticketSets` | Збережені посилання на PDF із білетами |
+| `studentNotes` | Нотатки викладачів про студентів |
+| `leaveEvents` | Журнал виходів із вікна іспиту |
 
-Leave tracking is off now. The switch is `LEAVE_TRACKING_ENABLED` in [`utils/tracking/leave-tracking.ts`](utils/tracking/leave-tracking.ts).
+Відстеження виходів зараз вимкнено. Перемикач: `LEAVE_TRACKING_ENABLED` у файлі [`utils/tracking/leave-tracking.ts`](utils/tracking/leave-tracking.ts).
 
 </details>
 
-### Access and privacy
+### Доступ і приватність
 
-- A student gets only their own page, and only while the exam is running. The link to a PDF on Google Drive is never sent to them. A link to any other site is opened directly, so keep tickets on Drive.
-- Every server action and API route checks the rights itself. Teacher rights are a Firebase Auth claim, not a database field.
-- The browser never talks to Firestore, so its security rules can deny all client access.
-- The site asks search engines not to index it.
+- Студент отримує лише свою сторінку і лише поки триває іспит. Якщо вказано звичайне посилання на файл Google Drive (`drive.google.com/file/d/…`), саме посилання студентові не передається. Будь-яке інше посилання відкривається напряму, тож використовуйте саме такий вигляд.
+- Кожна серверна дія і кожен маршрут API самі перевіряють права. Права викладача зберігаються в Firebase Auth (custom claim), а не в базі даних.
+- Браузер ніколи не звертається до Firestore напряму, тому правила безпеки можуть забороняти клієнтам будь-який доступ.
+- Сайт просить пошукові системи не індексувати його.
 
-## Scripts
+## Команди
 
-| Command | What it does |
+| Команда | Що робить |
 |---|---|
-| `npm run dev:https` | Development server over HTTPS, needed for sign-in |
-| `npm run dev` | The same over HTTP |
-| `npm run build` | Production build |
-| `npm start` | Runs the production build |
-| `npm test` | Tests (Vitest) |
-| `npm run typecheck` | TypeScript check |
-| `npm run lint` | ESLint check |
-| `npm run format` | ESLint with automatic fixes |
+| `npm run dev:https` | Сервер розробки через HTTPS, потрібен для входу |
+| `npm run dev` | Те саме через HTTP |
+| `npm run build` | Збірка для продакшену |
+| `npm start` | Запуск готової збірки |
+| `npm test` | Тести (Vitest) |
+| `npm run typecheck` | Перевірка TypeScript |
+| `npm run lint` | Перевірка ESLint |
+| `npm run format` | ESLint з автоматичними виправленнями |
 
-## Deployment
+## Розгортання
 
-The project runs on [Vercel](https://vercel.com) with no extra configuration:
+Проєкт працює на [Vercel](https://vercel.com) без додаткових налаштувань:
 
-1. Import the repository.
-2. Add the variables from `.env.local` to the project settings, with the site's domain as `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`.
-3. In Firebase, add the domain to **Authentication → Settings → Authorized domains**.
-4. In Google Cloud, add `https://<domain>/__/auth/handler` to the authorized redirect URIs. The app forwards `/__/auth` to Firebase.
+1. Імпортуйте репозиторій.
+2. Додайте змінні з `.env.local` у налаштування проєкту. У `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` вкажіть домен сайту.
+3. У Firebase додайте домен у **Authentication → Settings → Authorized domains**.
+4. У Google Cloud додайте `https://<домен>/__/auth/handler` до дозволених адрес перенаправлення. Застосунок передає `/__/auth` до Firebase.
