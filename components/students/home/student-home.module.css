@@ -20,7 +20,7 @@
 .examName {
     min-width: 0;
     font-size: clamp(1.625rem, 4vw, 2.125rem);
-    line-height: 1.15;
+    --lh: 1.15;
     overflow-wrap: anywhere;
     text-wrap: balance;
 }
@@ -54,14 +54,14 @@
 
 .label {
     font-weight: 500;
-    line-height: 1.5;
+    --lh: 1.5;
     letter-spacing: 0;
 }
 
 .number {
     font-size: clamp(3rem, 9vw, 4.5rem);
     font-weight: 700;
-    line-height: 1.1;
+    --lh: 1.1;
     letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
 }
@@ -70,7 +70,7 @@
     margin-top: 0.25rem;
     font-size: 1.5rem;
     font-weight: 600;
-    line-height: 1.25;
+    --lh: 1.25;
     overflow-wrap: anywhere;
 }
 

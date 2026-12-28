@@ -54,7 +54,7 @@ export async function StudentTicket({ student }: { student: Student }) {
                             <ExternalLink size={16} aria-hidden />
                         </a>
                         <Typography type="body" className={styles.host}>
-                            <Link2 size={14} aria-hidden />
+                            <Link2 size={16} aria-hidden />
                             {getHostname(link.href)}
                         </Typography>
                     </>

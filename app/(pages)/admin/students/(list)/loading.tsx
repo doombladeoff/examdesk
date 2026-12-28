@@ -14,7 +14,7 @@ export default async function Loading() {
                 hint={t("students.pageHint")}
                 action={(
                     <span className="btn btn-primary" aria-hidden>
-                        <Upload size={18} />
+                        <Upload size={16} />
                         {t("students.groups.import")}
                     </span>
                 )}

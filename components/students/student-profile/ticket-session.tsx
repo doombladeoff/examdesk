@@ -79,7 +79,7 @@ export function OpenTicketButton({ date, disabled = false }: { /** День эк
                 catch { /* Статус недоступен */ }
             }}
         >
-            <Eye size={16} aria-hidden />
+            <Eye size={18} aria-hidden />
             {t("profile.ticket.open")}
         </Button>
     );

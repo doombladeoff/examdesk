@@ -55,7 +55,7 @@ export async function StudentExamList({ student, groups, exams }: { student: Stu
                                                     {t(exam.active ? "home.examActive" : "home.examInactive")}
                                                 </StatusPill>
                                             </span>
-                                            <ChevronRight className={styles.arrow} size={20} aria-hidden />
+                                            <ChevronRight className={styles.arrow} size={18} aria-hidden />
                                         </Link>
                                     </li>
                                 ))}

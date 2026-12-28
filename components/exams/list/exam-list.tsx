@@ -38,7 +38,7 @@ export function ExamList({ exams }: { exams: ExamListItem[] }) {
     const { t } = useI18n();
     const create = (
         <Link className="btn btn-primary" href="/exam/create" prefetch={false}>
-            <Plus size={18} aria-hidden />
+            <Plus size={16} aria-hidden />
             {t("home.createExam")}
         </Link>
     );
@@ -50,7 +50,7 @@ export function ExamList({ exams }: { exams: ExamListItem[] }) {
                 action={(
                     <div className={styles.headActions}>
                         <Link className="btn btn-secondary" href="/exam/archive" prefetch={false}>
-                            <Archive size={18} aria-hidden />
+                            <Archive size={16} aria-hidden />
                             {t("home.archive")}
                         </Link>
                         {exams.length > 0 && create}

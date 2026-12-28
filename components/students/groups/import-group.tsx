@@ -24,7 +24,7 @@ export function ImportGroup() {
     return (
         <>
             <Button variant="primary" onClick={() => setOpen(true)}>
-                <Upload size={18} aria-hidden />
+                <Upload size={16} aria-hidden />
                 {t("students.groups.import")}
             </Button>
             <Dialog

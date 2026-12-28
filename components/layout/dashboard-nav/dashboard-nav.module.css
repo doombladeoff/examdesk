@@ -38,7 +38,6 @@
     border-radius: var(--radius-md);
     background: transparent;
     color: var(--ink);
-    font: inherit;
     font-size: 0.9375rem;
     text-align: left;
     text-decoration: none;
@@ -99,7 +98,7 @@
     display: grid;
     flex: 1;
     min-width: 0;
-    line-height: 1.35;
+    --lh: 1.35;
 }
 
 .accountText strong,

@@ -11,7 +11,7 @@
     align-items: flex-start;
     gap: 0.625rem;
     padding-block: 0.25rem;
-    line-height: 1.4;
+    --lh: 1.4;
     cursor: pointer;
 }
 

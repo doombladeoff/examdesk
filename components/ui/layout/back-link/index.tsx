@@ -7,7 +7,7 @@ import styles from "./back-link.module.css";
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
     return (
         <Link href={href} className={styles.link}>
-            <ChevronLeft size={20} aria-hidden />
+            <ChevronLeft size={18} aria-hidden />
             {children}
         </Link>
     );

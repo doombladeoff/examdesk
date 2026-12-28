@@ -255,6 +255,21 @@
 /* ---------- Base ---------- */
 
 @layer base {
+    /*
+     * Высота строки задаётся через --lh, а не line-height: здесь она округляется до чётных пикселей.
+     * На дробной высоте браузер сдвигает текст вверх, и он стоит выше значка рядом.
+     * Чётная, потому что чётны и значки: 16px у обычного текста, 18px у крупного (1.0625rem), 20px в меню.
+     */
+    * {
+        line-height: var(--lh);
+    }
+
+    @supports (line-height: round(1.47em, 2px)) {
+        * {
+            line-height: round(var(--lh) * 1em, 2px);
+        }
+    }
+
     html {
         scroll-padding-top: var(--header-h);
         font-family: var(--font-main);
@@ -269,7 +284,7 @@
         overflow-x: clip;
         font-family: var(--font-main);
         font-size: 1.0625rem;
-        line-height: 1.47;
+        --lh: 1.47;
         letter-spacing: -0.011em;
         color: var(--ink);
         background: var(--bg);
@@ -351,7 +366,7 @@
         color: var(--ink);
         font-size: 0.9375rem;
         font-weight: 600;
-        line-height: 1.25rem; /* целые пиксели: на дробных текст округляется вверх и стоит выше центра */
+        --lh: 1.334;
         text-decoration: none;
         white-space: nowrap;
         cursor: pointer;
@@ -428,7 +443,7 @@
 
     .btn-lg {
         min-height: 3.25rem;
-        line-height: 1.5rem;
+        --lh: 1.412;
         padding-inline: 1.5rem;
         font-size: 1.0625rem;
     }
@@ -436,7 +451,7 @@
     .btn-sm {
         min-height: 2rem;
         padding-inline: 0.75rem;
-        line-height: 1rem;
+        --lh: 1.231;
         font-size: var(--text-sm);
     }
     .btn-full {
@@ -610,7 +625,7 @@
         padding-top: 0.25rem;
         color: var(--danger);
         font-size: var(--text-md);
-        line-height: 1.4;
+        --lh: 1.4;
     }
 
     .spinner {

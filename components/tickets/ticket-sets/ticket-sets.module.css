@@ -42,7 +42,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 0.75rem;
-    min-height: 1.5625rem; /* целые пиксели и здесь: иначе ссылка в каждой строке округляется по-своему */
 }
 
 .name {
@@ -59,7 +58,6 @@
     padding-block: 0.25rem;
     color: var(--muted);
     font-size: var(--text-md);
-    line-height: 1.25rem; /* целые пиксели: на дробных текст округляется вверх и стоит выше значка */
     text-decoration: none;
     transition: color 0.15s ease;
 }

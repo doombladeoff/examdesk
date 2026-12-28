@@ -34,7 +34,7 @@
 .text {
     display: grid;
     min-width: 0;
-    line-height: 1.4;
+    --lh: 1.4;
 }
 
 .title {

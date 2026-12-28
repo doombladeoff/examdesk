@@ -44,7 +44,7 @@ export function TicketSets({ sets }: { sets: TicketSet[] }) {
 
     const create = (
         <Button variant="primary" onClick={() => setEditing("new")}>
-            <Plus size={18} aria-hidden />
+            <Plus size={16} aria-hidden />
             {t("ticketSets.create")}
         </Button>
     );
@@ -124,7 +124,7 @@ function SetRow({ set, selected, onToggle, onEdit }: {
                 <a className={styles.link} href={set.url} title={set.url} aria-label={`${source}: ${set.name}`} target="_blank" rel="noreferrer">
                     <FileText size={16} aria-hidden />
                     <span>{source}</span>
-                    <ArrowUpRight className={styles.arrow} size={14} aria-hidden />
+                    <ArrowUpRight className={styles.arrow} size={16} aria-hidden />
                 </a>
                 {!set.tickets && <Typography type="body-sm" color="muted">{t("ticketSets.unreadableHint")}</Typography>}
             </div>

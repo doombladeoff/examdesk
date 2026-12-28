@@ -27,7 +27,7 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 1; /* строки одной высоты: список не прыгает между страницами */
     font-weight: 600;
-    line-height: 1.35;
+    --lh: 1.35;
     overflow-wrap: anywhere;
 }
 

@@ -118,12 +118,12 @@
     background: var(--fill);
     font-size: var(--text-sm);
     font-weight: 500;
-    line-height: 1.35;
+    --lh: 1.35;
 }
 
 .schedule svg {
     flex: none;
-    width: 0.9375rem;
-    height: 0.9375rem;
+    width: 1rem;
+    height: 1rem;
     color: var(--muted);
 }

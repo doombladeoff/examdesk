@@ -58,7 +58,7 @@
     color: var(--muted);
     font-size: var(--text-sm);
     font-weight: 600;
-    line-height: 1.4;
+    --lh: 1.4;
 }
 
 .chip svg {
@@ -104,7 +104,7 @@
     margin: 0;
     font-size: 1.5rem;
     font-weight: 600;
-    line-height: 1.25;
+    --lh: 1.25;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;

@@ -16,7 +16,6 @@
     corner-shape: round;
     background: transparent;
     color: var(--muted);
-    font: inherit;
     font-size: var(--text-sm);
     font-weight: 600;
     letter-spacing: 0;

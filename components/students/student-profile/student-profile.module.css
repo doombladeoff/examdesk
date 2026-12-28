@@ -95,7 +95,7 @@
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    line-height: 1.35;
+    --lh: 1.35;
 }
 
 .leaveExam {
@@ -142,7 +142,7 @@
     min-height: 8rem;
     padding: 0.75rem 1rem;
     border-radius: var(--radius-md);
-    line-height: 1.45;
+    --lh: 1.45;
     resize: vertical;
 }
 
@@ -207,7 +207,7 @@
     margin: 0.5rem 0 0;
     font-size: 3.5rem;
     font-weight: 700;
-    line-height: 1;
+    --lh: 1;
     letter-spacing: -0.045em;
     font-variant-numeric: tabular-nums;
 }
@@ -223,7 +223,7 @@
     margin: 0.75rem 0 0;
     font-size: 1.5rem;
     font-weight: 600;
-    line-height: 1.2;
+    --lh: 1.2;
     letter-spacing: -0.014em;
     overflow-wrap: anywhere;
 }
@@ -243,7 +243,7 @@
     padding: 0.75rem 1rem;
     border-radius: var(--radius-md);
     background: var(--warn-soft);
-    line-height: 1.4;
+    --lh: 1.4;
 }
 
 .hintDanger {
@@ -289,7 +289,7 @@
     padding: 0.625rem 0.875rem;
     border-radius: var(--radius-md);
     font-size: var(--text-md);
-    line-height: 1.45;
+    --lh: 1.45;
 }
 
 .panel .notice {

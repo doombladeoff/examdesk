@@ -34,7 +34,7 @@
     font-weight: 600;
 }
 .columnTitle { display: inline-flex; align-items: center; gap: 0.375rem; }
-.columnTitle svg { width: 0.9375rem; height: 0.9375rem; stroke-width: 1.75; }
+.columnTitle svg { width: 1rem; height: 1rem; stroke-width: 1.75; }
 .table td {
     padding: 0.875rem 1.25rem;
     border-top: 1px solid var(--line);
