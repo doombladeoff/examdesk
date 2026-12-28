@@ -43,3 +43,6 @@ next-env.d.ts
 certificates
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# work plans, kept locally
+/docs/plans/
