@@ -369,6 +369,7 @@ export const ru: Messages = {
         examDeleting: "Удаление не завершено",
         examNamePlaceholder: "Например, математика",
         studentNamePlaceholder: "Имя и фамилия",
+        examActions: "Действия с экзаменом",
         editExam: "Редактировать экзамен",
         addStudent: "Добавить студента",
         examEditError: "Не удалось сохранить экзамен. Проверьте данные или откройте форму заново.",

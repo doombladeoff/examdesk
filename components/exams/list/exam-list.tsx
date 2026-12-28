@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { Archive, CircleAlert, ClipboardList, ListChecks, Pencil, Play, Plus, Square } from "lucide-react";
+import { Archive, CircleAlert, ClipboardList, Copy, ListChecks, Pencil, Play, Plus, Square } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { FormError } from "@/components/ui/forms/form-error";
@@ -14,7 +14,8 @@ import { useI18n } from "@/i18n/client";
 import { archiveExam, setExamStatus } from "@/lib/actions/exams";
 import type { Exam } from "@/lib/exams/exams";
 import type { StudentsSummary } from "@/utils/exams/summarize-students";
-import { ConfirmAction } from "@/components/ui/overlay/confirm-action";
+import { ActionMenu } from "@/components/ui/overlay/action-menu";
+import { ConfirmDialog } from "@/components/ui/overlay/confirm-dialog";
 import { pollLeavesNow } from "@/components/tracking/leave-store";
 import { CopyExam } from "./copy-exam";
 import { ExamDetails } from "./exam-details";
@@ -76,6 +77,7 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
     const reasonId = useId();
     const [failed, setFailed] = useState(false);
     const [checking, setChecking] = useState(false);
+    const [dialog, setDialog] = useState<"copy" | "archive" | null>(null);
     const [pending, startTransition] = useTransition();
     const { active, students } = exam;
     // Без студентов запускать нечего, но идущий экзамен завершить можно всегда
@@ -135,25 +137,15 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
                         {t("home.live.title")}
                     </Link>
                 )}
-                <Link
-                    href={`/exam/${exam.id}/edit`}
-                    prefetch={false}
-                    className="btn btn-ghost btn-icon"
-                    aria-label={`${t("home.editExam")}: ${exam.name}`}
-                    title={t("home.editExam")}
-                >
-                    <Pencil size={18} aria-hidden />
-                </Link>
-                <CopyExam exam={exam} disabled={pending} />
-                <ConfirmAction
-                    icon={Archive}
-                    disabled={pending}
-                    label={t("home.archiveExam")}
+                <ActionMenu
+                    label={t("home.examActions")}
                     subject={exam.name}
-                    title={t("home.archiveExamTitle")}
-                    description={t(active ? "home.archiveExamActive" : "home.archiveExamDescription", { name: exam.name })}
-                    error={t("home.archiveExamError")}
-                    action={() => archiveExam(exam.id)}
+                    disabled={pending}
+                    items={[
+                        { icon: Pencil, label: t("home.editExam"), href: `/exam/${exam.id}/edit` },
+                        { icon: Copy, label: t("home.copyExam"), onSelect: () => setDialog("copy") },
+                        { icon: Archive, label: t("home.archiveExam"), onSelect: () => setDialog("archive") },
+                    ]}
                 />
             </div>
 
@@ -168,6 +160,17 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
                 </Typography>
             )}
             <div className={styles.error}><FormError>{failed && !checking && t("home.examError")}</FormError></div>
+            <CopyExam exam={exam} open={dialog === "copy"} onClose={() => setDialog(null)} />
+            <ConfirmDialog
+                open={dialog === "archive"}
+                onClose={() => setDialog(null)}
+                icon={Archive}
+                label={t("home.archiveExam")}
+                title={t("home.archiveExamTitle")}
+                description={t(active ? "home.archiveExamActive" : "home.archiveExamDescription", { name: exam.name })}
+                error={t("home.archiveExamError")}
+                action={() => archiveExam(exam.id)}
+            />
             {checking && (
                 <StartCheck exam={exam} pending={pending} failed={failed} onClose={() => setChecking(false)} onStart={toggle} />
             )}

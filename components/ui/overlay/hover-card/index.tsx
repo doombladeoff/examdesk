@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/actions/button";
+import { useFloatingPanel } from "@/components/ui/overlay/floating-panel";
 import { cn } from "@/utils/styles/cn";
 import styles from "./hover-card.module.css";
 
 const OPEN_DELAY_MS = 120;
 /** За это время курсор успевает перейти с кнопки на карточку. */
 const CLOSE_DELAY_MS = 180;
-const GAP = 8;
-const EDGE = 12;
 
 type Props = {
     /** Содержимое кнопки. */
@@ -26,7 +25,6 @@ type Props = {
 export function HoverCard({ trigger, title, className, children }: Props) {
     const [open, setOpen] = useState(false);
     const id = useId();
-    const root = useRef<HTMLSpanElement>(null);
     const button = useRef<HTMLButtonElement>(null);
     const card = useRef<HTMLDivElement>(null);
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -42,50 +40,10 @@ export function HoverCard({ trigger, title, className, children }: Props) {
 
     useEffect(() => () => clearTimeout(timer.current), []);
 
-    useLayoutEffect(() => {
-        const panel = card.current;
-        if (!panel || !button.current) return;
-        panel.togglePopover(open);
-        if (!open) return;
-
-        const anchor = button.current.getBoundingClientRect();
-        const { offsetWidth: width, offsetHeight: height } = panel;
-        const below = anchor.bottom + GAP;
-        const above = below + height > window.innerHeight - EDGE && anchor.top - GAP - height >= EDGE;
-        const left = Math.max(EDGE, Math.min(anchor.left, document.documentElement.clientWidth - EDGE - width));
-        // Целые пиксели: на дробных текст карточки размывается
-        panel.style.top = `${Math.round(above ? anchor.top - GAP - height : below)}px`;
-        panel.style.left = `${Math.round(left)}px`;
-    }, [open]);
-
-    useEffect(() => {
-        if (!open) return;
-        const close = () => setOpen(false);
-        const onPointerDown = (event: globalThis.PointerEvent) => {
-            if (!root.current?.contains(event.target as Node)) close();
-        };
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") close();
-        };
-        // Карточка стоит на месте, а кнопка уезжает вместе со страницей
-        const onScroll = (event: Event) => {
-            if (!card.current?.contains(event.target as Node)) close();
-        };
-        document.addEventListener("pointerdown", onPointerDown);
-        document.addEventListener("keydown", onKeyDown);
-        window.addEventListener("scroll", onScroll, { capture: true, passive: true });
-        window.addEventListener("resize", close);
-        return () => {
-            document.removeEventListener("pointerdown", onPointerDown);
-            document.removeEventListener("keydown", onKeyDown);
-            window.removeEventListener("scroll", onScroll, { capture: true });
-            window.removeEventListener("resize", close);
-        };
-    }, [open]);
+    useFloatingPanel({ open, onClose: () => setOpen(false), anchor: button, panel: card });
 
     return (
         <span
-            ref={root}
             className={styles.root}
             onPointerEnter={event => onHover(event, true)}
             onPointerLeave={event => onHover(event, false)}

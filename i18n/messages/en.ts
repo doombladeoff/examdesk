@@ -367,6 +367,7 @@ export const en: Messages = {
         examDeleting: "Deletion incomplete",
         examNamePlaceholder: "For example, Mathematics",
         studentNamePlaceholder: "First and last name",
+        examActions: "Exam actions",
         editExam: "Edit exam",
         addStudent: "Add student",
         examEditError: "Could not save the exam. Check the data or reopen the form.",

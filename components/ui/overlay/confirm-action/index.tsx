@@ -1,12 +1,9 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
-import { Dialog, DialogActions } from "@/components/ui/overlay/dialog";
-import { FormError } from "@/components/ui/forms/form-error";
-import { useI18n } from "@/i18n/client";
+import { ConfirmDialog } from "@/components/ui/overlay/confirm-dialog";
 
 type Props = {
     icon: LucideIcon;
@@ -29,23 +26,7 @@ type Props = {
 
 /** Кнопка-значок, которая сначала спрашивает подтверждение в окне. */
 export function ConfirmAction({ icon: Icon, label, subject, title, description, error, danger = false, quiet = false, showLabel = false, disabled, className, action }: Props) {
-    const { t } = useI18n();
-    const router = useRouter();
     const [open, setOpen] = useState(false);
-    const [failed, setFailed] = useState(false);
-    const [pending, startTransition] = useTransition();
-
-    const confirm = () => startTransition(async () => {
-        setFailed(false);
-        try {
-            await action();
-            setOpen(false);
-        }
-        catch {
-            setFailed(true);
-            router.refresh();
-        }
-    });
 
     return (
         <>
@@ -56,33 +37,22 @@ export function ConfirmAction({ icon: Icon, label, subject, title, description, 
                 disabled={disabled}
                 aria-label={showLabel ? undefined : `${label}: ${subject}`}
                 title={showLabel ? undefined : label}
-                onClick={() => {
-                    setFailed(false);
-                    setOpen(true);
-                }}
+                onClick={() => setOpen(true)}
             >
                 <Icon size={showLabel ? 16 : 18} aria-hidden />
                 {showLabel && label}
             </Button>
-            <Dialog
+            <ConfirmDialog
                 open={open}
                 onClose={() => setOpen(false)}
-                pending={pending}
-                tone={danger ? "danger" : undefined}
+                icon={Icon}
+                label={label}
                 title={title}
                 description={description}
-            >
-                <FormError>{failed && error}</FormError>
-                <DialogActions>
-                    <Button variant="tertiary" disabled={pending} data-autofocus onClick={() => setOpen(false)}>
-                        {t("common.cancel")}
-                    </Button>
-                    <Button variant={danger ? "danger" : "primary"} isPending={pending} onClick={confirm}>
-                        {!pending && <Icon size={16} aria-hidden />}
-                        {label}
-                    </Button>
-                </DialogActions>
-            </Dialog>
+                error={error}
+                danger={danger}
+                action={action}
+            />
         </>
     );
 }

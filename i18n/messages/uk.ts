@@ -371,6 +371,7 @@ export const uk = {
         examDeleting: "Видалення не завершено",
         examNamePlaceholder: "Наприклад, математика",
         studentNamePlaceholder: "Ім’я та прізвище",
+        examActions: "Дії з іспитом",
         editExam: "Редагувати іспит",
         addStudent: "Додати студента",
         examEditError: "Не вдалося зберегти іспит. Перевірте дані або відкрийте форму знову.",
