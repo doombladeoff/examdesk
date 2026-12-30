@@ -388,6 +388,8 @@ export const uk = {
         examFileReplace: "Замінити файл",
         addStudentManually: "Додати студентів вручну",
         examCreateError: "Не вдалося створити іспит. Спробуйте ще раз.",
+        currentExams: "Поточні",
+        finishedExams: "Завершені",
         noExams: "Іспитів поки немає.",
         backExams: "До списку іспитів",
         examName: "Назва іспиту",

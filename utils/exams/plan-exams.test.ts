@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { dayInKyiv } from "@/utils/date/calendar";
-import { findProblems, pendingExams, upcomingExams } from "./plan-exams";
+import { currentExams, findProblems, finishedExams, pendingExams, upcomingExams } from "./plan-exams";
 
 const today = "2027-01-12";
 const exam = (id: string, date: string | null, more = {}) =>
@@ -38,6 +38,31 @@ it("does not check exams that are over", () => {
         exam("done", null, { finishedAt: "2027-01-01T08:00:00Z" }),
         exam("early", "2027-01-05", { finishedAt: "2027-01-04T08:00:00Z" }),
     ], today))).toEqual(["new"]);
+});
+
+it("splits exams into pending and finished ones", () => {
+    const all = [
+        exam("new", null),
+        exam("first", "2027-01-05", { finishedAt: "2027-01-05T08:00:00Z" }),
+        exam("restarted", "2027-01-05", { active: true, finishedAt: "2027-01-05T08:00:00Z" }),
+        exam("rescheduled", "2027-01-20", { finishedAt: "2027-01-05T08:00:00Z" }),
+        exam("last", today, { finishedAt: "2027-01-12T08:00:00Z" }),
+    ];
+    expect(ids(pendingExams(all, today))).toEqual(["new", "restarted", "rescheduled"]);
+    expect(ids(finishedExams(all, today))).toEqual(["last", "first"]);
+});
+
+it("puts running exams first and sorts the rest by date", () => {
+    const at = (start: string) => ({ schedule: { date: "2027-01-20", start, end: null } });
+    expect(ids(currentExams([
+        exam("undated", null),
+        exam("untimed", "2027-01-20"),
+        exam("afternoon", null, at("13:10")),
+        exam("morning", null, at("07:45")),
+        exam("overdue", "2027-01-11"),
+        exam("done", today, { finishedAt: "2027-01-12T08:00:00Z" }),
+        exam("running", "2027-02-01", { active: true }),
+    ], today))).toEqual(["running", "overdue", "morning", "afternoon", "untimed", "undated"]);
 });
 
 it("finds what needs attention", () => {

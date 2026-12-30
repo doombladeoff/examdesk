@@ -18,12 +18,29 @@ export function pendingExams<T extends PlannedExam>(exams: readonly T[], today: 
     return exams.filter(exam => exam.active || !isDone(exam, today));
 }
 
+/** Порядок по назначенному времени. В тот же день сначала те, у кого указано время, без даты последние. */
+function bySchedule({ schedule: a }: PlannedExam, { schedule: b }: PlannedExam) {
+    const order = ({ date, start }: ExamSchedule) => `${date ?? "9999"} ${start ?? "99"}`;
+    return order(a).localeCompare(order(b));
+}
+
+/** Непроведённые экзамены для списка: сначала те, что идут, потом по дате. */
+export function currentExams<T extends PlannedExam>(exams: readonly T[], today: string) {
+    return pendingExams(exams, today).sort((a, b) => Number(b.active) - Number(a.active) || bySchedule(a, b));
+}
+
+/** Проведённые экзамены, последние первыми. Вместе с currentExams дают весь список без повторов. */
+export function finishedExams<T extends PlannedExam>(exams: readonly T[], today: string) {
+    return exams
+        .filter(exam => !exam.active && isDone(exam, today))
+        .sort((a, b) => b.finishedAt!.localeCompare(a.finishedAt!));
+}
+
 /** Назначенные на сегодня и позже, ближайшие первыми. В тот же день сначала те, у кого указано время. */
 export function upcomingExams<T extends PlannedExam>(exams: readonly T[], today: string) {
-    const order = ({ schedule: { date, start } }: T) => `${date} ${start ?? "99"}`;
     return pendingExams(exams, today)
         .filter(({ active, schedule: { date } }) => !active && date !== null && date >= today)
-        .sort((a, b) => order(a).localeCompare(order(b)));
+        .sort(bySchedule);
 }
 
 export type ExamProblems = {

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/actions/button";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { FormError } from "@/components/ui/forms/form-error";
 import { PageHeader } from "@/components/ui/layout/page-header";
+import { Section } from "@/components/ui/layout/section";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
@@ -31,12 +32,19 @@ export type ExamListItem = Pick<Exam, "id" | "name" | "active" | "createdAt" | "
     ticketSet: string | null;
 };
 
+type Props = {
+    /** Ждут проведения или идут сейчас. */
+    current: ExamListItem[];
+    finished: ExamListItem[];
+};
+
 /**
  * У ссылок списка выключена предзагрузка: она стоит двух запросов на ссылку, растёт вместе
  * с числом экзаменов, а данные страниц всё равно не загружает.
  */
-export function ExamList({ exams }: { exams: ExamListItem[] }) {
+export function ExamList({ current, finished }: Props) {
     const { t } = useI18n();
+    const empty = !current.length && !finished.length;
     const create = (
         <Link className="btn btn-primary" href="/exam/create" prefetch={false}>
             <Plus size={16} aria-hidden />
@@ -54,24 +62,32 @@ export function ExamList({ exams }: { exams: ExamListItem[] }) {
                             <Archive size={16} aria-hidden />
                             {t("home.archive")}
                         </Link>
-                        {exams.length > 0 && create}
+                        {!empty && create}
                     </div>
                 )}
             />
-            {exams.length
-                ? <ul className={styles.list}>{exams.map(exam => <ExamRow key={exam.id} exam={exam} />)}</ul>
-                : (
-                        <div className="card">
-                            <EmptyState icon={ClipboardList} title={t("home.noExams")} action={create}>
-                                {t("home.noExamsHint")}
-                            </EmptyState>
-                        </div>
-                    )}
+            {empty && (
+                <div className="card">
+                    <EmptyState icon={ClipboardList} title={t("home.noExams")} action={create}>
+                        {t("home.noExamsHint")}
+                    </EmptyState>
+                </div>
+            )}
+            {current.length > 0 && (
+                <Section id="current-exams" title={t("home.currentExams")}>
+                    <ul className={styles.list}>{current.map(exam => <ExamRow key={exam.id} exam={exam} />)}</ul>
+                </Section>
+            )}
+            {finished.length > 0 && (
+                <Section id="finished-exams" title={t("home.finishedExams")}>
+                    <ul className={styles.list}>{finished.map(exam => <ExamRow key={exam.id} exam={exam} finished />)}</ul>
+                </Section>
+            )}
         </>
     );
 }
 
-function ExamRow({ exam }: { exam: ExamListItem }) {
+function ExamRow({ exam, finished = false }: { exam: ExamListItem; finished?: boolean }) {
     const { t } = useI18n();
     const router = useRouter();
     const reasonId = useId();
@@ -103,9 +119,9 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
             <span className={styles.mark} data-active={active} aria-hidden><ClipboardList /></span>
             <div className={styles.summary}>
                 <div className={styles.info}>
-                    <Typography type="h5" as="h2" className={styles.name}>{exam.name}</Typography>
+                    <Typography type="h5" as="h3" className={styles.name}>{exam.name}</Typography>
                     <StatusPill tone={active ? "ok" : "neutral"}>
-                        {t(active ? "home.examActive" : exam.finishedAt ? "home.examFinished" : "home.examInactive")}
+                        {t(active ? "home.examActive" : finished ? "home.examFinished" : "home.examInactive")}
                     </StatusPill>
                 </div>
                 <ExamDetails exam={exam} />
@@ -113,7 +129,8 @@ function ExamRow({ exam }: { exam: ExamListItem }) {
 
             <div className={styles.actions}>
                 <Button
-                    variant={active ? "danger" : "primary"}
+                    // Проведённый экзамен запускают редко: кнопка не спорит с теми, что ждут запуска
+                    variant={active ? "danger" : finished ? "secondary" : "primary"}
                     className={styles.toggle}
                     isPending={pending && !checking}
                     disabled={empty}

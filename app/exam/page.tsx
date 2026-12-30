@@ -8,6 +8,8 @@ import { getStudentsSummary, listExams } from "@/lib/exams/exams";
 import { getSession } from "@/lib/auth/session";
 import { getDriveFileId, parseTicketLink } from "@/lib/tickets/ticket-link";
 import { listTicketSets } from "@/lib/tickets/ticket-sets";
+import { dayInKyiv } from "@/utils/date/calendar";
+import { currentExams, finishedExams } from "@/utils/exams/plan-exams";
 
 export async function generateMetadata(): Promise<Metadata> {
     const { t } = await getTranslator();
@@ -35,10 +37,12 @@ export default async function ExamPage() {
         students: await getStudentsSummary(exam),
     })));
 
+    const today = dayInKyiv(new Date());
+
     return (
         <Messages ns={["home"]}>
             <PageStack>
-                <ExamList exams={exams} />
+                <ExamList current={currentExams(exams, today)} finished={finishedExams(exams, today)} />
             </PageStack>
         </Messages>
     );

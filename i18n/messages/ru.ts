@@ -386,6 +386,8 @@ export const ru: Messages = {
         examFileReplace: "Заменить файл",
         addStudentManually: "Добавить студентов вручную",
         examCreateError: "Не удалось создать экзамен. Попробуйте ещё раз.",
+        currentExams: "Текущие",
+        finishedExams: "Завершённые",
         noExams: "Экзаменов пока нет.",
         backExams: "К списку экзаменов",
         examName: "Название экзамена",

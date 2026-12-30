@@ -384,6 +384,8 @@ export const en: Messages = {
         examFileReplace: "Replace file",
         addStudentManually: "Add students by hand",
         examCreateError: "Could not create the exam. Please try again.",
+        currentExams: "Current",
+        finishedExams: "Finished",
         noExams: "No exams yet.",
         backExams: "Back to exams",
         examName: "Exam name",
