@@ -11,7 +11,7 @@ import { applyColors, carryColors, isCellColor, isCellKey } from "@/utils/grades
 import { applyWidths, carryWidths, isColumnWidth, isWidthPlace } from "@/utils/grades/column-widths";
 import { isFormula } from "@/utils/grades/formula";
 import { MAX_COLUMN_NAME, MAX_FORMULA, MAX_TABLE_COLUMNS, MAX_TABLE_ROWS, MAX_TABLE_TEXT, initialWeights } from "@/utils/grades/grade-table";
-import { ROSTER_VERSION, addColumn, carryColumns, carryNames, carryOrder, defaultOrder, isFreeName, isOrder, isOwnColumn, removeColumn, renameColumn } from "@/utils/grades/table-columns";
+import { ROSTER_VERSION, addColumn, carryColumns, carryNames, carryOrder, defaultOrder, isFreeName, isOrder, isTableColumn, removeColumn, renameColumn } from "@/utils/grades/table-columns";
 import { MAX_EMAIL, isExamId, normalizeEmail } from "@/utils/validation/exam-validation";
 
 /** Документ Firestore не больше 1 МБ: оставляем запас на служебные поля. */
@@ -148,10 +148,10 @@ export async function renameTableColumn(runId: string, version: string, place: C
     });
 }
 
-/** Удаляет свой столбец вместе со значениями. Столбцы файла не удаляются. */
+/** Удаляет столбец вместе со значениями. Столбец из файла вернётся, если загрузить файл снова. */
 export async function deleteTableColumn(runId: string, version: string, column: number) {
     return updateTable(runId, version, (table) => {
-        if (!isOwnColumn(table, column)) throw new Error("Invalid column");
+        if (!isTableColumn(table, column)) throw new Error("Invalid column");
         return { ...removeColumn(table, column), version: randomUUID() };
     });
 }

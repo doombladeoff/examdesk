@@ -3,11 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { Archive, CircleAlert, ClipboardList, Copy, GraduationCap, ListChecks, Pencil, Play, Plus, Square } from "lucide-react";
+import { Archive, CircleAlert, ClipboardList, Copy, GraduationCap, ListChecks, Pencil, Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
-import { EmptyState } from "@/components/ui/feedback/empty-state";
-import { PageHeader } from "@/components/ui/layout/page-header";
-import { Section } from "@/components/ui/layout/section";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
@@ -34,62 +31,15 @@ export type ExamListItem = Pick<Exam, "id" | "name" | "active" | "createdAt" | "
     graded: { runId: string; count: number } | null;
 };
 
-type Props = {
-    /** Ждут проведения или идут сейчас. */
-    current: ExamListItem[];
-    finished: ExamListItem[];
-};
-
 /**
- * У ссылок списка выключена предзагрузка: она стоит двух запросов на ссылку, растёт вместе
- * с числом экзаменов, а данные страниц всё равно не загружает.
+ * Экзамены одной вкладки. У ссылок списка выключена предзагрузка: она стоит двух запросов на ссылку,
+ * растёт вместе с числом экзаменов, а данные страниц всё равно не загружает.
  */
-export function ExamList({ current, finished }: Props) {
-    const { t } = useI18n();
-    const empty = !current.length && !finished.length;
-    const create = (
-        <Link className="btn btn-primary" href="/exam/create" prefetch={false}>
-            <Plus size={16} aria-hidden />
-            {t("home.createExam")}
-        </Link>
-    );
-
-    return (
-        <>
-            <PageHeader
-                title={t("home.exams")}
-                action={(
-                    <div className={styles.headActions}>
-                        <Link className="btn btn-secondary" href="/exam/archive" prefetch={false}>
-                            <Archive size={16} aria-hidden />
-                            {t("home.archive")}
-                        </Link>
-                        {!empty && create}
-                    </div>
-                )}
-            />
-            {empty && (
-                <div className="card">
-                    <EmptyState icon={ClipboardList} title={t("home.noExams")} action={create}>
-                        {t("home.noExamsHint")}
-                    </EmptyState>
-                </div>
-            )}
-            {current.length > 0 && (
-                <Section id="current-exams" title={t("home.currentExams")}>
-                    <ul className={styles.list}>{current.map(exam => <ExamRow key={exam.id} exam={exam} />)}</ul>
-                </Section>
-            )}
-            {finished.length > 0 && (
-                <Section id="finished-exams" title={t("home.finishedExams")}>
-                    <ul className={styles.list}>{finished.map(exam => <ExamRow key={exam.id} exam={exam} finished />)}</ul>
-                </Section>
-            )}
-        </>
-    );
+export function ExamList({ exams, finished = false }: { exams: ExamListItem[]; finished?: boolean }) {
+    return <ul className={styles.list}>{exams.map(exam => <ExamRow key={exam.id} exam={exam} finished={finished} />)}</ul>;
 }
 
-function ExamRow({ exam, finished = false }: { exam: ExamListItem; finished?: boolean }) {
+function ExamRow({ exam, finished }: { exam: ExamListItem; finished: boolean }) {
     const { t } = useI18n();
     const router = useRouter();
     const reasonId = useId();
@@ -157,7 +107,7 @@ function ExamRow({ exam, finished = false }: { exam: ExamListItem; finished?: bo
                 )}
                 {exam.graded && (
                     <Link
-                        href={`/exam/runs/${exam.graded.runId}`}
+                        href={`/exam/runs/${exam.graded.runId}?from=exams`}
                         prefetch={false}
                         className={cn("btn btn-secondary", styles.live)}
                     >

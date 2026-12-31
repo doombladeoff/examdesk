@@ -1,36 +1,33 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
-/** Изменения идут подряд: сохраняется то, что накопилось к паузе. */
-const SAVE_DELAY = 600;
+import { useEffect, useState } from "react";
+import { createSaveQueue, type SaveState } from "@/utils/saving/save-queue";
+import { setUnsaved } from "@/utils/saving/unsaved";
 
 /**
- * Откладывает сохранение до паузы. schedule добавляет изменение к ещё не отправленному,
- * flush отправляет всё сразу и ждёт ответа. Уход со страницы паузы не ждёт.
+ * Откладывает сохранение до паузы и повторяет его, если не вышло. Пока есть несохранённое, вкладка
+ * не закроется без вопроса. save и merge берутся из первого вывода: у другой таблицы свой хук.
  */
-export function useDelayedSave<T>(save: (value: T) => Promise<void>) {
-    const pending = useRef<T | null>(null);
-    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-    /** Последняя отправка: следующая ждёт её, чтобы изменения не поменялись местами. */
-    const sending = useRef<Promise<void>>(Promise.resolve());
-    const flush = () => {
-        clearTimeout(timer.current);
-        const value = pending.current;
-        pending.current = null;
-        if (value !== null) sending.current = sending.current.then(() => save(value));
-        return sending.current;
-    };
-    const latest = useRef(flush);
-    useEffect(() => {
-        latest.current = flush;
+export function useDelayedSave<T>(save: (value: T) => Promise<void>, merge: (older: T, newer: T) => T) {
+    const [state, setState] = useState<SaveState>("idle");
+    const [queue] = useState(() => {
+        const key = {};
+        return createSaveQueue({ save, merge, onState: setState, onUnsaved: unsaved => setUnsaved(key, unsaved) });
     });
-    useEffect(() => () => void latest.current(), []);
 
-    const schedule = (merge: (value: T | null) => T) => {
-        pending.current = merge(pending.current);
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => void latest.current(), SAVE_DELAY);
-    };
-    return { schedule, flush };
+    useEffect(() => {
+        queue.setOpen(true);
+        const send = () => void queue.flush();
+        // Телефон может закрыть скрытую вкладку без предупреждения
+        const onVisibility = () => document.visibilityState === "hidden" && send();
+        window.addEventListener("online", send);
+        document.addEventListener("visibilitychange", onVisibility);
+        return () => {
+            window.removeEventListener("online", send);
+            document.removeEventListener("visibilitychange", onVisibility);
+            queue.setOpen(false);
+        };
+    }, [queue]);
+
+    return { state, add: queue.add, flush: queue.flush };
 }

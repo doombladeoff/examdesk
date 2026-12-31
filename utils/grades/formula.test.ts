@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { ColumnPlace, TableCell } from "@/types/grade-table";
-import { closeBrackets, evaluateTable, keepRanges, moveRefs, referencedCells, shiftRows, toShown, toStored } from "./formula";
+import { closeBrackets, evaluateTable, keepRanges, moveRefs, referencedCells, shiftRows, splitRefs, toShown, toStored } from "./formula";
 
 const order: ColumnPlace[] = [0, 1, 2, "exam", "total"];
 const row = (cells: TableCell[]) => ({ name: "Анна", email: null, cells });
@@ -100,4 +100,18 @@ it("counts the exam from the file until there is a grade", () => {
     const rows = [{ ...row([]), exam: 24 }, { ...row([]), exam: "28,5" }, { ...row([]), exam: "-" }];
     const get = evaluateTable({ rows, order: ["exam", "total"], weights: { columns: [], exam: 1 } }, index => index ? null : 90);
     expect(rows.map((_, index) => get(index, "total").value)).toEqual([90, 28.5, 0]);
+});
+
+it("finds the references to color in a typed formula", () => {
+    expect(splitRefs("=B1+sum(а2:$C$3;Z9)*0,6", 3)).toEqual([
+        { text: "=", column: null },
+        { text: "B1", column: 1 },
+        { text: "+sum(", column: null },
+        { text: "а2", column: 0 },
+        { text: ":", column: null },
+        { text: "$C$3", column: 2 },
+        { text: ";Z9)*0,6", column: null },
+    ]);
+    expect(splitRefs("=A0+ROUND(1)", 3)).toEqual([{ text: "=A0+ROUND(1)", column: null }]);
+    expect(splitRefs("=A1", 1).map(part => part.text).join("")).toBe("=A1");
 });

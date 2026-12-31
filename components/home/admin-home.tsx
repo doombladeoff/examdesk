@@ -17,7 +17,7 @@ import { RunningExams } from "./overview/running-exams";
 import { UpcomingExams } from "./overview/upcoming-exams";
 import styles from "./admin-home.module.css";
 
-/** Главная администратора: что идёт прямо сейчас, переход в разделы и прошедшие экзамены. */
+/** Главная администратора: что идёт прямо сейчас, на телефоне переход в разделы, и прошедшие экзамены. */
 export async function AdminHome({ page }: { page: number }) {
     const [{ t }, exams, history] = await Promise.all([getTranslator(), listExams(), listExamRuns(page)]);
     const today = dayInKyiv(new Date());
@@ -51,20 +51,22 @@ export async function AdminHome({ page }: { page: number }) {
             {attention.length > 0 && <AttentionList exams={attention} />}
             <UpcomingExams exams={upcoming} today={today} />
 
-            <Section id="actions-title" title={t("home.quickActions")}>
-                <nav className={styles.sections} aria-labelledby="actions-title">
-                    {sections.map(({ href, icon: Icon, title, hint }) => (
-                        <Link key={href} href={href} className={styles.section}>
-                            <Icon className={styles.icon} strokeWidth={1.75} aria-hidden />
-                            <span className={styles.text}>
-                                <strong>{title}</strong>
-                                <span>{hint}</span>
-                            </span>
-                            <ChevronRight className={styles.arrow} size={18} aria-hidden />
-                        </Link>
-                    ))}
-                </nav>
-            </Section>
+            <div className={styles.phoneOnly}>
+                <Section id="actions-title" title={t("home.quickActions")}>
+                    <nav className={styles.sections} aria-labelledby="actions-title">
+                        {sections.map(({ href, icon: Icon, title, hint }) => (
+                            <Link key={href} href={href} className={styles.section}>
+                                <Icon className={styles.icon} strokeWidth={1.75} aria-hidden />
+                                <span className={styles.text}>
+                                    <strong>{title}</strong>
+                                    <span>{hint}</span>
+                                </span>
+                                <ChevronRight className={styles.arrow} size={18} aria-hidden />
+                            </Link>
+                        ))}
+                    </nav>
+                </Section>
+            </div>
 
             <Messages ns={["home"]}>
                 <ExamHistory {...history} pageSize={RUNS_PAGE_SIZE} />

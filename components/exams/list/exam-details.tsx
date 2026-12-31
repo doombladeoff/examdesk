@@ -111,11 +111,12 @@ function Tickets({ exam }: { exam: ExamListItem }) {
     );
 }
 
-function History({ exam: { active, createdAt, startedAt, finishedAt } }: { exam: ExamListItem }) {
+function History({ exam: { active, createdAt, startedAt, finishedAt, schedule } }: { exam: ExamListItem }) {
     const { t, locale } = useI18n();
     const running = active && startedAt;
     const latest = finishedAt || createdAt;
-    if (!running && !latest) return null;
+    // У назначенного экзамена важна дата проведения, она стоит рядом
+    if (!running && (!latest || (!finishedAt && schedule.date))) return null;
     // После повторного запуска в базе остаётся время прошлого завершения
     const finished = !active && finishedAt;
     const duration = finished && startedAt ? Date.parse(finished) - Date.parse(startedAt) : 0;

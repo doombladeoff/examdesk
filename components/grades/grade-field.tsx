@@ -3,6 +3,7 @@
 import { useId, useState, type KeyboardEvent } from "react";
 import { Check, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
+import { useUnsaved } from "@/components/ui/forms/use-unsaved";
 import { useI18n } from "@/i18n/client";
 import type { Grade } from "@/types/grade";
 import { cn } from "@/utils/styles/cn";
@@ -44,7 +45,9 @@ export function GradeField({ name, grade, placeholder = "—", status, disabled,
     const [invalid, setInvalid] = useState(false);
     const value = grade?.value ?? null;
     const saving = status?.kind === "saving";
+    const saved = status?.kind === "saved" && draft === null;
     const published = grade?.published === true;
+    useUnsaved(draft !== null);
 
     async function commit() {
         if (draft === null || saving) return;
@@ -107,6 +110,7 @@ export function GradeField({ name, grade, placeholder = "—", status, disabled,
                     isIconOnly
                     className={styles.visibility}
                     data-published={published || undefined}
+                    data-covered={saving || saved || undefined}
                     aria-label={visibility}
                     title={t(published ? "home.grades.hide" : "home.grades.show")}
                     disabled={value === null || saving || draft !== null}
@@ -117,7 +121,7 @@ export function GradeField({ name, grade, placeholder = "—", status, disabled,
             )}
             <span className={styles.status} role="status">
                 {saving && <span className="btn-spinner" aria-hidden />}
-                {status?.kind === "saved" && draft === null && <Check size={16} aria-label={t("home.grades.saved")} />}
+                {saved && <Check size={onShow ? 18 : 16} aria-label={t("home.grades.saved")} />}
             </span>
             {message && <span id={`${id}-message`} className={styles.message} data-muted={disabled || undefined} role={disabled ? undefined : "alert"}>{message}</span>}
         </div>

@@ -23,6 +23,15 @@
     gap: 0.25rem;
 }
 
+/* В меню цвета стоят в одну строку под действиями */
+.swatches[data-menu] {
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-top: 0.25rem;
+    padding: 0.375rem 0.25rem 0;
+    border-top: 1px solid var(--line);
+}
+
 /* Зона нажатия больше самого кружка */
 .swatch {
     display: grid;
@@ -45,6 +54,23 @@
     border-radius: 50%;
     corner-shape: round;
     background: var(--cell);
+}
+
+@media (pointer: fine) {
+    [data-menu] > .swatch {
+        width: 2.125rem;
+        height: 2.125rem;
+    }
+
+    [data-menu] > .swatch:not([data-color="none"])::before {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+}
+
+.swatch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
 }
 
 .swatch[aria-pressed="true"] {

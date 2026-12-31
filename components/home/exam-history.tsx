@@ -14,7 +14,7 @@ import { Section } from "@/components/ui/layout/section";
 import { ConfirmAction } from "@/components/ui/overlay/confirm-action";
 import { Typography } from "@/components/ui/typography";
 import { useI18n } from "@/i18n/client";
-import { clearExamRuns, deleteExamRuns } from "@/lib/actions/exam-runs";
+import { clearExamRuns, deleteExamRun, deleteExamRuns } from "@/lib/actions/exam-runs";
 import type { ExamRun } from "@/types/exam-run";
 import { MAX_RUNS_DELETE } from "@/utils/validation/exam-validation";
 import { formatDuration } from "@/utils/date/date";
@@ -33,6 +33,8 @@ export function ExamHistory({ runs, page, pages, pageSize }: Props) {
     const router = useRouter();
     const [loading, startLoading] = useTransition();
     const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+    /** Сколько записей с оценками осталось после удаления сразу нескольких. */
+    const [kept, setKept] = useState(0);
     // Выбор общий для всех страниц: здесь только его часть на открытой
     const chosenHere = runs.filter(run => selected.has(run.id)).length;
     const chosenElsewhere = selected.size - chosenHere;
@@ -47,11 +49,13 @@ export function ExamHistory({ runs, page, pages, pageSize }: Props) {
     });
     const clear = () => setSelected(new Set());
     const remove = async (ids: string[]) => {
+        let left = 0;
         for (let i = 0; i < ids.length; i += MAX_RUNS_DELETE) {
             const part = ids.slice(i, i + MAX_RUNS_DELETE);
-            await deleteExamRuns(part);
+            left += await deleteExamRuns(part);
             toggle(part, false);
         }
+        setKept(left);
     };
     const openPage = (next: number) => {
         startLoading(() => router.push(next === 1 ? "/" : `/?page=${next}`, { scroll: false }));
@@ -72,12 +76,13 @@ export function ExamHistory({ runs, page, pages, pageSize }: Props) {
                     description={t("home.history.clearText")}
                     error={t("home.history.deleteError")}
                     action={async () => {
-                        await clearExamRuns();
+                        setKept(await clearExamRuns());
                         clear();
                     }}
                 />
             )}
         >
+            <Typography type="body" color="muted" role="status" className={styles.kept}>{kept > 0 && t("home.history.kept", { n: kept })}</Typography>
             {/* Неполная последняя страница занимает столько же места, сколько полная */}
             <div className={styles.panel} style={{ "--rows": pages > 1 ? pageSize : 0 } as CSSProperties} aria-busy={loading}>
                 {runs.length
@@ -107,7 +112,11 @@ export function ExamHistory({ runs, page, pages, pageSize }: Props) {
                                             run={run}
                                             selected={selected.has(run.id)}
                                             onToggle={checked => toggle([run.id], checked)}
-                                            onRemove={() => remove([run.id])}
+                                            onRemove={async () => {
+                                                await deleteExamRun(run.id);
+                                                toggle([run.id], false);
+                                                setKept(0);
+                                            }}
                                         />
                                     ))}
                                 </tbody>

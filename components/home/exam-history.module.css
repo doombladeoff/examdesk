@@ -286,3 +286,7 @@ td.duration {
         --row: 11.75rem;
     }
 }
+
+.kept:empty {
+    display: none;
+}

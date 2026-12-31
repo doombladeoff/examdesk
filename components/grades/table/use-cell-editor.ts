@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
 import type { ColumnPlace } from "@/types/grade-table";
-import { cellName, cellsBetween, closeBrackets, isFormula, toStored, type CellRef, type FunctionName } from "@/utils/grades/formula";
+import { cellName, cellsBetween, closeBrackets, isFormula, splitRefs, toStored, type CellRef, type FunctionName } from "@/utils/grades/formula";
 import { findHint, placeForCell } from "@/utils/grades/formula-hints";
 
 export type CellColumn = number | "name" | "total";
@@ -177,11 +177,15 @@ export function useCellEditor({ order, source, onWrite }: Options) {
         return true;
     };
     const onMouseDown = (event: MouseEvent<HTMLElement>) => {
+        // Правая кнопка открывает меню: выделение и ввод остаются до его команды
+        if (event.button === 2) event.preventDefault();
         if (event.button !== 0) return;
         const cell = cellAt(event);
         anchor.current = null;
         const adding = event.ctrlKey || event.metaKey;
-        if (insertAt(cell, adding)) return event.preventDefault();
+        // Формулу только открыли и не правили: с Ctrl выбирают ячейки, в которых её повторить
+        const untouched = typing && selected !== null && draft === source(selected.row, selected.column);
+        if (!(adding && untouched) && insertAt(cell, adding)) return event.preventDefault();
         if (adding && cell && !(typing && isSelected(cell))) {
             event.preventDefault();
             return toggle(cell);
@@ -213,6 +217,9 @@ export function useCellEditor({ order, source, onWrite }: Options) {
     };
     const onSelect = (event: { currentTarget: HTMLInputElement }) => setPosition(event.currentTarget.selectionStart ?? 0);
 
+    const barText = selected ? draft ?? source(selected.row, selected.column) : "";
+    const partsOf = (text: string) => selected?.column !== "name" && isFormula(text) ? splitRefs(text, order.length) : null;
+
     return {
         selected,
         draft,
@@ -223,12 +230,16 @@ export function useCellEditor({ order, source, onWrite }: Options) {
         pickFunction,
         /** Выделенные ячейки. null: выделения нет. */
         marked: marks && marked,
+        /** Выделяет ячейки вместо прежних. */
+        mark: (cells: CellRef[]) => mark({ kept: cells, range: null }),
         /** Свойства поля ячейки. text: как она выглядит без ввода. */
         cell: (row: number, column: CellColumn, text: string) => {
             const editing = draft !== null && selected?.row === row && selected.column === column;
             return {
-                /** Прежний текст держит ширину столбца: пока печатают, таблица не двигается. */
+                /** Прежний текст держит ширину столбца: он не сжимается, пока печатают. */
                 before: editing ? selected.before : text,
+                /** Вводимая формула по частям. null: в ячейке не формула. */
+                parts: editing ? partsOf(draft) : null,
                 input: {
                     "data-row": row,
                     "data-column": column,
@@ -247,11 +258,12 @@ export function useCellEditor({ order, source, onWrite }: Options) {
                 },
             };
         },
+        barParts: partsOf(barText),
         /** Свойства поля в строке над таблицей. */
         bar: {
             "data-formula-bar": "",
             "disabled": !selected,
-            "value": selected ? draft ?? source(selected.row, selected.column) : "",
+            "value": barText,
             "onFocus": () => selected && draft === null && setDraft(source(selected.row, selected.column)),
             "onChange": (event: { target: HTMLInputElement }) => change(event.target),
             onBlur,

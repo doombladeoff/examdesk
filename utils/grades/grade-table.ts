@@ -1,7 +1,7 @@
 import type { CellColor, ColumnPlace, GradeTable, TableCell, TableRow, TableSheet, TableWeights } from "@/types/grade-table";
 import { cellKey } from "./cell-colors";
 import { fromFileFormula } from "./file-formula";
-import { evaluateTable } from "./formula";
+import { evaluateTable, isFormula } from "./formula";
 import { columnLetters } from "./sheet-colors";
 
 export const MAX_TABLE_ROWS = 1000;
@@ -24,7 +24,7 @@ const TOTAL = /^(сума|сумма|разом|всього|итого|total|su
 /** Столбцы файла, которые на сайте уже есть. */
 const EXAM_COLUMN = /^(оцінка за |оценка за )?(екз|екзамен|іспит|экз|экзамен|exam)\.?$/i;
 const TOTAL_COLUMN = /^(разом|всього|усього|итого|всего|total)\.?:?$/i;
-const WEIGHTED_TOTAL = /^(разом|всього|усього|итого|всего|total)?\s*[*×xх]\s*0[.,]/i;
+const WEIGHTED_TOTAL = /^(сума|сумма|sum|разом|всього|усього|итого|всего|total)?\s*[*×xх]\s*0[.,]/i;
 export const siteColumn = (name: string) => EXAM_COLUMN.test(name) ? "exam" : TOTAL_COLUMN.test(name) ? "total" : null;
 /** Строки с пределами оценок стоят среди студентов. */
 const LIMITS = /^(максимум|мінімум|минимум|макс|мін|мин|max|min)/i;
@@ -73,28 +73,45 @@ export function readTableSheet(sheet: string, source: readonly (readonly unknown
     const own = used.filter(index => index !== exam && index !== total);
     const site = ([["exam", exam], ["total", total]] as const).filter(([, index]) => index >= 0);
 
-    /** Общий балл с формулой из файла пересчитывается сам. Формула, которая даёт другое число, не переносится: остаётся значение. */
-    function withTotalFormulas() {
+    /** Ячейки с формулами из файла пересчитываются сами. Формула, которая даёт другое число, не переносится: остаётся значение. */
+    function withFormulas() {
         const { start: offset, at } = formulas!;
         const places = new Map<number, ColumnPlace>([...own.map((index, column) => [index, column] as const), ...site.map(([place, index]) => [index, place] as const)]);
         const lines = new Map(people.map(({ line }, row) => [line, row]));
-        const found = rows.map((row, index) => {
-            const text = at(people[index].line, total);
+        const take = (row: number, index: number, value: TableCell): TableCell => {
+            const text = cellNumber(value) === null ? undefined : at(people[row].line, index);
             const formula = text && fromFileFormula(text, (r, c) => {
                 const [line, column] = [r - offset.r, c - offset.c];
                 const [place, student] = [places.get(column), lines.get(line)];
                 if (place !== undefined && student !== undefined) return { place, row: student };
                 return line >= 0 && column >= 0 && toCell(source[line]?.[column]) === null ? "empty" : null;
             });
-            return formula && row.total !== undefined && formula.length <= MAX_TABLE_TEXT ? { ...row, total: formula } : row;
-        });
-        const result = evaluateTable({ rows: found, weights: { columns: [], exam: null }, order: [...own.keys(), "exam", "total"] }, () => null);
-        return found.map((row, index) => {
-            const before = rows[index];
-            if (row === before) return row;
-            const [now, was] = [cellNumber(result(index, "total").value), cellNumber(before.total ?? null)];
-            return now !== null && was !== null && Math.abs(now - was) < 0.0001 ? row : before;
-        });
+            return formula && formula.length <= MAX_TABLE_TEXT ? formula : value;
+        };
+        const order: ColumnPlace[] = [...own.keys(), "exam", "total"];
+        let found = rows.map((row, index): TableRow => ({
+            ...row,
+            cells: row.cells.map((cell, column) => take(index, own[column], cell)),
+            ...row.total !== undefined && { total: take(index, total, row.total) },
+        }));
+        // Вернувшееся значение меняет и те формулы, которые на него ссылаются: проверка идёт, пока все не сойдутся
+        for (let changed = true; changed;) {
+            changed = false;
+            const result = evaluateTable({ rows: found, weights: { columns: [], exam: null }, order }, () => null);
+            const check = (row: number, place: number | "total", now: TableCell, before: TableCell) => {
+                if (now === before) return now;
+                const value = cellNumber(result(row, place).value);
+                if (value !== null && Math.abs(value - cellNumber(before)!) < 0.0001) return now;
+                changed = true;
+                return before;
+            };
+            found = found.map((row, index) => ({
+                ...row,
+                cells: row.cells.map((cell, column) => check(index, column, cell, rows[index].cells[column])),
+                ...row.total !== undefined && { total: check(index, "total", row.total, rows[index].total!) },
+            }));
+        }
+        return found;
     }
     const rows = people.map(({ name, cells }): TableRow => ({
         name,
@@ -106,7 +123,7 @@ export function readTableSheet(sheet: string, source: readonly (readonly unknown
     return {
         sheet: sheet.slice(0, MAX_TABLE_TEXT),
         columns: own.map(index => (header[index] || columnLetters(index)).slice(0, MAX_TABLE_TEXT)),
-        rows: formulas && total >= 0 ? withTotalFormulas() : rows,
+        rows: formulas ? withFormulas() : rows,
         colors: Object.fromEntries(people.flatMap(({ line }, row) => [
             [cellKey(row, "name"), fillAt(line, names[0])] as const,
             ...own.map((index, column) => [cellKey(row, column), fillAt(line, index)] as const),
@@ -143,7 +160,7 @@ export function cellNumber(cell: TableCell) {
 
 /** Столбцы, в которых есть что считать. */
 export const numericColumns = ({ columns, rows }: Pick<TableSheet, "columns" | "rows">) =>
-    columns.map((_, index) => rows.some(({ cells }) => cellNumber(cells[index]) !== null));
+    columns.map((_, index) => rows.some(({ cells }) => isFormula(cells[index]) || cellNumber(cells[index]) !== null));
 
 /** Начальные коэффициенты. Файл загрузили заново: у столбцов с прежними названиями они остаются. */
 export function initialWeights(table: Pick<TableSheet, "columns" | "rows">, previous?: { columns: string[]; weights: TableWeights } | null): TableWeights {
@@ -158,6 +175,9 @@ export function initialWeights(table: Pick<TableSheet, "columns" | "rows">, prev
         };
     }
     const numeric = numericColumns(table);
+    // Сумма уже умножена в файле: в таких журналах общий балл равен этому столбцу плюс экзамен
+    const weighted = table.columns.findIndex((name, index) => numeric[index] && WEIGHTED_TOTAL.test(name));
+    if (weighted >= 0) return { columns: table.columns.map((_, index) => index === weighted ? 1 : null), exam: 1 };
     const total = table.columns.findIndex((name, index) => numeric[index] && TOTAL.test(name));
     return { columns: table.columns.map((_, index) => index === total ? SEMESTER_WEIGHT : null), exam: EXAM_WEIGHT };
 }

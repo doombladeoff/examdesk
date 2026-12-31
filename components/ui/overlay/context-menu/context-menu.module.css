@@ -1,0 +1,49 @@
+.point {
+    position: fixed;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.danger,
+.danger svg {
+    color: var(--danger);
+}
+
+/* Меню раскрывается от курсора. Размер не меняется: при масштабе буквы дрожали бы */
+.menu:popover-open {
+    --hidden: inset(0 45% 70% 0 round var(--radius-lg));
+
+    animation: reveal 0.18s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.menu[data-side="below-left"]:popover-open {
+    --hidden: inset(0 0 70% 45% round var(--radius-lg));
+}
+
+.menu[data-side="above-right"]:popover-open {
+    --hidden: inset(70% 45% 0 0 round var(--radius-lg));
+}
+
+.menu[data-side="above-left"]:popover-open {
+    --hidden: inset(70% 0 0 45% round var(--radius-lg));
+}
+
+@keyframes reveal {
+    from {
+        clip-path: var(--hidden);
+        opacity: 0;
+    }
+
+    /* За край: тень видна целиком */
+    to {
+        clip-path: inset(-4rem round var(--radius-lg));
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu:popover-open {
+        --hidden: inset(-4rem round var(--radius-lg));
+    }
+}

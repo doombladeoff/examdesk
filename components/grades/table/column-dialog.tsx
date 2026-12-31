@@ -17,18 +17,22 @@ type Props = {
     current: string | null;
     onClose: () => void;
     onSave: (name: string) => Promise<void>;
-    /** null: столбец не удаляется, он из файла или добавлен сайтом. */
+    /** null: столбец не удаляется, его добавляет сайт. */
     onDelete: (() => Promise<void>) | null;
+    /** Сколько формул перестанут считаться без этого столбца. */
+    broken: number;
+    /** Окно открыли, чтобы удалить: название не показывается. */
+    deleting?: boolean;
 };
 
-/** Окно столбца: название, а у созданного на сайте ещё и удаление. */
-export function ColumnDialog({ taken, current, onClose, onSave, onDelete }: Props) {
+/** Окно столбца: название и удаление. */
+export function ColumnDialog({ taken, current, onClose, onSave, onDelete, broken, deleting = false }: Props) {
     const { t } = useI18n();
     const id = useId();
     const [name, setName] = useState(current ?? "");
     const [error, setError] = useState<"columnName" | "column" | null>(null);
     /** Удаление сотрёт все значения: первое нажатие только спрашивает. */
-    const [asking, setAsking] = useState(false);
+    const [asking, setAsking] = useState(deleting);
     const [pending, startTransition] = useTransition();
 
     const run = (action: () => Promise<void>) => startTransition(async () => {
@@ -53,14 +57,14 @@ export function ColumnDialog({ taken, current, onClose, onSave, onDelete }: Prop
             pending={pending}
             tone={asking ? "danger" : undefined}
             title={t(asking ? "home.table.deleteColumn" : current === null ? "home.table.newColumn" : "home.table.editColumn")}
-            description={asking ? t("home.table.deleteColumnText") : undefined}
+            description={asking ? [t("home.table.deleteColumnText"), broken > 0 && t("home.table.deleteColumnBroken", { n: broken })].filter(Boolean).join(" ") : undefined}
         >
             {asking && onDelete
                 ? (
                         <>
                             <FormError>{error && t(`home.table.errors.${error}`)}</FormError>
                             <DialogActions>
-                                <Button variant="tertiary" disabled={pending} onClick={() => setAsking(false)}>{t("common.cancel")}</Button>
+                                <Button variant="tertiary" disabled={pending} onClick={() => deleting ? onClose() : setAsking(false)}>{t("common.cancel")}</Button>
                                 <Button variant="danger" isPending={pending} onClick={() => run(onDelete)}>{t("home.table.delete")}</Button>
                             </DialogActions>
                         </>

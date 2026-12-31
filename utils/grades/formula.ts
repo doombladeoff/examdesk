@@ -44,6 +44,24 @@ export function toStored(text: string, order: readonly ColumnPlace[]) {
     });
 }
 
+/** Часть набранной формулы. column: место столбца, на который она ссылается, null у остального текста. */
+export type FormulaPart = { text: string; column: number | null };
+
+/** Делит набранную формулу на ссылки и текст между ними: каждую ссылку красят в цвет её столбца. */
+export function splitRefs(text: string, columnCount: number): FormulaPart[] {
+    const letters = Array.from({ length: columnCount }, (_, index) => columnLetters(index));
+    const parts: FormulaPart[] = [];
+    let end = 0;
+    for (const match of text.matchAll(SHOWN)) {
+        const column = letters.indexOf(latin(match[1]));
+        if (column < 0 || Number(match[3]) < 1) continue;
+        if (match.index > end) parts.push({ text: text.slice(end, match.index), column: null });
+        parts.push({ text: match[0], column });
+        end = match.index + match[0].length;
+    }
+    return end < text.length ? [...parts, { text: text.slice(end), column: null }] : parts;
+}
+
 /** Дописывает незакрытые скобки в конце, как Excel. */
 export function closeBrackets(text: string) {
     const count = (sign: string) => text.split(sign).length - 1;
@@ -66,7 +84,8 @@ const RANGE = /\[(exam|total|\d{1,2}):(\$?\d{1,4})\]\s*:\s*\[(exam|total|\d{1,2}
 
 /**
  * Столбцы переставили: диапазон считает те же ячейки, что и раньше. Если его столбцы теперь
- * стоят не подряд, он делится на части: A1:C1 становится A1:B1;D1.
+ * стоят не подряд, он делится на части: A1:C1 становится A1:B1;D1. Столбца в новом порядке нет:
+ * диапазон сужается, а если в нём ничего не осталось, не меняется.
  */
 export function keepRanges(formula: string, before: readonly ColumnPlace[], after: readonly ColumnPlace[]) {
     return formula.replace(RANGE, (range: string, from: string, top: string, to: string, bottom: string) => {
@@ -78,7 +97,7 @@ export function keepRanges(formula: string, before: readonly ColumnPlace[], afte
             const end = length < 0 ? after.length - 1 : start + length - 1;
             return start === end && top === bottom ? `[${after[start]}:${top}]` : `[${after[start]}:${top}]:[${after[end]}:${bottom}]`;
         });
-        return parts.join(";");
+        return parts.join(";") || range;
     });
 }
 

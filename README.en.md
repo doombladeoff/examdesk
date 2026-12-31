@@ -33,6 +33,7 @@ flowchart LR
     B --> C["Check<br/>and start"]
     C --> D["Students open<br/>their tickets"]
     D --> E["Finish<br/>access closes"]
+    E --> F["Grades<br/>and the score table"]
 ```
 
 ## Features
@@ -41,19 +42,34 @@ flowchart LR
 
 | Feature | What it does |
 |---|---|
-| **Exams** | Create, edit, copy, schedule, start and finish exams. Old ones can go to an archive and come back. |
+| **Exams** | Create, edit, copy, schedule, start and finish exams. Current and finished ones are listed separately, old ones can go to an archive and come back. |
 | **Student groups** | Import a Moodle participants page, merge groups, edit the members, reuse them in any exam. |
 | **Random tickets** | No repeats within a group, or none in the whole list. Tickets already assigned can stay. |
-| **Check before starting** | Finds missing emails, missing or repeated tickets, and a PDF that does not open or is too short. |
-| **Live progress** | Shows who has entered the exam and who has opened their ticket. |
+| **Check before starting** | Finds missing emails, missing or repeated tickets, and a PDF that does not open or is too short. Can give a random ticket to students who have none. |
+| **Live progress** | Shows who has entered the exam and who has opened their ticket. Grades can be entered while the exam is still running. |
 | **Overview** | Running and upcoming exams, exams that need attention, and the history of past ones. |
-| **Exam report** | For every finished exam: totals, the student list and a timeline of who entered and opened a ticket, and when. |
+| **Exam report** | For every finished exam: details, the student list with grades and a timeline of who entered and opened a ticket, and when. |
+| **Grades** | From 0 to 100, saved automatically. A student sees their grade only after the teacher shows it. |
+| **Grade table** | One for each exam held: semester scores, the exam grade and the total. More [below](#grade-table). |
+
+### Grade table
+
+It lives on the page of an exam that has been held and works much like Excel:
+
+- **`.xlsx` import and export.** Values, formulas and cell colors come over from the file. A formula the site does not support becomes its value. Students are matched by name, the rest can be picked by hand.
+- **Formulas.** References to cells and ranges, and the functions `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `ROUND` and `IF`. There are hints while typing, and cells can be picked with the mouse.
+- **Filling.** A formula can be dragged to the rows next to it, or repeated in the whole column or only in the selected cells.
+- **Columns.** Add, rename, move, delete and resize them.
+- **Right-click menu.** Copy, paste, clear and color cells, and the column actions.
+
+Changes are saved automatically. The table has no undo.
 
 ### For students
 
 - Sign in with Google: exams are matched by email, there is nothing to fill in.
 - The exam page notices the start by itself, no reloading needed.
 - The ticket opens on the page, in full screen or in a new tab.
+- Finished exams are listed separately, and grades the teacher has shown appear in the student's cabinet.
 
 ### For everyone
 
@@ -61,7 +77,7 @@ Ukrainian, Russian and English · light and dark themes · phone and desktop lay
 
 ## Getting started
 
-You need **Node.js 20.9 or newer** and a [Firebase](https://console.firebase.google.com) project.
+You need **Node.js 22.13 or newer** and a [Firebase](https://console.firebase.google.com) project.
 
 **1. Install**
 
@@ -131,6 +147,8 @@ Sign in again to get the new rights. Add `remove` after the email to take them a
 > [!IMPORTANT]
 > The email must be the Google account the student signs in with. Without it they will not see the exam.
 
+**Scores.** An Excel file (`.xlsx`, `.xls`) for the grade table. If it has several sheets, you can choose one. Columns named like `Іспит` (exam) and `Разом` (total) are not duplicated: the site's own columns replace them.
+
 ## Architecture
 
 ```mermaid
@@ -145,8 +163,8 @@ flowchart LR
 
 ```text
 app/          routes, layouts and API handlers
-components/   UI by purpose: exams, students, teachers, tickets, ui
-lib/          server code: auth, Firestore, exams, PDF, server actions
+components/   UI by purpose: exams, grades, students, teachers, tickets, ui
+lib/          server code: auth, Firestore, exams, grades, PDF, server actions
 utils/        pure functions, most of them with tests
 i18n/         uk, ru and en texts; uk is the reference
 scripts/      command-line tools
@@ -164,6 +182,8 @@ types/        shared TypeScript types
 | `exam` | Exams, with `students` and `activity` subcollections |
 | `examRuns` | History of past exams |
 | `examRunReports` | Student lists and activity of past exams |
+| `examGrades` | Exam grades and whether the student can see them |
+| `examGradeTables` | Grade tables of past exams |
 | `studentGroups` | Imported groups |
 | `ticketSets` | Saved links to ticket PDFs |
 | `studentNotes` | Teachers' notes about students |

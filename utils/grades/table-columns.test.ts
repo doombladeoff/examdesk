@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { GradeTable } from "@/types/grade-table";
-import { addColumn, carryColumns, carryNames, carryOrder, isFreeName, isOrder, isOwnColumn, moveColumn, removeColumn, renameColumn } from "./table-columns";
+import { addColumn, carryColumns, carryNames, carryOrder, countBroken, isFreeName, isOrder, isOwnColumn, moveColumn, removeColumn, renameColumn } from "./table-columns";
 
 const table: GradeTable = {
     sheet: "KB",
@@ -44,6 +44,20 @@ it("removes a column together with its values, weight and colors", () => {
         added: 1,
     });
     expect(removeColumn(table, 1).colors).toEqual({ "0:0": "red", "1:1": "green", "1:exam": "yellow" });
+});
+
+it("removes a column of the file and never changes a total silently", () => {
+    const left = removeColumn(table, 0);
+    expect([left.columns, left.added]).toEqual([["Бали", "Усно"], 2]);
+    expect(left.rows[1].total).toBe("=[#]*0,6+[0:1]+[1:1]*2+[exam:1]*0,4");
+    expect(countBroken(table, 0)).toBe(2);
+    // На удаляемый столбец никто не ссылается
+    const plain = { ...table, weights: { columns: [null, null, 1], exam: 1 } };
+    expect([countBroken(plain, 0), removeColumn(plain, 0).rows[0].total]).toEqual([0, undefined]);
+    // Диапазон сужается, как в Excel, и пропадает вместе с последним столбцом
+    const ranges = { ...plain, order: [0, 1, 2, "exam", "total"] as GradeTable["order"], rows: [{ ...table.rows[0], total: "=SUM([0:0]:[2:0])" }, { ...table.rows[1], total: "=SUM([0:0]:[0:1])" }] };
+    expect(removeColumn(ranges, 0).rows.map(row => row.total)).toEqual(["=SUM([0:0]:[1:0])", "=SUM([#]:[#])"]);
+    expect(countBroken(ranges, 0)).toBe(1);
 });
 
 it("renames any column and recognizes it in the next file", () => {

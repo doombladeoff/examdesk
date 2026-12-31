@@ -3,6 +3,9 @@ import { personKey } from "./table-columns";
 
 export const CELL_COLORS = ["red", "orange", "yellow", "green", "blue", "purple"] as const satisfies readonly PaletteColor[];
 
+/** Оттенок выделения столбца по его месту в таблице. Золотой угол: соседние столбцы не похожи, а оттенки не повторяются. */
+export const pickHue = (index: number) => Math.round((255 + index * 137.5) % 360);
+
 /** Столбцы, которых нет в файле: их добавляет сайт. */
 const OWN_COLUMNS = ["name", "exam", "total"];
 

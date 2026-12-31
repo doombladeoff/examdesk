@@ -1,6 +1,7 @@
 .tabs {
     display: flex;
     gap: 3px;
+    width: fit-content;
     max-width: 100%;
     padding: 3px;
     border-radius: 999px;
@@ -46,5 +47,14 @@
 @media (hover: hover) {
     .tab:hover {
         color: var(--ink);
+    }
+}
+
+/* Маленький телефон: три вкладки помещаются без прокрутки */
+@media (max-width: 24rem) {
+    .tab {
+        gap: 0.375rem;
+        padding-inline: 0.75rem;
+        font-size: var(--text-sm);
     }
 }

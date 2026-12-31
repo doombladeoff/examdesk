@@ -23,7 +23,6 @@ import { randomUUID } from "node:crypto";
 function refreshExam(id?: string) {
     if (id) forgetLiveExam(id);
     revalidatePath("/exam");
-    revalidatePath("/exam/archive");
     revalidatePath("/");
     revalidatePath("/student/exam/[id]", "page");
 }

@@ -1,7 +1,7 @@
 import type { CellColors, ColumnPlace, GradeTable, TableCell, TableRow, TableSheet } from "@/types/grade-table";
 import { moveWidths } from "./column-widths";
-import { isFormula, moveRefs, shiftRows } from "./formula";
-import { siteColumn } from "./grade-table";
+import { isFormula, keepRanges, moveRefs, shiftRows } from "./formula";
+import { siteColumn, totalCell } from "./grade-table";
 
 /** С чего начинается version таблицы, в которой пока только студенты и нет ни одного столбца. */
 export const ROSTER_VERSION = "roster-";
@@ -55,10 +55,18 @@ export function addColumn(table: GradeTable, name: string): GradeTable {
     };
 }
 
-/** Убирает столбец. Номера следующих за ним сдвигаются, поэтому сдвигаются и цвета, и ссылки в формулах. */
+/** Столбец файла или свой. Экзамен и общий балл добавляет сайт: они не удаляются. */
+export const isTableColumn = ({ columns }: Pick<GradeTable, "columns">, index: number) => Number.isInteger(index) && index >= 0 && index < columns.length;
+
+/**
+ * Убирает столбец. Номера следующих за ним сдвигаются, поэтому сдвигаются и цвета, и ссылки в формулах.
+ * Общий балл, который считался по этому столбцу, показывает ошибку, а не молча меняется.
+ */
 export function removeColumn(table: GradeTable, column: number): GradeTable {
     const without = <T>(list: readonly T[]) => list.filter((_, index) => index !== column);
-    const move = (cell: TableCell) => isFormula(cell) ? moveRefs(cell, index => index === column ? null : index > column ? index - 1 : index) : cell;
+    const left = table.order.filter(place => place !== column);
+    const counted = (table.weights.columns[column] ?? null) !== null;
+    const move = (cell: TableCell) => isFormula(cell) ? moveRefs(keepRanges(cell, table.order, left), index => index === column ? null : index > column ? index - 1 : index) : cell;
     const colors: CellColors = Object.fromEntries(Object.entries(table.colors).flatMap(([key, color]) => {
         const [row, place] = key.split(":");
         const index = Number(place);
@@ -69,17 +77,25 @@ export function removeColumn(table: GradeTable, column: number): GradeTable {
         ...table,
         columns: without(table.columns),
         source: without(table.source),
-        rows: table.rows.map(row => ({
+        rows: table.rows.map((row, index) => ({
             ...row,
             cells: without(row.cells).map(move),
-            ...row.total !== undefined && { total: move(row.total) },
+            ...(row.total !== undefined || counted) && { total: move(totalCell(table, index)) },
         })),
         weights: { ...table.weights, columns: without(table.weights.columns) },
         colors,
         widths: moveWidths(table.widths, index => index === column ? null : index > column ? index - 1 : index),
-        added: table.added - 1,
-        order: table.order.filter(place => place !== column).map(place => typeof place === "number" && place > column ? place - 1 : place),
+        added: isOwnColumn(table, column) ? table.added - 1 : table.added,
+        order: left.map(place => typeof place === "number" && place > column ? place - 1 : place),
     };
+}
+
+/** Сколько формул потеряют ссылку, если удалить столбец. */
+export function countBroken(table: GradeTable, column: number) {
+    const lost = (cell: TableCell | undefined) => isFormula(cell) ? cell.split("[#]").length : 0;
+    const before = table.rows.map((row, index) => [...row.cells.filter((_, place) => place !== column), totalCell(table, index)]);
+    const after = removeColumn(table, column);
+    return after.rows.reduce((sum, row, index) => sum + [...row.cells, totalCell(after, index)].filter((cell, place) => lost(cell) > lost(before[index][place])).length, 0);
 }
 
 /** Меняет название. У своего столбца прежнее не нужно, а по названию из файла столбец узнаётся при новой загрузке. */

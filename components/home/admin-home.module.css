@@ -72,20 +72,10 @@
     color: var(--border-strong);
 }
 
-/* Широкий экран: название и пояснение в одну строку, пояснения стоят ровной колонкой */
-@media (min-width: 64rem) {
-    .section {
-        min-height: 4.5rem;
-    }
-
-    .text {
-        grid-template-columns: 13rem minmax(0, 1fr);
-        align-items: baseline;
-        column-gap: 1.5rem;
-    }
-
-    .text span {
-        font-size: 0.9375rem;
+/* На компьютере эти разделы всегда видны в боковом меню, граница та же, что у него */
+@media (min-width: 48.01rem) {
+    .phoneOnly {
+        display: none;
     }
 }
 

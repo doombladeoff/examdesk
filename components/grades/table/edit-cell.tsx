@@ -1,4 +1,5 @@
 import type { useCellEditor } from "./use-cell-editor";
+import { FormulaText } from "./formula-text";
 import { MAX_TABLE_TEXT } from "@/utils/grades/grade-table";
 import styles from "./grade-table.module.css";
 
@@ -10,7 +11,7 @@ type Props = {
 };
 
 /** Ячейка выглядит как текст, а поле лежит поверх и появляется при вводе. */
-export function EditCell({ cell: { before, input }, label, error }: Props) {
+export function EditCell({ cell: { before, parts, input }, label, error }: Props) {
     const isName = input["data-column"] === "name";
     return (
         <>
@@ -28,6 +29,7 @@ export function EditCell({ cell: { before, input }, label, error }: Props) {
                 title={error}
                 data-error={error ? "" : undefined}
             />
+            <FormulaText parts={parts} className={styles.editText} />
         </>
     );
 }

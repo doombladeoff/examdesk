@@ -97,12 +97,6 @@
     margin-right: 0.5rem;
 }
 
-.headActions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.625rem;
-}
-
 /* Почему экзамен нельзя запустить */
 .reason {
     display: flex;

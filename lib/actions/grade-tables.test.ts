@@ -96,7 +96,7 @@ it("fills an own column and keeps it when the file is loaded again", async () =>
     expect(again).toMatchObject({ columns: ["Сума", "ІДЗ1", "Додаткові бали"], rows: [{ cells: [20, 80, "5"] }, { cells: [null, "-", null] }], weights: { columns: [0.6, null, 1] }, added: 1 });
 
     await expect(addTableColumn("run1", again.version, "сума")).rejects.toThrow("Invalid column name");
-    await expect(deleteTableColumn("run1", again.version, 0)).rejects.toThrow("Invalid column");
+    for (const column of [-1, 3, 0.5, "exam"]) await expect(deleteTableColumn("run1", again.version, column as never)).rejects.toThrow("Invalid column");
     const renamed = await renameTableColumn("run1", again.version, 2, "Бали");
     const left = await deleteTableColumn("run1", renamed.version, 2);
     expect([renamed.columns[2], left.columns, left.added]).toEqual(["Бали", ["Сума", "ІДЗ1"], 0]);

@@ -27,7 +27,7 @@ it("reads a journal with a note above the header and a name in two columns", () 
     const filled = readTableSheet("Журнал", [["Прізвище", "Ім'я", "№", "Тест"], [null], ["Коваль", "Анна", 1, 5]], (row, column) => row === 2 && column !== 1 ? "#ff0000" : null)!;
     expect(filled.colors).toEqual({ "0:name": "#ff0000", "0:0": "#ff0000" });
     expect(journal.rows).toEqual([{ name: "Дерев'янко Марія-Анна", email: null, cells: [18, 79.5, 47.7] }]);
-    expect(initialWeights(journal)).toEqual({ columns: [null, 0.6, null], exam: 0.4 });
+    expect(initialWeights(journal)).toEqual({ columns: [null, null, 1], exam: 1 });
     expect(readTableSheet("Порожній", [["a", "b"], [1, 2]])).toBeNull();
 });
 
@@ -55,7 +55,7 @@ it("takes the formula of the total from the file when it gives the same number",
         ["Мороз Іван", 7, 40, null, 40],
         ["Кравець Ольга", 8, 30, null, 30],
         ["Лис Петро", 9, 20, null, 20],
-    ], undefined, { start: { r: 1, c: 0 }, at: row => formulas[row] })!;
+    ], undefined, { start: { r: 1, c: 0 }, at: (row, column) => column === 4 ? formulas[row] : undefined })!;
     expect(file.rows.map(({ total }) => total)).toEqual(["=[1:0]+[exam:0]", "=ROUND(SUM([0:1];[1:1];[exam:1]);1)", 40, 30, 20]);
 });
 
@@ -85,4 +85,31 @@ it("matches students by name and leaves doubtful ones to the teacher", () => {
         .toEqual(["anna@example.com", "ruslan@example.com", null, null, null, null]);
     // Две строки на одного студента: какая его, решает преподаватель
     expect(match("Коваль Анна", "Анна Коваль")).toEqual([null, null]);
+});
+
+it("keeps the formulas of every cell when they give the same number", () => {
+    const formulas: Record<string, string> = { C2: "A2+B2", D2: "C2*0.6", C3: "A3+B3", D3: "VLOOKUP(A3,Z1:Z9,1)", C4: "A4+B4+Z99", D4: "C4*0.6", E2: "D2+1" };
+    const file = readTableSheet("Журнал", [
+        ["Бал", "Тест", "Сума", "Сума × 0,6", "Усно", "Студент"],
+        [10, 20, 30, 18, 19, "Коваль Анна"],
+        [1, 2, 3, 1.8, null, "Бойко Денис"],
+        [1, 2, 5, 3, null, "Мороз Іван"],
+    ], undefined, { start: { r: 0, c: 0 }, at: (row, column) => formulas["ABCDEF"[column] + (row + 1)] })!;
+    expect(file.rows.map(row => row.cells)).toEqual([
+        [10, 20, "=[0:0]+[1:0]", "=[2:0]*0.6", "=[3:0]+1"],
+        [1, 2, "=[0:1]+[1:1]", 1.8, null],
+        [1, 2, 5, "=[2:2]*0.6", null],
+    ]);
+    // Столбец с формулами остаётся числовым
+    expect(initialWeights(file)).toEqual({ columns: [null, null, null, 1, null], exam: 1 });
+});
+
+it("adds the exam to a sum that the file has already multiplied", () => {
+    const rows = [{ name: "a", email: null, cells: [65, 39, null] }];
+    for (const name of ["*0,6", "Сума × 0,6"]) {
+        const weights = initialWeights({ columns: ["РАЗОМ", name, "E"], rows });
+        expect(weights).toEqual({ columns: [null, 1, null], exam: 1 });
+        expect(totalCell({ rows, weights }, 0)).toBe("=[1:0]+[exam:0]");
+    }
+    expect(initialWeights({ columns: ["РАЗОМ", "E"], rows })).toEqual({ columns: [0.6, null], exam: 0.4 });
 });

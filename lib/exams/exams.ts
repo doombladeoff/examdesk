@@ -182,8 +182,10 @@ export async function getStudentsSummary(exam: Pick<Exam, "id" | "studentVersion
     return summarizeStudents(await getExamStudents(exam));
 }
 
-export async function countStudents(exam: Pick<Exam, "id" | "studentVersion">) {
-    return (await examStudents(exam.id, exam.studentVersion).count().get()).data().count;
+const counts = createTtlCache<number>({ ttlMs: 60 * 60_000 });
+
+export async function countStudents({ id, studentVersion }: Pick<Exam, "id" | "studentVersion">) {
+    return await counts.get(`${id}/${studentVersion ?? ""}`, async () => (await examStudents(id, studentVersion).count().get()).data().count) ?? 0;
 }
 
 /** Список студентов экзамена в том виде, в каком его показывает форма. */

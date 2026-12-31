@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { GradeField } from "@/components/grades/grade-field";
 import { GradesSummary } from "@/components/grades/grades-summary";
-import { useGrades, type RunGrades } from "@/components/grades/use-grades";
+import type { Grades } from "@/components/grades/use-grades";
 import { Button } from "@/components/ui/actions/button";
 import { LocalTime } from "@/components/ui/data/local-time";
 import { SearchInput } from "@/components/ui/forms/search-input";
@@ -19,8 +19,6 @@ type Stage = "absent" | "entered" | "opened";
 const FILTERS = ["all", "absent", "entered", "opened"] as const;
 type Filter = typeof FILTERS[number] | "ungraded";
 
-const NO_GRADES: RunGrades = { run: { runId: "", examId: "" }, items: [] };
-
 type Props = {
     students: ProgressStudent[];
     /** Отметки по почте студента. */
@@ -28,15 +26,14 @@ type Props = {
     /** Экзамен завершён: показать и вход, и открытие билета, а не только последнее. */
     finished?: boolean;
     /** Оценки проведения. null: ставить их не за что. */
-    grades: RunGrades | null;
+    grades: Grades | null;
 };
 
 /** Студенты экзамена: кто вошёл и кто открыл билет, с фильтром и поиском. */
-export function StudentProgress({ students, byEmail, finished = false, grades: loaded }: Props) {
+export function StudentProgress({ students, byEmail, finished = false, grades }: Props) {
     const { t } = useI18n();
     const [filter, setFilter] = useState<Filter>("all");
     const [query, setQuery] = useState("");
-    const grades = useGrades(loaded ?? NO_GRADES);
     /** Кто был без оценки, когда включили фильтр: оценённый студент не должен исчезать под рукой. */
     const [waiting, setWaiting] = useState<ReadonlySet<string>>(new Set());
 
@@ -50,10 +47,10 @@ export function StudentProgress({ students, byEmail, finished = false, grades: l
 
     // «Увійшли» считает всех вошедших, в том числе открывших билет
     const matches = (stage: Stage, by: typeof FILTERS[number]) => by === "all" || by === stage || (by === "entered" && stage === "opened");
-    const ungraded = students.filter(({ email }) => email && (grades.get(email)?.value ?? null) === null).map(({ email }) => email);
+    const ungraded = students.filter(({ email }) => email && (grades?.get(email)?.value ?? null) === null).map(({ email }) => email);
     const filters = [
         ...FILTERS.map(value => ({ value, count: rows.filter(row => matches(row.stage, value)).length, label: t(`home.live.${value}`) })),
-        ...(loaded ? [{ value: "ungraded" as const, count: ungraded.length, label: t("home.grades.ungraded") }] : []),
+        ...(grades ? [{ value: "ungraded" as const, count: ungraded.length, label: t("home.grades.ungraded") }] : []),
     ];
     const tokens = tokenize(query);
     const visible = rows.flatMap((row, index) =>
@@ -88,7 +85,7 @@ export function StudentProgress({ students, byEmail, finished = false, grades: l
                     label={t("home.live.search")}
                 />
             </div>
-            {loaded && (
+            {grades && (
                 <GradesSummary
                     summary={summarizeGrades(students.map(({ email }) => grades.get(email)))}
                     total={students.length}
@@ -98,7 +95,7 @@ export function StudentProgress({ students, byEmail, finished = false, grades: l
             )}
             <ol className={styles.list} data-grades>
                 {visible.map(({ student, stage, at, enteredAt, index }) => (
-                    <li key={index} className={cn(styles.row, loaded && styles.graded)}>
+                    <li key={index} className={cn(styles.row, grades && styles.graded)}>
                         <span className={styles.number}>{index + 1}</span>
                         <div className={styles.person}>
                             <span className={styles.name}>{student.name || student.email || t("shell.alerts.unnamed")}</span>
@@ -122,7 +119,7 @@ export function StudentProgress({ students, byEmail, finished = false, grades: l
                                 )}
                             </span>
                         </span>
-                        {loaded && (
+                        {grades && (
                             <GradeField
                                 name={student.name || student.email}
                                 grade={student.email ? grades.get(student.email) : undefined}

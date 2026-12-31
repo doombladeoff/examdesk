@@ -3,6 +3,7 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { ColumnPlace, ColumnWidths } from "@/types/grade-table";
 import { clampWidth } from "@/utils/grades/column-widths";
+import type { TypingWidth } from "./use-typing-width";
 
 const KEY_STEP = 10;
 
@@ -14,14 +15,15 @@ type Drag = { x: number; from: number; to: number };
 
 /**
  * Ширина столбцов: её меняют за правый край заголовка. onChange получает новую ширину, null вернёт её по содержимому.
+ * typed: столбец, расширенный под ввод.
  * Ширина лежит в переменных таблицы, поэтому во время перетаскивания ячейки не отрисовываются заново.
  */
-export function useColumnWidths(initial: ColumnWidths, order: readonly ColumnPlace[], onChange: (place: WidthPlace, width: number | null) => void) {
+export function useColumnWidths(initial: ColumnWidths, order: readonly ColumnPlace[], onChange: (place: WidthPlace, width: number | null) => void, typed: TypingWidth | null) {
     const [saved, setSaved] = useState(initial);
     /** Размеры всех столбцов на экране, когда один из них уже тянули: остальные при этом не сдвигаются. */
     const [frozen, setFrozen] = useState<ColumnWidths | null>(null);
     const drag = useRef<Drag | null>(null);
-    const widths = frozen ?? saved;
+    const widths = typed?.widths ?? frozen ?? saved;
     const places: WidthPlace[] = ["name", ...order];
 
     const tableOf = (handle: HTMLElement) => handle.closest("table")!;
@@ -29,7 +31,9 @@ export function useColumnWidths(initial: ColumnWidths, order: readonly ColumnPla
     const widthOf = (handle: HTMLElement) => handle.closest("th")!.getBoundingClientRect().width;
     const freeze = (handle: HTMLElement) => {
         const heads = [...handle.closest("tr")!.children];
-        return Object.fromEntries(places.map((place, index) => [place, heads[index].getBoundingClientRect().width]));
+        const now = places.map((place, index) => [place, heads[index].getBoundingClientRect().width]);
+        // Столбец, расширенный под ввод, запоминается с прежней шириной
+        return { ...Object.fromEntries(now), ...typed && { [typed.place]: typed.before } } as ColumnWidths;
     };
     const commit = (place: WidthPlace, width: number) => {
         setFrozen(known => known && { ...known, [place]: width });
@@ -84,9 +88,10 @@ export function useColumnWidths(initial: ColumnWidths, order: readonly ColumnPla
 
     return {
         saved,
+        reset,
         handlers,
         /** Все столбцы заданы: таблица не растягивает их до ширины экрана. */
-        fixed: frozen !== null || places.every(place => saved[place] !== undefined),
+        fixed: typed !== null || frozen !== null || places.every(place => saved[place] !== undefined),
         tableStyle: Object.fromEntries(Object.entries(widths).map(([place, width]) => [`--w-${place}`, `${width}px`])) as CSSProperties,
         /** Стиль каждой ячейки столбца. */
         cellStyle: (place: WidthPlace) => ({ "--width": `var(${variable(place)})` }) as CSSProperties,

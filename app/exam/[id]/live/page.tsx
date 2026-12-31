@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { LiveExam } from "@/components/exams/live/live-exam";
 import { BackLink } from "@/components/ui/layout/back-link";
 import { PageStack } from "@/components/ui/layout/page-header";
@@ -7,6 +7,7 @@ import { Messages } from "@/i18n/messages-provider";
 import { getTranslator } from "@/i18n/server";
 import { requireAdmin } from "@/lib/auth/guards";
 import { listActivity } from "@/lib/exams/exam-activity";
+import { findExamRun } from "@/lib/exams/exam-runs";
 import { findExam, listExamStudents } from "@/lib/exams/exams";
 import { gradedRunId, listRunGrades } from "@/lib/grades/grades";
 import { normalizeEmail } from "@/utils/validation/exam-validation";
@@ -21,9 +22,11 @@ export default async function LiveExamPage({ params }: { params: Promise<{ id: s
     const { id } = await params;
     const exam = await findExam(id);
     if (!exam) notFound();
+    const runId = gradedRunId(exam);
+    // Экзамен завершили: дальше нужен отчёт, а не ход
+    if (!exam.active && runId && await findExamRun(runId)) redirect(`/exam/runs/${encodeURIComponent(runId)}?from=exams`);
     // Запас назад: отметка могла появиться, пока читался список
     const cursor = new Date(new Date().getTime() - 10_000).toISOString();
-    const runId = gradedRunId(exam);
     const [{ t }, students, activity, grades] = await Promise.all([
         getTranslator(),
         listExamStudents(exam),

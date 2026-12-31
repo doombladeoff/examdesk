@@ -1,0 +1,26 @@
+.text {
+    position: absolute;
+    display: grid;
+    align-content: center;
+    overflow: hidden;
+    color: var(--ink);
+    white-space: pre;
+    pointer-events: none;
+}
+
+/* Буквы обоих слоёв должны совпасть, поэтому расстояния между ними не подгоняются */
+.text,
+:has(+ .text) {
+    font-kerning: none;
+    font-variant-ligatures: none;
+}
+
+:has(+ .text) {
+    caret-color: var(--ink);
+    -webkit-text-fill-color: transparent;
+}
+
+/* Тот же оттенок, что у рамки ячейки, но темнее или светлее: буквы тоньше рамки */
+.ref {
+    color: light-dark(oklch(0.5 0.19 var(--pick-hue)), oklch(0.78 0.14 var(--pick-hue)));
+}

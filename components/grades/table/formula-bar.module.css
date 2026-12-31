@@ -12,8 +12,32 @@
     font-variant-numeric: tabular-nums;
 }
 
+.input {
+    position: relative;
+    display: grid;
+    min-width: 0;
+}
+
+/* Отступы поля вместе с его рамкой */
+.text {
+    inset: 0 calc(0.875rem + 1px);
+}
+
 .field {
     font-variant-numeric: tabular-nums;
+}
+
+.labels {
+    display: grid;
+    text-align: center;
+}
+
+.labels > span {
+    grid-area: 1 / 1;
+}
+
+.labels [data-hidden] {
+    visibility: hidden;
 }
 
 @media (max-width: 36rem) {
