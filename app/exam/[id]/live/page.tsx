@@ -8,6 +8,7 @@ import { getTranslator } from "@/i18n/server";
 import { requireAdmin } from "@/lib/auth/guards";
 import { listActivity } from "@/lib/exams/exam-activity";
 import { findExam, listExamStudents } from "@/lib/exams/exams";
+import { gradedRunId, listRunGrades } from "@/lib/grades/grades";
 import { normalizeEmail } from "@/utils/validation/exam-validation";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,7 +23,13 @@ export default async function LiveExamPage({ params }: { params: Promise<{ id: s
     if (!exam) notFound();
     // Запас назад: отметка могла появиться, пока читался список
     const cursor = new Date(new Date().getTime() - 10_000).toISOString();
-    const [{ t }, students, activity] = await Promise.all([getTranslator(), listExamStudents(exam), listActivity(exam)]);
+    const runId = gradedRunId(exam);
+    const [{ t }, students, activity, grades] = await Promise.all([
+        getTranslator(),
+        listExamStudents(exam),
+        listActivity(exam),
+        runId ? listRunGrades(runId) : [],
+    ]);
 
     return (
         <Messages ns={["home"]}>
@@ -45,6 +52,7 @@ export default async function LiveExamPage({ params }: { params: Promise<{ id: s
                         .sort((a, b) => a.group.localeCompare(b.group, "uk", { numeric: true }) || a.name.localeCompare(b.name, "uk"))}
                     activity={activity}
                     cursor={cursor}
+                    grades={runId ? { run: { runId, examId: id }, items: grades } : null}
                 />
             </PageStack>
         </Messages>

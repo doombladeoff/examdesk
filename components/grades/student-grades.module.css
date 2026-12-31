@@ -1,0 +1,46 @@
+.list {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius-xl);
+    background: var(--panel);
+    list-style: none;
+}
+
+.list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.5rem;
+    margin-inline: 1.25rem;
+    padding-block: 0.875rem;
+}
+
+.list li + li {
+    border-top: 1px solid var(--line);
+}
+
+.exam {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.name {
+    font-weight: 600;
+    --lh: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.date {
+    color: var(--muted);
+    font-size: var(--text-md);
+}
+
+.value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    --lh: 1.2;
+    font-variant-numeric: tabular-nums;
+}

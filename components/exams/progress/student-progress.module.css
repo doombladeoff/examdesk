@@ -18,7 +18,7 @@
 
 .filters {
     display: grid;
-    grid-template-columns: repeat(4, auto);
+    grid-auto-flow: column;
     gap: 0.25rem;
 }
 
@@ -65,6 +65,10 @@
     align-items: center;
     gap: 0.25rem 1rem;
     padding: 0.875rem 1.25rem;
+}
+
+.graded {
+    grid-template-columns: 2rem minmax(0, 1fr) 6.5rem 12.5rem auto;
 }
 
 .row + .row {
@@ -153,6 +157,7 @@
 @container (max-width: 52rem) {
     .filters {
         flex: 1 1 100%;
+        grid-auto-flow: row;
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -166,7 +171,18 @@
         padding-inline: 1rem;
     }
 
-    .stage {
+    .stage,
+    .graded > :last-child {
         grid-column: 2 / -1;
+    }
+
+    .graded > :last-child {
+        justify-content: start;
+        margin-top: 0.25rem;
+    }
+
+    /* Нечётный фильтр занимает строку целиком */
+    .filter:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
     }
 }

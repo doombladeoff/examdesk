@@ -4,6 +4,7 @@ import { AdminHome } from "@/components/home/admin-home";
 import { RouteError } from "@/components/layout/route-error";
 import { listStudentExams } from "@/lib/exams/exams";
 import { getSession, verifiedEmail } from "@/lib/auth/session";
+import { listStudentGrades } from "@/lib/grades/grades";
 import { findStudentInGroups } from "@/lib/groups/groups";
 import { getOwnStudent } from "@/lib/students/students";
 import { studentGroups } from "@/utils/students/student-groups";
@@ -28,10 +29,11 @@ export default async function Home({ searchParams }: Props) {
 /** Личный кабинет: свои данные, только просмотр, без функций администратора. */
 async function StudentCabinet({ session }: { session: NonNullable<Awaited<ReturnType<typeof getSession>>> }) {
     const email = verifiedEmail(session);
-    const [student, exams, listed] = await Promise.all([
+    const [student, exams, listed, grades] = await Promise.all([
         getOwnStudent(session.uid, session.email, session.name),
         listStudentExams(email),
         findStudentInGroups(email),
+        listStudentGrades(email, { publishedOnly: true }),
     ]);
     // В аккаунте часто псевдоним: имя из списков преподавателя точнее
     const name = listed.name || exams.find(exam => exam.student.name)?.student.name || student.name;
@@ -40,6 +42,7 @@ async function StudentCabinet({ session }: { session: NonNullable<Awaited<Return
             student={{ ...student, name, photo: session.picture ?? student.photo }}
             groups={studentGroups(student.group || listed.group, exams)}
             exams={exams}
+            grades={grades}
         />
     );
 }

@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 type Data = Record<string, unknown>;
 const { store, state } = vi.hoisted(() => ({
-    store: { examRunReports: new Map<string, Record<string, unknown>>(), exam: new Map<string, Record<string, unknown>>(), examRuns: new Map<string, Record<string, unknown>>() },
+    store: { examRunReports: new Map<string, Record<string, unknown>>(), examGradeTables: new Map<string, Record<string, unknown>>(), exam: new Map<string, Record<string, unknown>>(), examRuns: new Map<string, Record<string, unknown>>() },
     state: { admin: true },
 }));
 
@@ -50,6 +50,9 @@ beforeEach(() => {
     state.admin = true;
     store.exam.clear();
     store.examRunReports.clear();
+    store.examGradeTables.clear();
+    store.examGradeTables.set("done", { runId: "done", savedAt: "2026-12-26" });
+    store.examGradeTables.set("other", { runId: "other", savedAt: "2026-12-27" });
     store.examRunReports.set("done~0", { runId: "done", finishedAt: "2026-12-26" });
     store.examRunReports.set("other~0", { runId: "other", finishedAt: "2026-12-27" });
     store.examRuns.clear();
@@ -64,6 +67,7 @@ it("deletes one finished run and never a running one", async () => {
     await deleteExamRuns(["done"]);
     expect([...store.examRuns.keys()]).toEqual(["other", "running"]);
     expect([...store.examRunReports.keys()]).toEqual(["other~0"]);
+    expect([...store.examGradeTables.keys()]).toEqual(["other"]);
     await expect(deleteExamRuns(["running"])).rejects.toThrow("running");
     expect(store.examRuns.has("running")).toBe(true);
 });
@@ -86,6 +90,7 @@ it("clears the history but keeps exams and the running one", async () => {
     await clearExamRuns();
     expect([...store.examRuns.keys()]).toEqual(["running"]);
     expect(store.examRunReports.size).toBe(0);
+    expect(store.examGradeTables.size).toBe(0);
     expect(store.exam.get("old")).toMatchObject({ name: "Math", runId: "hidden" });
     expect(store.exam.get("live")).toEqual({ active: true, runId: "running" });
 });

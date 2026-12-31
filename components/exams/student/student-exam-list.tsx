@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { CalendarDays, ChevronRight, ClipboardList, Ticket } from "lucide-react";
+import { StudentGrades } from "@/components/grades/student-grades";
 import { LocalTime } from "@/components/ui/data/local-time";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { PageStack } from "@/components/ui/layout/page-header";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
 import { Typography } from "@/components/ui/typography";
 import { getTranslator } from "@/i18n/server";
+import type { StudentGrade } from "@/lib/grades/grades";
 import type { StudentAssignment } from "@/lib/exams/exams";
 import type { Student } from "@/types/student";
 import { dayInKyiv } from "@/utils/date/calendar";
@@ -15,7 +17,7 @@ import { StudentHeader } from "./student-header";
 import styles from "./student-exam-list.module.css";
 
 /** Личный кабинет студента: кто вошёл, какие экзамены его ждут и какие уже прошли. */
-export async function StudentExamList({ student, groups, exams }: { student: Student; groups: string[]; exams: StudentAssignment[] }) {
+export async function StudentExamList({ student, groups, exams, grades }: { student: Student; groups: string[]; exams: StudentAssignment[]; grades: StudentGrade[] }) {
     const { t } = await getTranslator();
     const today = dayInKyiv(new Date());
     const current = currentExams(exams, today);
@@ -41,6 +43,7 @@ export async function StudentExamList({ student, groups, exams }: { student: Stu
                     <ul className={styles.list}>{finished.map(exam => <ExamRow key={exam.id} exam={exam} finished />)}</ul>
                 </section>
             )}
+            {grades.length > 0 && <StudentGrades grades={grades} />}
         </PageStack>
     );
 }

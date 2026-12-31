@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CalendarDays, Clock3, Square } from "lucide-react";
 import { FinishExam } from "@/components/exams/finish/finish-exam";
 import { StudentProgress, type ProgressStudent } from "@/components/exams/progress/student-progress";
+import type { RunGrades } from "@/components/grades/use-grades";
 import { Button } from "@/components/ui/actions/button";
 import { ElapsedTime } from "@/components/ui/data/elapsed-time";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
@@ -22,10 +23,11 @@ type Props = {
     activity: ExamActivity[];
     /** Время сервера, до которого отметки уже загружены. */
     cursor: string;
+    grades: RunGrades | null;
 };
 
 /** Ход экзамена: кто открыл страницу экзамена и билет. Обновляется, пока экзамен идёт. */
-export function LiveExam({ exam, students, activity, cursor }: Props) {
+export function LiveExam({ exam, students, activity, cursor, grades }: Props) {
     const { t, locale } = useI18n();
     const { byEmail, offline } = useExamActivity({ exam, activity, cursor });
     const [finishing, setFinishing] = useState(false);
@@ -65,7 +67,7 @@ export function LiveExam({ exam, students, activity, cursor }: Props) {
             </div>
             <FinishExam exam={exam} open={finishing} onClose={() => setFinishing(false)} />
 
-            <StudentProgress students={students} byEmail={byEmail} />
+            <StudentProgress students={students} byEmail={byEmail} finished={!active && finishedAt !== null} grades={grades} />
         </>
     );
 }

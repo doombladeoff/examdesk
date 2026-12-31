@@ -87,6 +87,7 @@ export async function getRunReport(runId: string): Promise<ExamRunReport | null>
     if (parts[0]?.part === 0) {
         return {
             run,
+            examId,
             schedule: readSchedule(parts[0].schedule),
             ticketUrl: typeof parts[0].ticketUrl === "string" ? parts[0].ticketUrl : null,
             students: parts.flatMap(part => (part.students as DocumentData[]).map(toStudent)).sort(byGroupAndName),
@@ -95,6 +96,6 @@ export async function getRunReport(runId: string): Promise<ExamRunReport | null>
 
     // Отчёта нет: экзамен завершён до их появления. Данные есть, пока экзамен не запускали снова
     const exam = examId ? await readExam(examId) : null;
-    if (!exam || (exam.runId ?? exam.id) !== runId) return { run, schedule: null, ticketUrl: null, students: null };
-    return { run, schedule: exam.schedule, ticketUrl: exam.ticketUrl, students: (await readStudents(exam)).sort(byGroupAndName) };
+    if (!exam || (exam.runId ?? exam.id) !== runId) return { run, examId, schedule: null, ticketUrl: null, students: null };
+    return { run, examId, schedule: exam.schedule, ticketUrl: exam.ticketUrl, students: (await readStudents(exam)).sort(byGroupAndName) };
 }

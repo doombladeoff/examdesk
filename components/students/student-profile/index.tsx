@@ -1,5 +1,6 @@
 import profile from "@/components/profile/profile.module.css";
 import { Messages } from "@/i18n/messages-provider";
+import type { StudentGrade } from "@/lib/grades/grades";
 import type { StudentExam } from "@/lib/students/student-exams";
 import type { StudentNote as Note } from "@/lib/students/student-notes";
 import type { LeaveEvent } from "@/types/leave-event";
@@ -19,10 +20,11 @@ type Props = {
     exams: StudentExam[];
     events: LeaveEvent[];
     note: Note;
+    grades: StudentGrade[];
 };
 
 /** Страница студента у администратора: кто это, его экзамены, уходы из окна и заметка. */
-export function StudentProfile({ student, exams, events, note }: Props) {
+export function StudentProfile({ student, exams, events, note, grades }: Props) {
     const { total, byExam } = summarizeAbsence(events);
     // Контроль выключен и записей нет: нули выглядели бы как проверенный факт
     const showLeaves = LEAVE_TRACKING_ENABLED || events.length > 0;
@@ -36,7 +38,7 @@ export function StudentProfile({ student, exams, events, note }: Props) {
                 <StudentStats exams={exams.length} absence={showLeaves ? total : null} lastLoginAt={student.lastLoginAt} />
                 <div className={profile.layout}>
                     <div className={profile.column}>
-                        <StudentExams uid={student.id} exams={exams} absence={byExam} />
+                        <StudentExams uid={student.id} exams={exams} absence={byExam} grades={grades} />
                         {showLeaves && <StudentLeaves events={events} />}
                     </div>
                     <div className={profile.column}>

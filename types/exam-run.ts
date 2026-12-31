@@ -20,6 +20,7 @@ export type RunStudent = ExamActivity & { name: string; group: string; ticketNum
 /** Проведение со всем, что о нём сохранилось. null: этих данных уже нет. */
 export type ExamRunReport = {
     run: ExamRun;
+    examId: string | null;
     schedule: ExamSchedule | null;
     ticketUrl: string | null;
     students: RunStudent[] | null;

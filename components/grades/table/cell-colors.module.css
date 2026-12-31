@@ -1,0 +1,102 @@
+.palette {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+}
+
+/* Две строки на телефоне: таблица не сдвигается, когда вместо подсказки видна сумма */
+.hint {
+    display: flex;
+    flex: 1 1 16rem;
+    align-items: center;
+    min-height: 2lh;
+    margin: 0;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+/* Зона нажатия больше самого кружка */
+.swatch {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    corner-shape: round;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.swatch:not([data-color="none"])::before {
+    content: "";
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    corner-shape: round;
+    background: var(--cell);
+}
+
+.swatch[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--ink);
+    color: var(--ink);
+}
+
+.colors [data-color="red"] {
+    --cell: #ff453a;
+}
+
+.colors [data-color="orange"] {
+    --cell: #ff9f0a;
+}
+
+.colors [data-color="yellow"] {
+    --cell: #ffd60a;
+}
+
+.colors [data-color="green"] {
+    --cell: #30d158;
+}
+
+.colors [data-color="blue"] {
+    --cell: #0a84ff;
+}
+
+.colors [data-color="purple"] {
+    --cell: #bf5af2;
+}
+
+/* Кнопка поверх ячейки: пока выбран цвет, нажатие красит, а не открывает поле оценки */
+.paint {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: crosshair;
+}
+
+.paint:focus-visible {
+    outline-offset: -3px;
+}
+
+@media (hover: hover) {
+    .swatch:hover {
+        background: var(--fill);
+    }
+
+    .paint:hover {
+        box-shadow: inset 0 0 0 2px var(--border-strong);
+    }
+}

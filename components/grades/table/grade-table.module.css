@@ -1,0 +1,470 @@
+.panel,
+.import {
+    display: grid;
+    gap: 1rem;
+}
+
+.panel {
+    padding: 1.25rem;
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius-xl);
+    background: var(--panel);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.hint {
+    margin: 0;
+    color: var(--muted);
+}
+
+.students {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 0.75rem 2.5rem;
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius-xl);
+    background: var(--panel);
+    list-style: none;
+}
+
+.students li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.studentName {
+    overflow-wrap: anywhere;
+}
+
+.number {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.grade {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.unknown {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+}
+
+.sheets {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sheet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.75rem 1.25rem;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--fill);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+}
+
+.sheetName {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.found {
+    color: var(--muted);
+    font-size: var(--text-md);
+}
+
+.other {
+    justify-self: start;
+}
+
+.cells {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+/* Длинная таблица прокручивается внутри: названия столбцов и имена студентов всегда на виду */
+.scroll {
+    --head: color-mix(in srgb, var(--ink) 7%, var(--panel));
+
+    isolation: isolate;
+    max-height: 75dvh;
+    overflow: auto;
+    scroll-padding: 5rem 1rem 1rem 12rem; /* выбранная с клавиатуры ячейка не прячется под шапку */
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius-xl);
+    background: var(--panel);
+}
+
+.table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.table[data-fixed] {
+    width: auto;
+}
+
+/* --width: заданная ширина столбца. Её нет: ширина по содержимому */
+.table th,
+.table td {
+    width: var(--width, auto);
+    min-width: var(--width, 0);
+    max-width: var(--width, none);
+    padding: 0.625rem 0.75rem;
+    overflow-wrap: break-word;
+    text-align: center;
+}
+
+.table .person {
+    text-align: left;
+}
+
+/* Сетка, как в Excel */
+.table :is(th, td) + :is(th, td) {
+    border-left: 1px solid var(--line);
+}
+
+.table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.table thead th {
+    background: var(--head);
+    color: var(--muted);
+    font-size: var(--text-md);
+    font-weight: 500;
+    vertical-align: middle;
+}
+
+/* Буквы столбцов и номера строк: по ним ячейку называют в формуле */
+.table .letters th {
+    padding-bottom: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    text-align: center;
+}
+
+.table :is(th, td) {
+    --pick: oklch(0.65 0.19 var(--pick-hue, 255));
+    --head-active: color-mix(in srgb, var(--pick) 38%, var(--panel));
+}
+
+.table thead [data-active] {
+    background: var(--head-active);
+    color: var(--ink);
+}
+
+.rowNumber {
+    position: absolute;
+    left: 0.5rem;
+    width: 1.5rem;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-align: center;
+}
+
+.rowNumber[data-active] {
+    border-radius: var(--radius-sm);
+    background: var(--head-active);
+    color: var(--ink);
+}
+
+.table tbody th,
+.table tbody td {
+    border-top: 1px solid var(--line);
+}
+
+/* Столбцы сайта: оценка за экзамен и общий балл */
+.table thead :is([data-place="exam"], [data-place="total"]) {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.table tbody td {
+    position: relative;
+    color: var(--ink);
+}
+
+/* Столбцы сайта отличаются от столбцов файла */
+.table tbody :where([data-cell$=":exam"], [data-cell$=":total"]) {
+    background: color-mix(in srgb, var(--ink) 4%, var(--panel));
+}
+
+/* Имя остаётся на месте, когда таблицу прокручивают вбок */
+.table .person {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: var(--width, 11rem);
+    padding-left: 2.5rem;
+}
+
+.table tbody .person {
+    background: var(--panel);
+}
+
+/* Непрозрачный цвет: под закреплённым столбцом проезжают остальные */
+.table tbody [data-color] {
+    background: color-mix(in srgb, var(--cell) 30%, var(--panel));
+    color: var(--ink);
+}
+
+.table tbody .person {
+    font-weight: 600;
+}
+
+.note {
+    display: block;
+    max-width: max(12rem, var(--width, 0px)); /* в расширенном столбце видно больше текста */
+    margin-inline: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.total {
+    font-weight: 700;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: var(--text-md);
+}
+
+/* Поле закрывает всю ячейку, но видно только при вводе: таблица остаётся таблицей */
+.edit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    min-width: 0;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--panel);
+    color: var(--ink);
+    font: inherit;
+    text-align: inherit;
+    opacity: 0;
+    cursor: text;
+}
+
+.person .edit {
+    padding-left: 2.5rem;
+}
+
+.edit:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    opacity: 1;
+}
+
+/* Поле в обычной ячейке прозрачно, поэтому рамка лежит на самой ячейке */
+.table tbody [data-selected] {
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+/* Ячейки, на которые ссылается вводимая формула */
+.table tbody [data-ref] {
+    box-shadow: inset 0 0 0 2px var(--pick);
+}
+
+.table tbody [data-marked] {
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--pick) 26%, transparent);
+}
+
+.table tbody[data-picking] :is(th, td) {
+    user-select: none;
+}
+
+.table tbody [data-error] {
+    color: var(--danger);
+}
+
+/* Ручка стоит на отступе ячейки: название остаётся ровно по центру над значениями */
+.grip {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    margin-block: auto;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--border-strong);
+    cursor: grab;
+    touch-action: none; /* палец тянет столбец, а не прокручивает таблицу */
+}
+
+.grip:active {
+    cursor: grabbing;
+}
+
+.table thead th[data-place] {
+    position: relative;
+    padding-inline: 1.25rem;
+}
+
+.table thead [data-dragged] {
+    opacity: 0.5;
+}
+
+/* Куда встанет столбец */
+.table thead [data-drop]::after {
+    content: "";
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    left: -1px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--ink);
+}
+
+.table thead [data-drop="after"]::after {
+    right: 0;
+    left: auto;
+}
+
+/* Край столбца, вместе со строкой букв над названием */
+.resize {
+    position: absolute;
+    top: -1.875rem;
+    right: 0;
+    bottom: 0;
+    width: 0.625rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+.resize::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: 3px;
+    background: var(--ink);
+    opacity: 0;
+}
+
+.resize:is(:active, :focus-visible)::after {
+    opacity: 1;
+}
+
+/* Нажатие на название открывает окно столбца */
+.rename {
+    min-height: 1.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+}
+
+.columnForm {
+    display: grid;
+    gap: 1rem;
+}
+
+.columnName {
+    display: grid;
+    gap: 0.375rem;
+}
+
+@media (hover: hover) {
+    .resize:hover::after {
+        opacity: 1;
+    }
+
+    .table tbody :is(th, td):has(> .edit):hover:not([data-ref], [data-marked]) {
+        box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .rename:hover,
+    .grip:hover {
+        color: var(--ink);
+    }
+
+    .rename:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    .sheet:hover:not(:disabled) {
+        background: var(--fill-hover);
+    }
+}
+
+/* Меньше 16px, и iOS увеличит страницу при вводе */
+@media (pointer: coarse) {
+    .resize {
+        width: 1.125rem;
+    }
+
+    .edit {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 36rem) {
+    .scroll {
+        scroll-padding-left: 9rem;
+    }
+
+    /* Столбец имён закреплён: шире он закрыл бы оценки */
+    .person .resize {
+        display: none;
+    }
+
+    .person .edit {
+        padding-left: 2.25rem;
+    }
+
+    .table .person {
+        width: 8rem;
+        min-width: 8rem;
+        max-width: 8rem;
+        padding-left: 2.25rem;
+        overflow-wrap: anywhere;
+    }
+}

@@ -8,6 +8,7 @@ import { listFinishedExams } from "@/lib/exams/exams";
 import { REPORTS_COLLECTION } from "@/lib/exams/run-report";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { deleteByQuery } from "@/lib/firebase/batch";
+import { TABLES_COLLECTION } from "@/lib/grades/grade-tables";
 import { MAX_RUNS_DELETE, isExamId } from "@/utils/validation/exam-validation";
 
 /**
@@ -27,7 +28,7 @@ async function removeRun(id: string) {
         }
         if (exam?.finishedAt && !exam.runId && exam.active !== true) tx.update(examRef, { runId: HIDDEN_RUN });
     });
-    await deleteByQuery(db, db.collection(REPORTS_COLLECTION).where("runId", "==", id));
+    await Promise.all([REPORTS_COLLECTION, TABLES_COLLECTION].map(name => deleteByQuery(db, db.collection(name).where("runId", "==", id))));
 }
 
 /** Удаляет выбранные записи, в том числе с разных страниц. */
@@ -46,6 +47,8 @@ export async function clearExamRuns() {
     // У идущих проведений finishedAt равен null: сравнение с датой их не находит
     await deleteByQuery(db, db.collection(RUNS_COLLECTION).where("finishedAt", "<=", now));
     await deleteByQuery(db, db.collection(REPORTS_COLLECTION).where("finishedAt", "<=", now));
+    // Ведомость загружают только для завершённых проведений
+    await deleteByQuery(db, db.collection(TABLES_COLLECTION).where("savedAt", "<=", now));
     for (const exam of await listFinishedExams()) {
         if (!exam.runId) await removeRun(exam.id);
     }

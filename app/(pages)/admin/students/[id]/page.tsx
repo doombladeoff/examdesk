@@ -5,6 +5,7 @@ import { ProfileSkeleton } from "@/components/profile/profile-skeleton";
 import { StudentProfile } from "@/components/students/student-profile";
 import { getTranslator } from "@/i18n/server";
 import { requireAdmin } from "@/lib/auth/guards";
+import { listStudentGrades } from "@/lib/grades/grades";
 import { listGroups } from "@/lib/groups/groups";
 import { resolveGroup } from "@/utils/groups/groups";
 import { listExamsOfStudent } from "@/lib/students/student-exams";
@@ -42,12 +43,13 @@ async function Student({ params }: Props) {
 
     // Фото и дата первого входа сохраняются в документе при входе.
     // В Firebase Auth идём только за тем, чего там ещё нет (старые записи).
-    const [auth, exams, events, note, groups] = await Promise.all([
+    const [auth, exams, events, note, groups, grades] = await Promise.all([
         student.photo && student.createdAt ? null : getUserAuthInfo(id),
         listExamsOfStudent(student.email),
         listStudentLeaveEvents(student.id),
         getStudentNote(student.id),
         listGroups(),
+        listStudentGrades(student.email, { publishedOnly: false }),
     ]);
 
     return (
@@ -61,6 +63,7 @@ async function Student({ params }: Props) {
             exams={exams}
             events={events}
             note={note}
+            grades={grades}
         />
     );
 }

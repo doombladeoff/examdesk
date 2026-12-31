@@ -1,4 +1,6 @@
-import { FileText, Hourglass, LogIn, UserX, Users } from "lucide-react";
+import Link from "next/link";
+import { FileSpreadsheet, FileText, Hourglass, LogIn, UserX, Users } from "lucide-react";
+import type { RunGrades } from "@/components/grades/use-grades";
 import { StudentProgress } from "@/components/exams/progress/student-progress";
 import { ProfileRow } from "@/components/profile/profile-row";
 import { ProfileStats } from "@/components/profile/profile-stats";
@@ -17,7 +19,7 @@ import { RunEvents } from "./run-events";
 import styles from "./exam-report.module.css";
 
 /** Проведённый экзамен: итоги, сведения, студенты и ход по минутам. */
-export async function ExamReport({ report: { run, schedule, ticketUrl, students } }: { report: ExamRunReport }) {
+export async function ExamReport({ report: { run, schedule, ticketUrl, students }, grades }: { report: ExamRunReport; grades: RunGrades }) {
     const { t, locale } = await getTranslator();
     const { name, startedAt, finishedAt, startedBy, finishedBy } = run;
     const duration = startedAt ? Date.parse(finishedAt) - Date.parse(startedAt) : 0;
@@ -31,7 +33,16 @@ export async function ExamReport({ report: { run, schedule, ticketUrl, students 
 
     return (
         <>
-            <PageHeader title={name} hint={<LocalTime iso={startedAt ?? finishedAt} />} />
+            <PageHeader
+                title={name}
+                hint={<LocalTime iso={startedAt ?? finishedAt} />}
+                action={students && (
+                    <Link href={`/exam/runs/${encodeURIComponent(run.id)}/table`} prefetch={false} className="btn btn-secondary">
+                        <FileSpreadsheet size={16} aria-hidden />
+                        {t("home.table.title")}
+                    </Link>
+                )}
+            />
             <ProfileStats
                 items={[
                     { icon: Users, label: t("home.report.students"), value: total ?? "—" },
@@ -44,7 +55,7 @@ export async function ExamReport({ report: { run, schedule, ticketUrl, students 
                 <div className={profile.column}>
                     <Section id="report-students" title={t("home.report.students")}>
                         {students
-                            ? <StudentProgress students={students} byEmail={new Map(students.map(student => [student.email, student]))} finished />
+                            ? <StudentProgress students={students} byEmail={new Map(students.map(student => [student.email, student]))} finished grades={grades} />
                             : (
                                     <div className={profile.card}>
                                         <EmptyState icon={UserX} title={t("home.report.lost")}>{t("home.report.lostText")}</EmptyState>

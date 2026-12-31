@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { Archive, CircleAlert, ClipboardList, Copy, ListChecks, Pencil, Play, Plus, Square } from "lucide-react";
+import { Archive, CircleAlert, ClipboardList, Copy, GraduationCap, ListChecks, Pencil, Play, Plus, Square } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { PageHeader } from "@/components/ui/layout/page-header";
@@ -30,6 +30,8 @@ export type ExamListItem = Pick<Exam, "id" | "name" | "active" | "createdAt" | "
     ticketsHref: string | null;
     /** Название набора билетов с тем же PDF. */
     ticketSet: string | null;
+    /** Последнее проведение и сколько за него поставлено оценок. null: ставить их не за что. */
+    graded: { runId: string; count: number } | null;
 };
 
 type Props = {
@@ -151,6 +153,16 @@ function ExamRow({ exam, finished = false }: { exam: ExamListItem; finished?: bo
                     >
                         <ListChecks size={16} aria-hidden />
                         {t("home.live.title")}
+                    </Link>
+                )}
+                {exam.graded && (
+                    <Link
+                        href={`/exam/runs/${exam.graded.runId}`}
+                        prefetch={false}
+                        className={cn("btn btn-secondary", styles.live)}
+                    >
+                        <GraduationCap size={16} aria-hidden />
+                        {t("home.grades.title")}
                     </Link>
                 )}
                 <ActionMenu
