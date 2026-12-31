@@ -12,7 +12,7 @@ import { upcomingExams } from "@/utils/exams/plan-exams";
 import { keepHyphens } from "@/utils/text/keep-hyphens";
 import styles from "./student-header.module.css";
 
-/** Шапка кабинета: кто вошёл, его группа и что ждёт дальше. */
+/** Шапка кабинета: кто вошёл, его группа и что ждёт дальше. exams: только непрошедшие экзамены. */
 export async function StudentHeader({ student, groups, exams }: { student: Student; groups: string[]; exams: StudentAssignment[] }) {
     const { t, locale } = await getTranslator();
     const today = dayInKyiv(new Date());

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, ChevronRight, ClipboardList, Ticket } from "lucide-react";
+import { LocalTime } from "@/components/ui/data/local-time";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { PageStack } from "@/components/ui/layout/page-header";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
@@ -7,66 +8,77 @@ import { Typography } from "@/components/ui/typography";
 import { getTranslator } from "@/i18n/server";
 import type { StudentAssignment } from "@/lib/exams/exams";
 import type { Student } from "@/types/student";
+import { dayInKyiv } from "@/utils/date/calendar";
+import { currentExams, finishedExams } from "@/utils/exams/plan-exams";
 import { formatSchedule } from "@/utils/exams/schedule";
 import { StudentHeader } from "./student-header";
 import styles from "./student-exam-list.module.css";
 
-/** Личный кабинет студента: кто вошёл и какие экзамены назначены. */
+/** Личный кабинет студента: кто вошёл, какие экзамены его ждут и какие уже прошли. */
 export async function StudentExamList({ student, groups, exams }: { student: Student; groups: string[]; exams: StudentAssignment[] }) {
-    const { t, locale } = await getTranslator();
-    // Идущие экзамены первыми: ради них сюда и заходят
-    const sorted = [...exams].sort((a, b) => Number(b.active) - Number(a.active));
-
-    const dates = new Map(sorted.map(exam => [exam.id, formatSchedule(exam.schedule, locale)]));
+    const { t } = await getTranslator();
+    const today = dayInKyiv(new Date());
+    const current = currentExams(exams, today);
+    const finished = finishedExams(exams, today);
 
     return (
         <PageStack>
-            <StudentHeader student={student} groups={groups} exams={exams} />
+            <StudentHeader student={student} groups={groups} exams={current} />
 
             <section className={styles.exams} aria-labelledby="exams-title">
                 <Typography type="h4" as="h2" id="exams-title">{t("home.exams")}</Typography>
-                {sorted.length
-                    ? (
-                            <ul className={styles.list}>
-                                {sorted.map(exam => (
-                                    <li key={exam.id}>
-                                        <Link className={styles.exam} href={`/student/exam/${exam.id}`}>
-                                            <span className={styles.examText}>
-                                                <span className={styles.examTitle}>
-                                                    <span className={styles.examName}>{exam.name}</span>
-                                                    {(dates.get(exam.id) || exam.student.ticketNumber !== null) && (
-                                                        <span className={styles.meta}>
-                                                            {dates.get(exam.id) && (
-                                                                <span>
-                                                                    <CalendarDays aria-hidden />
-                                                                    {dates.get(exam.id)}
-                                                                </span>
-                                                            )}
-                                                            {exam.student.ticketNumber !== null && (
-                                                                <span>
-                                                                    <Ticket aria-hidden />
-                                                                    {t("home.cabinet.ticket", { n: exam.student.ticketNumber })}
-                                                                </span>
-                                                            )}
-                                                        </span>
-                                                    )}
-                                                </span>
-                                                <StatusPill tone={exam.active ? "ok" : "neutral"}>
-                                                    {t(exam.active ? "home.examActive" : "home.examInactive")}
-                                                </StatusPill>
-                                            </span>
-                                            <ChevronRight className={styles.arrow} size={18} aria-hidden />
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        )
+                {current.length
+                    ? <ul className={styles.list}>{current.map(exam => <ExamRow key={exam.id} exam={exam} />)}</ul>
                     : (
                             <div className="card">
                                 <EmptyState icon={ClipboardList} title={t("home.noExams")}>{t("home.noExamsStudent")}</EmptyState>
                             </div>
                         )}
             </section>
+            {finished.length > 0 && (
+                <section className={styles.exams} aria-labelledby="finished-title">
+                    <Typography type="h4" as="h2" id="finished-title">{t("home.finishedExams")}</Typography>
+                    <ul className={styles.list}>{finished.map(exam => <ExamRow key={exam.id} exam={exam} finished />)}</ul>
+                </section>
+            )}
         </PageStack>
+    );
+}
+
+async function ExamRow({ exam: { id, name, active, schedule, finishedAt, student: { ticketNumber } }, finished = false }: { exam: StudentAssignment; finished?: boolean }) {
+    const { t, locale } = await getTranslator();
+    // У прошедшего экзамена важно, когда он был на самом деле, а не на когда его назначали
+    const date = finished ? <LocalTime iso={finishedAt!} /> : formatSchedule(schedule, locale);
+
+    return (
+        <li>
+            <Link className={styles.exam} href={`/student/exam/${id}`}>
+                <span className={styles.examText}>
+                    <span className={styles.examTitle}>
+                        <span className={styles.examName}>{name}</span>
+                        {(date || ticketNumber !== null) && (
+                            <span className={styles.meta}>
+                                {date && (
+                                    <span>
+                                        <CalendarDays aria-hidden />
+                                        {date}
+                                    </span>
+                                )}
+                                {ticketNumber !== null && (
+                                    <span>
+                                        <Ticket aria-hidden />
+                                        {t("home.cabinet.ticket", { n: ticketNumber })}
+                                    </span>
+                                )}
+                            </span>
+                        )}
+                    </span>
+                    <StatusPill tone={active ? "ok" : "neutral"}>
+                        {t(active ? "home.examActive" : finished ? "home.examFinished" : "home.examInactive")}
+                    </StatusPill>
+                </span>
+                <ChevronRight className={styles.arrow} size={18} aria-hidden />
+            </Link>
+        </li>
     );
 }

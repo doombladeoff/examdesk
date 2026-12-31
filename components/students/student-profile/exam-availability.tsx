@@ -9,9 +9,9 @@ import { reportTicketOpened } from "@/lib/actions/exam-activity";
 import { statusDelay } from "@/utils/exams/status-delay";
 import styles from "../home/student-home.module.css";
 
-type ExamStatus = { active: boolean; name: string; revision?: number };
+type ExamStatus = { active: boolean; finished: boolean; name: string; revision?: number };
 type Availability = ExamStatus & { canOpen: boolean; examId: string };
-const Context = createContext<Availability>({ active: false, name: "", canOpen: false, examId: "" });
+const Context = createContext<Availability>({ active: false, finished: false, name: "", canOpen: false, examId: "" });
 
 export function examStatusUrl(examId: string) {
     return `/api/exam/status?examId=${encodeURIComponent(examId)}`;
@@ -81,13 +81,13 @@ export function useExamAvailability() {
 }
 
 export function StudentExamStatus({ assignedName }: { assignedName?: string | null }) {
-    const { active, name } = useExamAvailability();
+    const { active, finished, name } = useExamAvailability();
     const { t } = useI18n();
     return (
         <div className={styles.exam} role="status">
             <Typography type="h1" className={styles.examName}>{name || assignedName || t("home.examTitle")}</Typography>
             <StatusPill tone={active ? "ok" : "neutral"}>
-                {t(active ? "home.examActive" : "home.examInactive")}
+                {t(active ? "home.examActive" : finished ? "home.examFinished" : "home.examInactive")}
             </StatusPill>
         </div>
     );

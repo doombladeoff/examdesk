@@ -10,6 +10,8 @@ import { getTranslator } from "@/i18n/server";
 import { recordActivity } from "@/lib/exams/exam-activity";
 import { findExamStudent } from "@/lib/exams/exams";
 import { getSession, verifiedEmail } from "@/lib/auth/session";
+import { dayInKyiv } from "@/utils/date/calendar";
+import { isFinished } from "@/utils/exams/plan-exams";
 
 export async function generateMetadata(): Promise<Metadata> {
     const { t } = await getTranslator();
@@ -33,7 +35,7 @@ export default async function StudentExamPage({ params }: { params: Promise<{ id
                 <BackLink href="/">{t("home.exams")}</BackLink>
                 <ExamAvailability
                     key={exam.id}
-                    initial={{ active: exam.active, name: exam.name, revision: exam.revision }}
+                    initial={{ active: exam.active, finished: isFinished(exam, dayInKyiv(new Date())), name: exam.name, revision: exam.revision }}
                     assignedName={exam.name}
                     examId={exam.id}
                 >
