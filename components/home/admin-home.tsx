@@ -8,7 +8,7 @@ import { Messages } from "@/i18n/messages-provider";
 import { RUNS_PAGE_SIZE, listExamRuns } from "@/lib/exams/exam-runs";
 import { listExams } from "@/lib/exams/exams";
 import { dayInKyiv } from "@/utils/date/calendar";
-import { pendingExams, upcomingExams } from "@/utils/exams/plan-exams";
+import { currentExams, upcomingExams } from "@/utils/exams/plan-exams";
 import { LEAVE_TRACKING_ENABLED } from "@/utils/tracking/leave-tracking";
 import { ExamHistory } from "./exam-history";
 import { AttentionList } from "./overview/attention-list";
@@ -23,7 +23,7 @@ export async function AdminHome({ page }: { page: number }) {
     const today = dayInKyiv(new Date());
     const [running, attention, upcoming] = await Promise.all([
         loadRunning(exams.filter(exam => exam.active)),
-        loadAttention(pendingExams(exams, today), today),
+        loadAttention(currentExams(exams, today), today),
         loadUpcoming(upcomingExams(exams, today)),
     ]);
     const sections = [

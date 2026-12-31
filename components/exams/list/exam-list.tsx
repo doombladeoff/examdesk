@@ -6,7 +6,6 @@ import { useId, useState, useTransition } from "react";
 import { Archive, CircleAlert, ClipboardList, Copy, ListChecks, Pencil, Play, Plus, Square } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
-import { FormError } from "@/components/ui/forms/form-error";
 import { PageHeader } from "@/components/ui/layout/page-header";
 import { Section } from "@/components/ui/layout/section";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
@@ -18,6 +17,7 @@ import type { StudentsSummary } from "@/utils/exams/summarize-students";
 import { ActionMenu } from "@/components/ui/overlay/action-menu";
 import { ConfirmDialog } from "@/components/ui/overlay/confirm-dialog";
 import { pollLeavesNow } from "@/components/tracking/leave-store";
+import { FinishExam } from "@/components/exams/finish/finish-exam";
 import { CopyExam } from "./copy-exam";
 import { ExamDetails } from "./exam-details";
 import { StartCheck } from "./start-check";
@@ -93,17 +93,17 @@ function ExamRow({ exam, finished = false }: { exam: ExamListItem; finished?: bo
     const reasonId = useId();
     const [failed, setFailed] = useState(false);
     const [checking, setChecking] = useState(false);
-    const [dialog, setDialog] = useState<"copy" | "archive" | null>(null);
+    const [dialog, setDialog] = useState<"copy" | "archive" | "finish" | null>(null);
     const [pending, startTransition] = useTransition();
     const { active, students } = exam;
     // Без студентов запускать нечего, но идущий экзамен завершить можно всегда
     const empty = !active && students.total === 0;
 
     // Новое состояние приходит с сервера: действие обновляет страницу
-    const toggle = () => startTransition(async () => {
+    const start = () => startTransition(async () => {
         setFailed(false);
         try {
-            await setExamStatus(exam.id, !active);
+            await setExamStatus(exam.id, true);
             setChecking(false);
             pollLeavesNow();
         }
@@ -132,16 +132,15 @@ function ExamRow({ exam, finished = false }: { exam: ExamListItem; finished?: bo
                     // Проведённый экзамен запускают редко: кнопка не спорит с теми, что ждут запуска
                     variant={active ? "danger" : finished ? "secondary" : "primary"}
                     className={styles.toggle}
-                    isPending={pending && !checking}
                     disabled={empty}
                     aria-describedby={empty ? reasonId : undefined}
                     onClick={() => {
                         setFailed(false);
-                        if (active) toggle();
+                        if (active) setDialog("finish");
                         else setChecking(true);
                     }}
                 >
-                    {(!pending || checking) && (active ? <Square size={16} aria-hidden /> : <Play size={16} aria-hidden />)}
+                    {active ? <Square size={16} aria-hidden /> : <Play size={16} aria-hidden />}
                     {t(active ? "home.finishExam" : "home.startExam")}
                 </Button>
                 {active && (
@@ -176,7 +175,6 @@ function ExamRow({ exam, finished = false }: { exam: ExamListItem; finished?: bo
                     </span>
                 </Typography>
             )}
-            <div className={styles.error}><FormError>{failed && !checking && t("home.examError")}</FormError></div>
             <CopyExam exam={exam} open={dialog === "copy"} onClose={() => setDialog(null)} />
             <ConfirmDialog
                 open={dialog === "archive"}
@@ -188,8 +186,9 @@ function ExamRow({ exam, finished = false }: { exam: ExamListItem; finished?: bo
                 error={t("home.archiveExamError")}
                 action={() => archiveExam(exam.id)}
             />
+            <FinishExam exam={exam} open={dialog === "finish"} onClose={() => setDialog(null)} />
             {checking && (
-                <StartCheck exam={exam} pending={pending} failed={failed} onClose={() => setChecking(false)} onStart={toggle} />
+                <StartCheck exam={exam} pending={pending} failed={failed} onClose={() => setChecking(false)} onStart={start} />
             )}
         </li>
     );

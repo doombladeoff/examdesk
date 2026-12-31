@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { dayInKyiv } from "@/utils/date/calendar";
-import { currentExams, findProblems, finishedExams, pendingExams, upcomingExams } from "./plan-exams";
+import { currentExams, findProblems, finishedExams, pendingExams, rankProblems, upcomingExams } from "./plan-exams";
 
 const today = "2027-01-12";
 const exam = (id: string, date: string | null, more = {}) =>
@@ -69,6 +69,22 @@ it("finds what needs attention", () => {
     const row = (ticketNumber: number | null, email = "a@example.com") => ({ email, group: "1", ticketNumber });
     expect(findProblems(exam("ok", today), [row(1), row(2)], today)).toBeNull();
     expect(findProblems(exam("empty", "2027-01-11"), [], today)).toMatchObject({ overdue: true, noStudents: true });
-    expect(findProblems(exam("rows", null), [row(3), row(3), row(null, "")], today))
+    expect(findProblems(exam("rows", today), [row(3), row(3), row(null, "")], today))
         .toEqual({ overdue: false, noStudents: false, withoutEmail: 1, withoutTicket: 1, repeated: [3] });
+});
+
+it("mentions missing tickets only when the exam is due", () => {
+    const rows = [{ email: "a@example.com", group: "1", ticketNumber: null }];
+    expect(findProblems(exam("later", "2027-01-13"), rows, today)).toBeNull();
+    expect(findProblems(exam("undated", null), rows, today)).toBeNull();
+    for (const due of [exam("today", today), exam("past", "2027-01-11"), exam("running", null, { active: true })]) {
+        expect(findProblems(due, rows, today)).toMatchObject({ withoutTicket: 1 });
+    }
+});
+
+it("puts exams that only miss tickets last", () => {
+    const row = (ticketNumber: number | null, email = "a@example.com") => ({ email, group: "1", ticketNumber });
+    const found = [exam("tickets", today), exam("email", "2027-01-20")].map((item, i) =>
+        ({ id: item.id, problems: findProblems(item, [i ? row(1, "") : row(null)], today)! }));
+    expect(ids(rankProblems(found))).toEqual(["email", "tickets"]);
 });

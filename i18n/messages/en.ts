@@ -195,7 +195,17 @@ export const en: Messages = {
         ticketRepeated: "Another student already has this ticket",
         ticketsRepeated: "Tickets repeated within a group: {tickets}. You can still save the exam.",
         ticketsRepeatedAll: "Repeated tickets: {tickets}. You can still save the exam.",
+        finish: {
+            title: "Finish the exam?",
+            description: "{name}. Students will no longer be able to open their tickets.",
+            counting: "Counting opened tickets…",
+            opened: "Tickets opened: {opened} of {total}.",
+            unknown: "Could not count opened tickets.",
+        },
         check: {
+            assign: "Assign at random",
+            assignFailed: "Could not assign tickets. The exam may have been changed in another window: close this one and try again.",
+            fewAll: "Students who need a ticket: {students}, free tickets: {tickets}. They cannot be assigned without repeats.",
             title: "Check before starting",
             checking: "Checking…",
             unknown: "Could not check",

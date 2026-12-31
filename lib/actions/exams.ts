@@ -15,6 +15,7 @@ import type { Answer } from "@/types/answer";
 import type { ExamSchedule } from "@/types/exam-schedule";
 import { checkExamData, type ExamCheck } from "@/utils/exams/check-exam";
 import { findScheduleError, readSchedule } from "@/utils/exams/schedule";
+import { distributeTickets } from "@/utils/tickets/distribute-tickets";
 import { MAX_ARCHIVE_ACTION, MAX_EXAM_STUDENTS, findStudentRowError, isExamId, isTicketLink, isValidName, normalizeEmail } from "@/utils/validation/exam-validation";
 import { randomUUID } from "node:crypto";
 
@@ -195,6 +196,33 @@ export async function checkExam(id: string): Promise<ExamCheck> {
         pdf: !fileId ? "external" : pages ? "ok" : "failed",
         pages: pages || null,
     });
+}
+
+export type AssignResult =
+    | { ok: true; check: ExamCheck }
+    /** pdf: страницы не посчитать. few: в группе (или во всём списке) билетов меньше, чем студентов. */
+    | { ok: false; reason: "pdf" }
+    | { ok: false; reason: "few"; group: string | null; students: number; tickets: number };
+
+/** Раздаёт случайные билеты тем, у кого их нет. Уже назначенные номера не меняются. */
+export async function assignMissingTickets(id: string): Promise<AssignResult> {
+    await assertAdmin();
+    const exam = await findExam(id);
+    if (!exam || exam.active) throw new Error("Exam cannot be changed");
+    const pages = await countTickets(exam.ticketUrl);
+    if (!pages) return { ok: false, reason: "pdf" };
+
+    const unique = exam.uniqueTickets === true;
+    const result = distributeTickets(await listExamStudents(exam), pages, { keep: true, together: unique });
+    if (!result.ok) {
+        const { group, students, tickets } = result;
+        return { ok: false, reason: "few", group: unique ? null : group, students, tickets };
+    }
+    // Как и форма: новая версия списка целиком, а при чужой правке ничего не сохраняется
+    if (result.assigned) {
+        await editExam(id, exam.revision, exam.name, exam.ticketUrl, result.students, { schedule: exam.schedule, uniqueTickets: unique });
+    }
+    return { ok: true, check: checkExamData(result.students, { unique, pdf: "ok", pages }) };
 }
 
 export async function setExamStatus(id: string, active: boolean) {

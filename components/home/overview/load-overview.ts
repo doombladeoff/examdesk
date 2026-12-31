@@ -2,7 +2,7 @@ import "server-only";
 import { listActivity } from "@/lib/exams/exam-activity";
 import { getExamStudents, type Exam } from "@/lib/exams/exams";
 import type { ExamActivity } from "@/types/exam-activity";
-import { findProblems, type ExamProblems } from "@/utils/exams/plan-exams";
+import { findProblems, rankProblems, type ExamProblems } from "@/utils/exams/plan-exams";
 import { summarizeStudents, type StudentsSummary } from "@/utils/exams/summarize-students";
 
 export type RunningExam = Pick<Exam, "id" | "name" | "active" | "revision" | "startedAt"> & {
@@ -31,7 +31,7 @@ export async function loadAttention(exams: Exam[], today: string): Promise<Atten
         name: exam.name,
         problems: findProblems(exam, await getExamStudents(exam), today),
     })));
-    return checked.flatMap(({ problems, ...exam }) => problems ? [{ ...exam, problems }] : []);
+    return rankProblems(checked.flatMap(({ problems, ...exam }) => problems ? [{ ...exam, problems }] : []));
 }
 
 export type UpcomingExam = Pick<Exam, "id" | "name" | "schedule"> & { students: StudentsSummary };

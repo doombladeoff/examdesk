@@ -18,11 +18,13 @@ type Props = {
     description: ReactNode;
     error: string;
     danger?: boolean;
+    /** Красная кнопка, но знак внимания вместо корзины: ничего не удаляется. */
+    warning?: boolean;
     action: () => Promise<void>;
 };
 
 /** Окно, которое спрашивает подтверждение и выполняет действие. */
-export function ConfirmDialog({ open, onClose, icon: Icon, label, title, description, error, danger = false, action }: Props) {
+export function ConfirmDialog({ open, onClose, icon: Icon, label, title, description, error, danger = false, warning = false, action }: Props) {
     const { t } = useI18n();
     const router = useRouter();
     const [failed, setFailed] = useState(false);
@@ -45,13 +47,13 @@ export function ConfirmDialog({ open, onClose, icon: Icon, label, title, descrip
     });
 
     return (
-        <Dialog open={open} onClose={close} pending={pending} tone={danger ? "danger" : undefined} title={title} description={description}>
+        <Dialog open={open} onClose={close} pending={pending} tone={danger ? "danger" : warning ? "warning" : undefined} title={title} description={description}>
             <FormError>{failed && error}</FormError>
             <DialogActions>
                 <Button variant="tertiary" disabled={pending} data-autofocus onClick={close}>
                     {t("common.cancel")}
                 </Button>
-                <Button variant={danger ? "danger" : "primary"} isPending={pending} onClick={confirm}>
+                <Button variant={danger || warning ? "danger" : "primary"} isPending={pending} onClick={confirm}>
                     {!pending && <Icon size={16} aria-hidden />}
                     {label}
                 </Button>

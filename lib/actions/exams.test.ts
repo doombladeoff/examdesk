@@ -1,10 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import type { Answer } from "@/types/answer";
 
 type Data = Record<string, unknown>;
 const { exams, runs, state } = vi.hoisted(() => ({
     exams: new Map<string, Record<string, unknown>>(),
     runs: new Map<string, Record<string, unknown>>(),
-    state: { students: 0, admin: true, uid: "olena", reports: [] as string[] },
+    state: { students: 0, admin: true, uid: "olena", reports: [] as string[], rows: [] as Answer[], saved: [] as Answer[], pages: 5 as number | null },
 }));
 
 vi.mock("server-only", () => ({}));
@@ -20,14 +21,23 @@ vi.mock("@/lib/exams/exams", async importOriginal => ({
     ...await importOriginal<typeof import("@/lib/exams/exams")>(),
     forgetLiveExam: () => {},
     studentKey: (email: string) => email,
+    listExamStudents: async () => state.rows,
     examStudents: () => ({ count: () => ({ get: async () => ({ data: () => ({ count: state.students }) }) }) }),
 }));
 // Отчёт читает экзамен таким, какой он в этот момент: по отметке видно, до или после записи его сохранили
 vi.mock("@/lib/exams/run-report", () => ({
     saveRunReport: async (id: string) => void state.reports.push(`${exams.get(id)?.active ? "running" : "stopped"} ${state.students}`),
 }));
+vi.mock("@/lib/pdf/ticket-pdf", () => ({
+    getTicketCount: async () => {
+        if (state.pages === null) throw new Error("Drive is unavailable");
+        return state.pages;
+    },
+}));
 vi.mock("@/lib/firebase/batch", () => ({
-    writeInBatches: async () => {},
+    writeInBatches: async (_db: unknown, items: { student?: Answer }[]) => {
+        if (items[0]?.student) state.saved = items.map(item => item.student!);
+    },
     deleteByQuery: async () => {
         state.students = 0;
     },
@@ -39,7 +49,7 @@ vi.mock("@/lib/firebase/admin-db", () => ({
             set: async (data: Data) => void exams.set(id, data),
             get: async () => ({ exists: exams.has(id), data: () => exams.get(id) }),
             delete: async () => void exams.delete(id),
-            collection: () => ({ get: async () => ({ docs: [] }) }),
+            collection: () => ({ doc: () => ({}), get: async () => ({ docs: [] }) }),
             update: (patch: Data) => void exams.set(id, { ...exams.get(id), ...patch }),
         });
         const runDoc = (id = `run${runs.size + 1}`) => ({
@@ -60,7 +70,7 @@ vi.mock("@/lib/firebase/admin-db", () => ({
     },
 }));
 
-import { archiveExam, copyExam, createExam, deleteExams, editExam, restoreExams, setExamStatus } from "./exams";
+import { archiveExam, assignMissingTickets, copyExam, createExam, deleteExams, editExam, restoreExams, setExamStatus } from "./exams";
 
 const ticketUrl = "https://drive.google.com/file/d/abc/view";
 
@@ -68,6 +78,9 @@ beforeEach(() => {
     exams.clear();
     runs.clear();
     state.reports = [];
+    state.rows = [];
+    state.saved = [];
+    state.pages = 5;
     state.uid = "olena";
     exams.set("source", { name: "Math", ticketUrl, active: true, ready: true, studentVersion: "v1", startedAt: "before" });
     state.students = 0;
@@ -211,4 +224,30 @@ it("saves the date and time of an exam and rejects an impossible range", async (
     await expect(createExam("Math", ticketUrl, [], wrong)).rejects.toThrow();
     await expect(editExam("source", 1, "Math", ticketUrl, null, wrong)).rejects.toThrow();
     expect(exams.get("source")).toMatchObject({ revision: 1 });
+});
+
+const answer = (email: string, group: string, ticketNumber: number | null): Answer => ({ name: email, email: `${email}@example.com`, group, choice: "", ticketNumber });
+
+it("gives tickets only to students who have none", async () => {
+    exams.set("source", { ...exams.get("source"), active: false, uniqueTickets: true });
+    state.rows = [answer("a", "1", 4), answer("b", "1", null), answer("c", "2", null)];
+    expect(await assignMissingTickets("source")).toMatchObject({ ok: true, check: { withoutTicket: { total: 0 }, repeated: [], pages: 5 } });
+    expect(state.saved.map(row => row.email)).toEqual(["a@example.com", "b@example.com", "c@example.com"]);
+    expect(state.saved[0].ticketNumber).toBe(4);
+    expect(new Set(state.saved.map(row => row.ticketNumber)).size).toBe(3);
+    expect(exams.get("source")).toMatchObject({ name: "Math", ticketUrl, revision: 1, uniqueTickets: true, active: false });
+});
+
+it("saves nothing when tickets cannot be given", async () => {
+    state.rows = [answer("a", "1", null), answer("b", "1", null)];
+    await expect(assignMissingTickets("source")).rejects.toThrow(); // идёт
+    exams.set("source", { ...exams.get("source"), active: false });
+    state.pages = 1;
+    expect(await assignMissingTickets("source")).toEqual({ ok: false, reason: "few", group: "1", students: 2, tickets: 1 });
+    state.pages = null;
+    expect(await assignMissingTickets("source")).toEqual({ ok: false, reason: "pdf" });
+    state.admin = false;
+    await expect(assignMissingTickets("source")).rejects.toThrow("Unauthorized");
+    expect(state.saved).toEqual([]);
+    expect(exams.get("source")).not.toHaveProperty("revision");
 });

@@ -41,6 +41,11 @@
     font-weight: 600;
 }
 
+.action {
+    justify-self: start;
+    margin-top: 0.625rem;
+}
+
 .note {
     color: var(--muted);
     font-size: 0.9375rem;

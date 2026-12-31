@@ -103,10 +103,6 @@
     gap: 0.625rem;
 }
 
-.error {
-    grid-column: 1 / -1;
-}
-
 /* Почему экзамен нельзя запустить */
 .reason {
     display: flex;
@@ -186,9 +182,5 @@
 
     .reason {
         margin-top: 0;
-    }
-
-    .error:not(:has(p)) {
-        display: none;
     }
 }

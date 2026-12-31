@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { CircleAlert, CircleCheck, CircleDashed, Play } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CircleAlert, CircleCheck, CircleDashed, Play, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/actions/button";
 import { FormError } from "@/components/ui/forms/form-error";
 import { Dialog, DialogActions } from "@/components/ui/overlay/dialog";
 import { useI18n } from "@/i18n/client";
-import { checkExam } from "@/lib/actions/exams";
+import { assignMissingTickets, checkExam } from "@/lib/actions/exams";
 import type { Affected, ExamCheck } from "@/utils/exams/check-exam";
 import styles from "./start-check.module.css";
 
@@ -23,6 +23,10 @@ export function StartCheck({ exam, pending, failed, onClose, onStart }: Props) {
     const { t } = useI18n();
     const [check, setCheck] = useState<ExamCheck | "failed" | null>(null);
 
+    const [assigning, setAssigning] = useState(false);
+    const [error, setError] = useState("");
+    const startRef = useRef<HTMLButtonElement>(null);
+
     useEffect(() => {
         let live = true;
         checkExam(exam.id).then(result => live && setCheck(result), () => live && setCheck("failed"));
@@ -37,17 +41,38 @@ export function StartCheck({ exam, pending, failed, onClose, onStart }: Props) {
         const rest = total - list.length;
         return rest > 0 ? `${shown} ${t("home.examMore", { n: rest })}` : shown;
     };
-    const row = (title: string, problem: (check: ExamCheck) => string | false, fine: (check: ExamCheck) => string) => {
+    const assign = async () => {
+        setAssigning(true);
+        setError("");
+        try {
+            const answer = await assignMissingTickets(exam.id);
+            if (answer.ok) setCheck(answer.check);
+            else if (answer.reason === "pdf") setError(t("home.check.pdfFailed"));
+            else {
+                const { group, students, tickets } = answer;
+                setError(group === null
+                    ? t("home.check.fewAll", { students, tickets })
+                    : t("home.randomErrorGroup", { group: group || t("home.noGroup"), students, tickets }));
+            }
+        }
+        catch { setError(t("home.check.assignFailed")); }
+        finally {
+            setAssigning(false);
+            // Кнопка раздачи исчезла или была недоступна: фокус не должен потеряться
+            requestAnimationFrame(() => startRef.current?.focus());
+        }
+    };
+    const row = (title: string, problem: (check: ExamCheck) => string | false, fine: (check: ExamCheck) => string, action?: ReactNode) => {
         const text = result && problem(result);
         return (
-            <Row key={title} title={title} tone={!result ? "wait" : text ? "warn" : "ok"}>
+            <Row key={title} title={title} tone={!result ? "wait" : text ? "warn" : "ok"} action={text && action}>
                 {result ? text || fine(result) : t(check === "failed" ? "home.check.unknown" : "home.check.checking")}
             </Row>
         );
     };
 
     return (
-        <Dialog open onClose={onClose} pending={pending} title={t("home.check.title")} description={exam.name}>
+        <Dialog open onClose={onClose} pending={pending || assigning} title={t("home.check.title")} description={exam.name}>
             <ul className={styles.rows} aria-busy={check === null}>
                 {row(
                     t("home.check.email"),
@@ -58,6 +83,13 @@ export function StartCheck({ exam, pending, failed, onClose, onStart }: Props) {
                     t("home.examTicketsTitle"),
                     c => c.withoutTicket.total > 0 && t("home.check.ticketMissing", { names: names(c.withoutTicket) }),
                     () => t("home.examAllTickets"),
+                    // Страницы чужого файла не посчитать, поэтому и раздать билеты нельзя
+                    result?.pdf === "ok" && (
+                        <Button variant="secondary" size="sm" className={styles.action} isPending={assigning} disabled={pending} onClick={assign}>
+                            {!assigning && <Shuffle size={16} aria-hidden />}
+                            {t("home.check.assign")}
+                        </Button>
+                    ),
                 )}
                 {row(
                     t("home.check.repeats"),
@@ -74,10 +106,10 @@ export function StartCheck({ exam, pending, failed, onClose, onStart }: Props) {
                     c => t("home.check.pdfOk", { n: c.pages ?? 0 }),
                 )}
             </ul>
-            <FormError>{failed && t("home.examError")}</FormError>
+            <FormError>{error || (failed && t("home.examError"))}</FormError>
             <DialogActions>
-                <Button variant="tertiary" disabled={pending} onClick={onClose}>{t("common.cancel")}</Button>
-                <Button variant="primary" data-autofocus isPending={pending} onClick={onStart}>
+                <Button variant="tertiary" disabled={pending || assigning} onClick={onClose}>{t("common.cancel")}</Button>
+                <Button ref={startRef} variant="primary" data-autofocus disabled={assigning} isPending={pending} onClick={onStart}>
                     {!pending && <Play size={16} aria-hidden />}
                     {t("home.startExam")}
                 </Button>
@@ -88,7 +120,7 @@ export function StartCheck({ exam, pending, failed, onClose, onStart }: Props) {
 
 const ICONS = { ok: CircleCheck, warn: CircleAlert, wait: CircleDashed };
 
-function Row({ title, tone, children }: { title: string; tone: keyof typeof ICONS; children: ReactNode }) {
+function Row({ title, tone, action, children }: { title: string; tone: keyof typeof ICONS; action?: ReactNode; children: ReactNode }) {
     const Icon = ICONS[tone];
     return (
         <li className={styles.row} data-tone={tone}>
@@ -96,6 +128,7 @@ function Row({ title, tone, children }: { title: string; tone: keyof typeof ICON
             <div className={styles.text}>
                 <span className={styles.title}>{title}</span>
                 <span className={styles.note}>{children}</span>
+                {action}
             </div>
         </li>
     );

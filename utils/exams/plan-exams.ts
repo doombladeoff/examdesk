@@ -13,9 +13,12 @@ function isDone({ finishedAt, schedule: { date, start } }: PlannedExam, today: s
     return day > date || (day === date && (!start || timeInKyiv(finishedAt) >= start));
 }
 
+/** Экзамен прошёл и сейчас не идёт. */
+export const isFinished = (exam: PlannedExam, today: string) => !exam.active && isDone(exam, today);
+
 /** Экзамены, которые ещё нужно провести или которые идут: только их и стоит проверять. */
 export function pendingExams<T extends PlannedExam>(exams: readonly T[], today: string) {
-    return exams.filter(exam => exam.active || !isDone(exam, today));
+    return exams.filter(exam => !isFinished(exam, today));
 }
 
 /** Порядок по назначенному времени. В тот же день сначала те, у кого указано время, без даты последние. */
@@ -32,7 +35,7 @@ export function currentExams<T extends PlannedExam>(exams: readonly T[], today: 
 /** Проведённые экзамены, последние первыми. Вместе с currentExams дают весь список без повторов. */
 export function finishedExams<T extends PlannedExam>(exams: readonly T[], today: string) {
     return exams
-        .filter(exam => !exam.active && isDone(exam, today))
+        .filter(exam => isFinished(exam, today))
         .sort((a, b) => b.finishedAt!.localeCompare(a.finishedAt!));
 }
 
@@ -48,6 +51,7 @@ export type ExamProblems = {
     overdue: boolean;
     noStudents: boolean;
     withoutEmail: number;
+    /** Только в день экзамена и позже: раньше билеты ещё и не должны быть розданы. */
     withoutTicket: number;
     repeated: number[];
 };
@@ -58,13 +62,22 @@ export function findProblems(
     students: readonly Row[],
     today: string,
 ): ExamProblems | null {
+    const { date } = exam.schedule;
+    const due = exam.active || (date !== null && date <= today);
     const problems: ExamProblems = {
-        overdue: !exam.active && !exam.finishedAt && exam.schedule.date !== null && exam.schedule.date < today,
+        overdue: !exam.active && !exam.finishedAt && date !== null && date < today,
         noStudents: students.length === 0,
         withoutEmail: students.filter(student => !student.email.trim()).length,
-        withoutTicket: students.filter(student => student.ticketNumber === null).length,
+        withoutTicket: due ? students.filter(student => student.ticketNumber === null).length : 0,
         repeated: findRepeats(students, exam.uniqueTickets === true).tickets,
     };
     const { overdue, noStudents, withoutEmail, withoutTicket, repeated } = problems;
     return overdue || noStudents || withoutEmail || withoutTicket || repeated.length ? problems : null;
+}
+
+/** Сначала то, что само не исправится. Нерозданные билеты последние: их раздают перед самым запуском. */
+export function rankProblems<T extends { problems: ExamProblems }>(exams: readonly T[]) {
+    const serious = ({ problems: { overdue, noStudents, withoutEmail, repeated } }: T) =>
+        Number(overdue || noStudents || withoutEmail > 0 || repeated.length > 0);
+    return [...exams].sort((a, b) => serious(b) - serious(a));
 }

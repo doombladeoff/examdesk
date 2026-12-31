@@ -1,15 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { CalendarDays, Clock3, Square } from "lucide-react";
+import { FinishExam } from "@/components/exams/finish/finish-exam";
 import { StudentProgress, type ProgressStudent } from "@/components/exams/progress/student-progress";
 import { Button } from "@/components/ui/actions/button";
 import { ElapsedTime } from "@/components/ui/data/elapsed-time";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
-import { FormError } from "@/components/ui/forms/form-error";
 import { PageHeader } from "@/components/ui/layout/page-header";
 import { useI18n } from "@/i18n/client";
-import { setExamStatus } from "@/lib/actions/exams";
 import type { Exam } from "@/lib/exams/exams";
 import type { ExamActivity } from "@/types/exam-activity";
 import { formatDuration } from "@/utils/date/date";
@@ -29,28 +28,19 @@ type Props = {
 export function LiveExam({ exam, students, activity, cursor }: Props) {
     const { t, locale } = useI18n();
     const { byEmail, offline } = useExamActivity({ exam, activity, cursor });
-    const [failed, setFailed] = useState(false);
-    const [pending, startTransition] = useTransition();
-    const { id, active, startedAt, finishedAt } = exam;
+    const [finishing, setFinishing] = useState(false);
+    const { active, startedAt, finishedAt } = exam;
 
     const schedule = formatSchedule(exam.schedule, locale);
     const duration = !active && startedAt && finishedAt ? Date.parse(finishedAt) - Date.parse(startedAt) : 0;
-
-    const finish = () => startTransition(async () => {
-        setFailed(false);
-        try {
-            await setExamStatus(id, false);
-        }
-        catch { setFailed(true); }
-    });
 
     return (
         <>
             <PageHeader
                 title={exam.name}
                 action={active && (
-                    <Button variant="danger" isPending={pending} onClick={finish}>
-                        {!pending && <Square size={16} aria-hidden />}
+                    <Button variant="danger" onClick={() => setFinishing(true)}>
+                        <Square size={16} aria-hidden />
                         {t("home.finishExam")}
                     </Button>
                 )}
@@ -73,7 +63,7 @@ export function LiveExam({ exam, students, activity, cursor }: Props) {
                 )}
                 <span role="status">{offline && t("home.live.offline")}</span>
             </div>
-            <FormError>{failed && t("home.examError")}</FormError>
+            <FinishExam exam={exam} open={finishing} onClose={() => setFinishing(false)} />
 
             <StudentProgress students={students} byEmail={byEmail} />
         </>
