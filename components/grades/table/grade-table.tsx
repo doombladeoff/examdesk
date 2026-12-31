@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, type CSSProperties } from "react";
-import { GripVertical, Plus, Trash2, Upload } from "lucide-react";
+import { FlaskConical, GripVertical, Plus, Trash2, Upload } from "lucide-react";
+import { ExcelEditor, type OpenedFile } from "@/components/grades/excel-editor";
 import { GradeField } from "@/components/grades/grade-field";
 import { useGrades, type RunGrades } from "@/components/grades/use-grades";
 import { Button } from "@/components/ui/actions/button";
@@ -15,7 +16,7 @@ import { addTableColumn, deleteGradeTable, deleteTableColumn, linkTableStudent, 
 import type { CellColor, ColumnPlace, GradeTable as Table, TableCell, TableRow } from "@/types/grade-table";
 import { cn } from "@/utils/styles/cn";
 import { applyColors, cellKey, isPaletteColor } from "@/utils/grades/cell-colors";
-import type { ExportedTable } from "@/utils/grades/export-table";
+import { exportTable, type ExportedTable } from "@/utils/grades/export-table";
 import { LOST, cellName, evaluateTable, isFormula, keepRanges, referencedCells, shiftRows, toShown, toStored, type FormulaError } from "@/utils/grades/formula";
 import { cellNumber, totalCell } from "@/utils/grades/grade-table";
 import { columnLetters, textOnFill } from "@/utils/grades/sheet-colors";
@@ -58,6 +59,8 @@ export function GradeTable({ table: loaded, name, roster, students, grades }: Pr
     // Живут здесь, а не в таблице: она создаётся заново вместе с новым набором столбцов
     const runGrades = useGrades(grades);
 
+    /** Копия таблицы, открытая в пробном редакторе. Живёт здесь, чтобы не пропасть при смене столбцов. */
+    const [opened, setOpened] = useState<OpenedFile | null>(null);
 
     const accept = (next: Table) => {
         setTable(next);
@@ -76,7 +79,9 @@ export function GradeTable({ table: loaded, name, roster, students, grades }: Pr
                 onChange={setTable}
                 onReplace={() => setReplacing(true)}
                 onDelete={() => setDeleting(true)}
+                onEdit={opened ? null : data => setOpened({ name, data })}
             />
+            {opened && <ExcelEditor initial={opened} onClose={() => setOpened(null)} />}
             <Dialog wide open={replacing} onClose={() => setReplacing(false)} title={t(table.sheet ? "home.table.replace" : "home.table.import")} description={table.sheet ? t("home.table.replaceText") : undefined}>
                 {replacing && <ImportTable runId={runId} students={students} onSaved={accept} />}
             </Dialog>
@@ -109,9 +114,11 @@ type LoadedProps = {
     onChange: (table: Table) => void;
     onReplace: () => void;
     onDelete: () => void;
+    /** Открыть копию в редакторе Excel. null: он уже открыт. */
+    onEdit: ((data: ArrayBuffer) => void) | null;
 };
 
-function LoadedTable({ name: examName, runId, initial, students, grades, onChange, onReplace, onDelete }: LoadedProps) {
+function LoadedTable({ name: examName, runId, initial, students, grades, onChange, onReplace, onDelete, onEdit }: LoadedProps) {
     const { t, locale } = useI18n();
     const hintId = useId();
     const { version, sheet, columns, weights } = initial;
@@ -281,6 +288,13 @@ function LoadedTable({ name: examName, runId, initial, students, grades, onChang
         colors,
         widths: widths.saved,
     });
+    const openEditor = async () => {
+        try {
+            onEdit?.(await (await exportTable(exported())).arrayBuffer());
+            setError(null);
+        }
+        catch { setError("export"); }
+    };
 
     /** Баллы за экзамен из файла: они видны, пока на сайте нет оценки. */
     const fromFile = new Map(rows.flatMap(({ email, exam = null }) => email && cellNumber(exam) !== null ? [[email, format.format(cellNumber(exam)!)]] : []));
@@ -351,6 +365,10 @@ function LoadedTable({ name: examName, runId, initial, students, grades, onChang
                             table={exported}
                             onError={failed => setError(failed ? "export" : null)}
                         />
+                        <Button variant="secondary" size="sm" disabled={!onEdit} onClick={openEditor}>
+                            <FlaskConical size={16} aria-hidden />
+                            {t("home.table.editor.title")}
+                        </Button>
                         {!version.startsWith(ROSTER_VERSION) && (
                             <Button variant="danger-soft" size="sm" onClick={onDelete}>
                                 <Trash2 size={16} aria-hidden />
