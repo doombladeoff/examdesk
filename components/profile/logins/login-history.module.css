@@ -1,0 +1,79 @@
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.login {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 4rem;
+    padding: 0.625rem 1.5rem;
+}
+
+.login + .login {
+    border-top: 1px solid var(--line);
+}
+
+.login svg {
+    color: var(--muted);
+}
+
+.text {
+    display: grid;
+    min-width: 0;
+    --lh: 1.35;
+}
+
+.device {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.place,
+.time {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.place {
+    overflow-wrap: anywhere;
+}
+
+.time {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.empty {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+}
+
+.hint {
+    margin: 0;
+}
+
+@media (max-width: 40rem) {
+    .login,
+    .empty {
+        padding-inline: 1rem;
+    }
+
+    /* Время под адресом: в одну строку с ним не помещается */
+    .login {
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 0.125rem;
+    }
+
+    .login svg {
+        grid-row: span 2;
+    }
+
+    .time {
+        grid-column: 2;
+        text-align: left;
+    }
+}

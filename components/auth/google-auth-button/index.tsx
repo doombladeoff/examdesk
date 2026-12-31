@@ -21,6 +21,7 @@ type ErrorState = { key: MessageKey; params?: Params } | null;
 // Код ошибки от сервера или Firebase → ключ перевода
 const SESSION_ERRORS: Record<string, MessageKey> = {
     forbidden: "auth.session.forbidden",
+    email_not_allowed: "auth.session.emailNotAllowed",
     recent_login_required: "auth.session.recentLoginRequired",
     invalid_token: "auth.session.invalidToken",
 };

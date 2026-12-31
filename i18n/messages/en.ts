@@ -108,6 +108,7 @@ export const en: Messages = {
         failedCode: "Could not sign in ({code}).",
         session: {
             forbidden: "This account has no access to the console.",
+            emailNotAllowed: "Sign in with your @nure.ua email. This address has no access.",
             recentLoginRequired: "The sign-in has expired. Please try again.",
             invalidToken: "Could not verify the sign-in. Please try again.",
         },
@@ -650,6 +651,13 @@ export const en: Messages = {
             id: "Identifier",
             never: "Never signed in",
             listedAs: "In exam lists",
+        },
+        logins: {
+            title: "Sign-ins",
+            empty: "Will appear after the next sign-in.",
+            unknownDevice: "Unknown device",
+            unknownPlace: "Unknown place",
+            hint: "The last 10 sign-ins are kept. The place is found by IP address, so it is approximate.",
         },
         ticket: {
             title: "Exam ticket",

@@ -122,13 +122,23 @@ Open <https://localhost:3000>. Google sign-in goes through the app's own address
 
 **5. Make yourself a teacher**
 
-Sign in once so that the account exists, then run:
+Try to sign in once so that the account exists (with an email outside `@nure.ua` it is refused at this point), then run:
 
 ```bash
 node --env-file=.env.local scripts/set-admin.mjs teacher@example.com
 ```
 
 Sign in again to get the new rights. Add `remove` after the email to take them away.
+
+**6. Let in another email (optional)**
+
+Only a verified `@nure.ua` email or an account with teacher rights can sign in. To let in a student with another address, have them try to sign in once, then run:
+
+```bash
+node --env-file=.env.local scripts/set-trusted.mjs person@example.com
+```
+
+This gives no teacher rights. `remove` after the email takes the permission away. The domain is set in [`utils/auth/allowed-email.ts`](utils/auth/allowed-email.ts).
 
 ## Preparing the files
 
@@ -179,6 +189,7 @@ types/        shared TypeScript types
 | Collection | What it stores |
 |---|---|
 | `users` | Accounts that have signed in, with their profile data |
+| `userLogins` | The last 10 sign-ins of each person: time, device, IP address and approximate place |
 | `exam` | Exams, with `students` and `activity` subcollections |
 | `examRuns` | History of past exams |
 | `examRunReports` | Student lists and activity of past exams |
@@ -198,6 +209,7 @@ Leave tracking is off now. The switch is `LEAVE_TRACKING_ENABLED` in [`utils/tra
 - A student gets only their own page, and only while the exam is running. With a regular Google Drive file link (`drive.google.com/file/d/…`) they never receive the link itself. Any other link is opened directly, so use that form.
 - Every server action and API route checks the rights itself. Teacher rights are a Firebase Auth claim, not a database field.
 - The browser never talks to Firestore, so its security rules can deny all client access.
+- Every sign-in is stored with its time, device, IP address and approximate place. Only teachers see them, on the person's page.
 - The site asks search engines not to index it.
 
 ## Scripts

@@ -2,8 +2,11 @@ import { after, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminAuth } from "@/lib/firebase/admin-auth";
 import { adminDb } from "@/lib/firebase/admin-db";
+import { recordLogin } from "@/lib/logins/logins";
 import { TEACHER_ROLE } from "@/lib/teachers/role";
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/auth/constants";
+import { canSignIn } from "@/utils/auth/allowed-email";
+import { readLoginSource } from "@/utils/logins/login-source";
 
 export async function POST(request: Request) {
     const body = await request.json().catch(() => null);
@@ -23,6 +26,11 @@ export async function POST(request: Request) {
                 { error: "recent_login_required" },
                 { status: 401 },
             );
+        }
+
+        // До любых записей: чужой аккаунт не попадает ни в users, ни в журнал входов
+        if (!canSignIn(decoded)) {
+            return NextResponse.json({ error: "email_not_allowed" }, { status: 403 });
         }
 
         // Создаём или обновляем /users/{uid}. Выполняется после ответа:
@@ -56,6 +64,10 @@ export async function POST(request: Request) {
         const sessionCookie = await auth.createSessionCookie(idToken, {
             expiresIn: SESSION_MAX_AGE_SECONDS * 1000,
         });
+
+        // Сессия создана: вход состоялся. Запись тоже не задерживает ответ
+        const source = readLoginSource(request.headers);
+        after(() => recordLogin(decoded.uid, source));
 
         const response = NextResponse.json({ ok: true });
         response.cookies.set(SESSION_COOKIE, sessionCookie, {

@@ -6,6 +6,7 @@ import { TeacherProfile } from "@/components/teachers/profile/teacher-profile";
 import { getTranslator } from "@/i18n/server";
 import { requireAdmin } from "@/lib/auth/guards";
 import { listTeacherRuns } from "@/lib/exams/exam-runs";
+import { listLogins } from "@/lib/logins/logins";
 import { getTeacher } from "@/lib/teachers/teachers";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,8 +28,8 @@ export default async function TeacherPage({ params }: Props) {
 
 async function Teacher({ params }: Props) {
     const { id } = await params;
-    const [, teacher, runs] = await Promise.all([requireAdmin(), getTeacher(id), listTeacherRuns(id)]);
+    const [, teacher, runs, logins] = await Promise.all([requireAdmin(), getTeacher(id), listTeacherRuns(id), listLogins(id)]);
     if (!teacher) notFound();
 
-    return <TeacherProfile teacher={teacher} runs={runs} />;
+    return <TeacherProfile teacher={teacher} runs={runs} logins={logins} />;
 }

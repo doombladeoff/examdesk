@@ -1,4 +1,5 @@
 import { ClipboardList, Clock3, Hourglass, Users } from "lucide-react";
+import { LoginHistory } from "@/components/profile/logins/login-history";
 import { ProfileHero } from "@/components/profile/profile-hero";
 import { ProfileRow } from "@/components/profile/profile-row";
 import { ProfileStats } from "@/components/profile/profile-stats";
@@ -11,6 +12,7 @@ import { Typography } from "@/components/ui/typography";
 import { Messages } from "@/i18n/messages-provider";
 import { getTranslator } from "@/i18n/server";
 import type { ExamRun } from "@/types/exam-run";
+import type { Login } from "@/types/login";
 import type { Teacher } from "@/types/teacher";
 import { formatDuration, formatRelative } from "@/utils/date/date";
 import { summarizeRuns } from "@/utils/exams/summarize-runs";
@@ -18,7 +20,7 @@ import { TeacherRuns } from "./teacher-runs";
 import styles from "./teacher-profile.module.css";
 
 /** Страница преподавателя: доступ, проведённые экзамены и сведения об аккаунте. */
-export async function TeacherProfile({ teacher, runs }: { teacher: Teacher; runs: ExamRun[] }) {
+export async function TeacherProfile({ teacher, runs, logins }: { teacher: Teacher; runs: ExamRun[]; logins: Login[] }) {
     const { t, locale } = await getTranslator();
     const { id, lastLoginAt, createdAt, hasAccess } = teacher;
     const { count, students, totalMs } = summarizeRuns(runs);
@@ -56,6 +58,7 @@ export async function TeacherProfile({ teacher, runs }: { teacher: Teacher; runs
                             </dl>
                             {!hasAccess && <Typography type="body-sm" color="muted" className={styles.hint}>{t("teachers.noAccessHint")}</Typography>}
                         </Section>
+                        <LoginHistory logins={logins} />
                     </div>
                 </div>
             </div>
