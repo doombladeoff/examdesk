@@ -26,7 +26,7 @@ export async function TeacherProfile({ teacher, runs, logins }: { teacher: Teach
     const { count, students, totalMs } = summarizeRuns(runs);
 
     return (
-        <Messages ns={["teachers", "home"]}>
+        <Messages ns={["teachers", "home", "profile"]}>
             <div className={profile.root}>
                 <ProfileHero back={{ href: "/admin/teachers", label: t("shell.nav.teachers") }} person={teacher}>
                     <TeacherAccess granted={hasAccess} />
@@ -58,7 +58,7 @@ export async function TeacherProfile({ teacher, runs, logins }: { teacher: Teach
                             </dl>
                             {!hasAccess && <Typography type="body-sm" color="muted" className={styles.hint}>{t("teachers.noAccessHint")}</Typography>}
                         </Section>
-                        <LoginHistory logins={logins} />
+                        <LoginHistory uid={id} logins={logins} />
                     </div>
                 </div>
             </div>

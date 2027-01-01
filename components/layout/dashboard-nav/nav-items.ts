@@ -1,4 +1,4 @@
-import { Activity, ClipboardList, House, Presentation, Ticket, Users, type LucideIcon } from "lucide-react";
+import { Activity, ClipboardList, House, Presentation, ShieldCheck, Ticket, Users, type LucideIcon } from "lucide-react";
 import type { MessageKey } from "@/i18n/types";
 import { LEAVE_TRACKING_ENABLED } from "@/utils/tracking/leave-tracking";
 
@@ -13,6 +13,7 @@ export const MANAGEMENT_ITEMS: NavItem[] = [
     { href: "/admin/ticket-sets", label: "shell.nav.tickets", icon: Ticket },
     { href: "/admin/students", label: "shell.nav.students", icon: Users },
     { href: "/admin/teachers", label: "shell.nav.teachers", icon: Presentation },
+    { href: "/admin/access", label: "shell.nav.access", icon: ShieldCheck },
 ];
 
 export function isActiveItem(href: string, pathname: string) {

@@ -12,10 +12,12 @@ type Props = {
     person: { name: string; email: string; photo?: string | null };
     /** Плашки под почтой: группа, состояние. */
     children?: ReactNode;
+    /** Действие рядом с письмом. */
+    action?: ReactNode;
 };
 
 /** Шапка страницы человека: фото, имя, почта и письмо. */
-export async function ProfileHero({ back, person: { name, email, photo }, children }: Props) {
+export async function ProfileHero({ back, person: { name, email, photo }, children, action }: Props) {
     const { t } = await getTranslator();
 
     return (
@@ -38,6 +40,7 @@ export async function ProfileHero({ back, person: { name, email, photo }, childr
                     {children && <div className={styles.chips}>{children}</div>}
                 </div>
 
+                {action}
                 {email && (
                     <a className="btn btn-secondary" href={`mailto:${email}`}>
                         <Mail size={16} aria-hidden />

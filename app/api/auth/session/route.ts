@@ -1,5 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { after, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
+import { isTrustedEmail } from "@/lib/access/trusted-emails";
+import { DEVICE_COOKIE, DEVICE_MAX_AGE_SECONDS, readDeviceMark } from "@/lib/devices/current-device";
 import { adminAuth } from "@/lib/firebase/admin-auth";
 import { adminDb } from "@/lib/firebase/admin-db";
 import { recordLogin } from "@/lib/logins/logins";
@@ -29,7 +32,8 @@ export async function POST(request: Request) {
         }
 
         // До любых записей: чужой аккаунт не попадает ни в users, ни в журнал входов
-        if (!canSignIn(decoded)) {
+        // Список разрешённых читается, только если без него войти нельзя
+        if (!canSignIn(decoded) && !canSignIn({ ...decoded, trusted: await isTrustedEmail(decoded.email) })) {
             return NextResponse.json({ error: "email_not_allowed" }, { status: 403 });
         }
 
@@ -76,6 +80,14 @@ export async function POST(request: Request) {
             sameSite: "lax",
             path: "/",
             maxAge: SESSION_MAX_AGE_SECONDS,
+        });
+        // По метке видно, что билет открыли в другом браузере. Она остаётся той же при каждом новом входе
+        response.cookies.set(DEVICE_COOKIE, await readDeviceMark() || randomUUID(), {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/",
+            maxAge: DEVICE_MAX_AGE_SECONDS,
         });
         return response;
     }

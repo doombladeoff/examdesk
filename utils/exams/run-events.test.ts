@@ -10,7 +10,7 @@ const run = {
     finishedBy: null,
     students: 2,
 };
-const student = { name: "Test One", email: "one@example.com", group: "", ticketNumber: 1, enteredAt: null, openedAt: null };
+const student = { name: "Test One", email: "one@example.com", group: "", ticketNumber: 1, enteredAt: null, openedAt: null, devices: [] };
 
 it("puts everything in order, from the start to the finish", () => {
     const events = listRunEvents(run, [

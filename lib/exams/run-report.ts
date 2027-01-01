@@ -7,6 +7,7 @@ import { adminDb } from "@/lib/firebase/admin-db";
 import { writeInBatches } from "@/lib/firebase/batch";
 import type { ExamRunReport, RunStudent } from "@/types/exam-run";
 import { toDate } from "@/utils/date/date";
+import { readDevices } from "@/utils/devices/devices";
 import { readSchedule } from "@/utils/exams/schedule";
 import { isExamId, normalizeEmail } from "@/utils/validation/exam-validation";
 
@@ -24,7 +25,16 @@ async function readStudents(exam: Exam): Promise<RunStudent[]> {
     return students.map(({ name, email: address, group, ticketNumber }) => {
         const email = normalizeEmail(address);
         const seen = email ? byEmail.get(email) : undefined;
-        return { name, email, group, ticketNumber, enteredAt: seen?.enteredAt ?? null, openedAt: seen?.openedAt ?? null };
+        return {
+            name,
+            email,
+            group,
+            ticketNumber,
+            enteredAt: seen?.enteredAt ?? null,
+            openedAt: seen?.openedAt ?? null,
+            // Одно устройство ничего не говорит, а отчёт о большом экзамене от него растёт
+            devices: seen && seen.devices.length > 1 ? seen.devices : [],
+        };
     });
 }
 
@@ -70,6 +80,7 @@ function toStudent(data: DocumentData): RunStudent {
         ticketNumber: typeof data.ticketNumber === "number" ? data.ticketNumber : null,
         enteredAt: toDate(data.enteredAt)?.toISOString() ?? null,
         openedAt: toDate(data.openedAt)?.toISOString() ?? null,
+        devices: readDevices(data.devices),
     };
 }
 

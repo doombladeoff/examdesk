@@ -17,6 +17,8 @@ type Props = {
     description: ReactNode;
     error: string;
     danger?: boolean;
+    /** Ничего не удаляется, но последствия заметные: в окне знак внимания и красная кнопка. */
+    warning?: boolean;
     /** Опасное действие, но кнопка на странице нейтральная: красной она станет в окне. */
     quiet?: boolean;
     disabled?: boolean;
@@ -25,7 +27,7 @@ type Props = {
 };
 
 /** Кнопка-значок, которая сначала спрашивает подтверждение в окне. */
-export function ConfirmAction({ icon: Icon, label, subject, title, description, error, danger = false, quiet = false, showLabel = false, disabled, className, action }: Props) {
+export function ConfirmAction({ icon: Icon, label, subject, title, description, error, danger = false, warning = false, quiet = false, showLabel = false, disabled, className, action }: Props) {
     const [open, setOpen] = useState(false);
 
     return (
@@ -51,6 +53,7 @@ export function ConfirmAction({ icon: Icon, label, subject, title, description, 
                 description={description}
                 error={error}
                 danger={danger}
+                warning={warning}
                 action={action}
             />
         </>

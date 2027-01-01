@@ -13,7 +13,7 @@ import { keepHyphens } from "@/utils/text/keep-hyphens";
 import styles from "./student-header.module.css";
 
 /** Шапка кабинета: кто вошёл, его группа и что ждёт дальше. exams: только непрошедшие экзамены. */
-export async function StudentHeader({ student, groups, exams }: { student: Student; groups: string[]; exams: StudentAssignment[] }) {
+export async function StudentHeader({ student, groups, exams, examPath }: { student: Student; groups: string[]; exams: StudentAssignment[]; examPath: string }) {
     const { t, locale } = await getTranslator();
     const today = dayInKyiv(new Date());
     const running = exams.find(exam => exam.active);
@@ -39,7 +39,7 @@ export async function StudentHeader({ student, groups, exams }: { student: Stude
                 {running
                     ? (
                             <Fact icon={Radio} live label={t("home.cabinet.running")}>
-                                <Link className={styles.link} href={`/student/exam/${running.id}`}>{running.name}</Link>
+                                <Link className={styles.link} href={`${examPath}/${running.id}`}>{running.name}</Link>
                             </Fact>
                         )
                     : (

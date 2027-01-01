@@ -1,13 +1,9 @@
 import { redirect } from "next/navigation";
-import { StudentExamList } from "@/components/exams/student/student-exam-list";
 import { AdminHome } from "@/components/home/admin-home";
 import { RouteError } from "@/components/layout/route-error";
-import { listStudentExams } from "@/lib/exams/exams";
+import { StudentCabinet } from "@/components/students/cabinet/student-cabinet";
 import { getSession, verifiedEmail } from "@/lib/auth/session";
-import { listStudentGrades } from "@/lib/grades/grades";
-import { findStudentInGroups } from "@/lib/groups/groups";
 import { getOwnStudent } from "@/lib/students/students";
-import { studentGroups } from "@/utils/students/student-groups";
 
 type Props = {
     searchParams: Promise<{ error?: string; page?: string }>;
@@ -21,28 +17,16 @@ export default async function Home({ searchParams }: Props) {
     return (
         <>
             <RouteError code={error} />
-            {session.isAdmin ? <AdminHome page={Number(page)} /> : <StudentCabinet session={session} />}
+            {session.isAdmin
+                ? <AdminHome page={Number(page)} />
+                : (
+                        <StudentCabinet
+                            email={verifiedEmail(session)}
+                            student={getOwnStudent(session.uid, session.email, session.name)
+                                .then(student => ({ ...student, photo: session.picture ?? student.photo }))}
+                            examPath="/student/exam"
+                        />
+                    )}
         </>
-    );
-}
-
-/** Личный кабинет: свои данные, только просмотр, без функций администратора. */
-async function StudentCabinet({ session }: { session: NonNullable<Awaited<ReturnType<typeof getSession>>> }) {
-    const email = verifiedEmail(session);
-    const [student, exams, listed, grades] = await Promise.all([
-        getOwnStudent(session.uid, session.email, session.name),
-        listStudentExams(email),
-        findStudentInGroups(email),
-        listStudentGrades(email, { publishedOnly: true }),
-    ]);
-    // В аккаунте часто псевдоним: имя из списков преподавателя точнее
-    const name = listed.name || exams.find(exam => exam.student.name)?.student.name || student.name;
-    return (
-        <StudentExamList
-            student={{ ...student, name, photo: session.picture ?? student.photo }}
-            groups={studentGroups(student.group || listed.group, exams)}
-            exams={exams}
-            grades={grades}
-        />
     );
 }

@@ -16,8 +16,17 @@ import { formatSchedule } from "@/utils/exams/schedule";
 import { StudentHeader } from "./student-header";
 import styles from "./student-exam-list.module.css";
 
+type Props = {
+    student: Student;
+    groups: string[];
+    exams: StudentAssignment[];
+    grades: StudentGrade[];
+    /** Начало адреса страницы экзамена. */
+    examPath: string;
+};
+
 /** Личный кабинет студента: кто вошёл, какие экзамены его ждут и какие уже прошли. */
-export async function StudentExamList({ student, groups, exams, grades }: { student: Student; groups: string[]; exams: StudentAssignment[]; grades: StudentGrade[] }) {
+export async function StudentExamList({ student, groups, exams, grades, examPath }: Props) {
     const { t } = await getTranslator();
     const today = dayInKyiv(new Date());
     const current = currentExams(exams, today);
@@ -25,12 +34,12 @@ export async function StudentExamList({ student, groups, exams, grades }: { stud
 
     return (
         <PageStack>
-            <StudentHeader student={student} groups={groups} exams={current} />
+            <StudentHeader student={student} groups={groups} exams={current} examPath={examPath} />
 
             <section className={styles.exams} aria-labelledby="exams-title">
                 <Typography type="h4" as="h2" id="exams-title">{t("home.exams")}</Typography>
                 {current.length
-                    ? <ul className={styles.list}>{current.map(exam => <ExamRow key={exam.id} exam={exam} />)}</ul>
+                    ? <ul className={styles.list}>{current.map(exam => <ExamRow key={exam.id} exam={exam} examPath={examPath} />)}</ul>
                     : (
                             <div className="card">
                                 <EmptyState icon={ClipboardList} title={t("home.noExams")}>{t("home.noExamsStudent")}</EmptyState>
@@ -40,7 +49,7 @@ export async function StudentExamList({ student, groups, exams, grades }: { stud
             {finished.length > 0 && (
                 <section className={styles.exams} aria-labelledby="finished-title">
                     <Typography type="h4" as="h2" id="finished-title">{t("home.finishedExams")}</Typography>
-                    <ul className={styles.list}>{finished.map(exam => <ExamRow key={exam.id} exam={exam} finished />)}</ul>
+                    <ul className={styles.list}>{finished.map(exam => <ExamRow key={exam.id} exam={exam} examPath={examPath} finished />)}</ul>
                 </section>
             )}
             {grades.length > 0 && <StudentGrades grades={grades} />}
@@ -48,14 +57,14 @@ export async function StudentExamList({ student, groups, exams, grades }: { stud
     );
 }
 
-async function ExamRow({ exam: { id, name, active, schedule, finishedAt, student: { ticketNumber } }, finished = false }: { exam: StudentAssignment; finished?: boolean }) {
+async function ExamRow({ exam: { id, name, active, schedule, finishedAt, student: { ticketNumber } }, examPath, finished = false }: { exam: StudentAssignment; examPath: string; finished?: boolean }) {
     const { t, locale } = await getTranslator();
     // У прошедшего экзамена важно, когда он был на самом деле, а не на когда его назначали
     const date = finished ? <LocalTime iso={finishedAt!} /> : formatSchedule(schedule, locale);
 
     return (
         <li>
-            <Link className={styles.exam} href={`/student/exam/${id}`}>
+            <Link className={styles.exam} href={`${examPath}/${id}`}>
                 <span className={styles.examText}>
                     <span className={styles.examTitle}>
                         <span className={styles.examName}>{name}</span>

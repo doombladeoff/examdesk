@@ -2,6 +2,7 @@
 
 import { getSession, verifiedEmail } from "@/lib/auth/session";
 import { assertAdmin } from "@/lib/auth/guards";
+import { currentDevice } from "@/lib/devices/current-device";
 import { listActivity, recordActivity } from "@/lib/exams/exam-activity";
 import { findExam, findExamStudent, getExamStudents } from "@/lib/exams/exams";
 import { normalizeEmail } from "@/utils/validation/exam-validation";
@@ -14,7 +15,7 @@ export async function reportTicketOpened(examId: string) {
     const session = await getSession();
     if (!session || session.isAdmin || typeof examId !== "string") return;
     const assignment = await findExamStudent(examId, verifiedEmail(session));
-    if (assignment?.exam.active) await recordActivity(assignment.exam, assignment.student.email, "open");
+    if (assignment?.exam.active) await recordActivity(assignment.exam, assignment.student.email, await currentDevice());
 }
 
 /** Сколько студентов из списка открыли билет: администратор видит это перед завершением экзамена. */

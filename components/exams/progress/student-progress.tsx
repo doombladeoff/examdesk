@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/actions/button";
 import { LocalTime } from "@/components/ui/data/local-time";
 import { SearchInput } from "@/components/ui/forms/search-input";
 import { useI18n } from "@/i18n/client";
+import { DeviceList } from "@/components/exams/devices/device-list";
 import type { ExamActivity } from "@/types/exam-activity";
 import { summarizeGrades } from "@/utils/grades/grades";
 import { cn } from "@/utils/styles/cn";
@@ -17,7 +18,7 @@ import styles from "./student-progress.module.css";
 export type ProgressStudent = { name: string; email: string; group: string; ticketNumber: number | null };
 type Stage = "absent" | "entered" | "opened";
 const FILTERS = ["all", "absent", "entered", "opened"] as const;
-type Filter = typeof FILTERS[number] | "ungraded";
+type Filter = typeof FILTERS[number] | "devices" | "ungraded";
 
 type Props = {
     students: ProgressStudent[];
@@ -41,20 +42,26 @@ export function StudentProgress({ students, byEmail, finished = false, grades }:
         return students.map((student) => {
             const seen = byEmail.get(student.email);
             const stage: Stage = seen?.openedAt ? "opened" : seen?.enteredAt ? "entered" : "absent";
-            return { student, stage, at: seen?.openedAt ?? seen?.enteredAt ?? null, enteredAt: seen?.enteredAt ?? null };
+            return { student, stage, at: seen?.openedAt ?? seen?.enteredAt ?? null, enteredAt: seen?.enteredAt ?? null, devices: seen && seen.devices.length > 1 ? seen.devices : [] };
         });
     }, [students, byEmail]);
 
     // «Увійшли» считает всех вошедших, в том числе открывших билет
     const matches = (stage: Stage, by: typeof FILTERS[number]) => by === "all" || by === stage || (by === "entered" && stage === "opened");
     const ungraded = students.filter(({ email }) => email && (grades?.get(email)?.value ?? null) === null).map(({ email }) => email);
+    const suspicious = rows.filter(row => row.devices.length).length;
     const filters = [
         ...FILTERS.map(value => ({ value, count: rows.filter(row => matches(row.stage, value)).length, label: t(`home.live.${value}`) })),
+        ...(suspicious ? [{ value: "devices" as const, count: suspicious, label: t("home.live.devices.filter") }] : []),
         ...(grades ? [{ value: "ungraded" as const, count: ungraded.length, label: t("home.grades.ungraded") }] : []),
     ];
+    const shown = ({ student, stage, devices }: typeof rows[number]) => {
+        if (filter === "ungraded") return waiting.has(student.email);
+        return filter === "devices" ? devices.length > 0 : matches(stage, filter);
+    };
     const tokens = tokenize(query);
     const visible = rows.flatMap((row, index) =>
-        (filter === "ungraded" ? waiting.has(row.student.email) : matches(row.stage, filter)) && matchesTokens(`${row.student.name} ${row.student.email} ${row.student.group}`, tokens) ? [{ ...row, index }] : []);
+        shown(row) && matchesTokens(`${row.student.name} ${row.student.email} ${row.student.group}`, tokens) ? [{ ...row, index }] : []);
 
     return (
         <section className={styles.panel} aria-label={t("home.live.title")}>
@@ -94,7 +101,7 @@ export function StudentProgress({ students, byEmail, finished = false, grades }:
                 />
             )}
             <ol className={styles.list} data-grades>
-                {visible.map(({ student, stage, at, enteredAt, index }) => (
+                {visible.map(({ student, stage, at, enteredAt, devices, index }) => (
                     <li key={index} className={cn(styles.row, grades && styles.graded)}>
                         <span className={styles.number}>{index + 1}</span>
                         <div className={styles.person}>
@@ -117,6 +124,7 @@ export function StudentProgress({ students, byEmail, finished = false, grades }:
                                         <LocalTime iso={enteredAt} timeOnly />
                                     </span>
                                 )}
+                                {devices.length > 0 && <DeviceList devices={devices} />}
                             </span>
                         </span>
                         {grades && (

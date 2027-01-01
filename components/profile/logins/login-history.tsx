@@ -6,16 +6,17 @@ import { Typography } from "@/components/ui/typography";
 import { getTranslator } from "@/i18n/server";
 import type { Login } from "@/types/login";
 import { formatPlace } from "@/utils/logins/login-source";
+import { EndSessions } from "./end-sessions";
 import styles from "./login-history.module.css";
 
 const MOBILE = ["iPhone", "iPad", "Android"];
 
 /** Последние входы человека: с какого устройства, откуда и когда. */
-export async function LoginHistory({ logins }: { logins: Login[] }) {
+export async function LoginHistory({ uid, logins }: { uid: string; logins: Login[] }) {
     const { t, locale } = await getTranslator();
 
     return (
-        <Section id="logins" title={t("profile.logins.title")}>
+        <Section id="logins" title={t("profile.logins.title")} action={<EndSessions uid={uid} />}>
             <div className={profile.card}>
                 {logins.length
                     ? (

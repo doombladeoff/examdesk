@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { currentDevice } from "@/lib/devices/current-device";
 import { recordActivity } from "@/lib/exams/exam-activity";
 import { getSession, getVerifiedSession, verifiedEmail } from "@/lib/auth/session";
 import { getDriveFileId } from "@/lib/tickets/ticket-link";
@@ -38,7 +39,10 @@ export async function GET(request: Request) {
         if (!assignment || !assignment.exam.active) return new Response(null, { status: 403 });
         ticket = assignment.student;
         // Администратор может быть и в списке студентов, но это не открытие билета студентом
-        if (!session.isAdmin) opened = () => recordActivity(assignment.exam, assignment.student.email, "open");
+        if (!session.isAdmin) {
+            const device = await currentDevice();
+            opened = () => recordActivity(assignment.exam, assignment.student.email, device);
+        }
     }
     else if (!session.isAdmin) return new Response(null, { status: 403 });
 

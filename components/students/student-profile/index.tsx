@@ -47,7 +47,7 @@ export function StudentProfile({ student, exams, events, note, grades, logins }:
                     <div className={profile.column}>
                         <StudentDetails student={student} exams={exams} />
                         <StudentNote uid={student.id} note={note} />
-                        <LoginHistory logins={logins} />
+                        <LoginHistory uid={student.id} logins={logins} />
                         {ownTicket && <StudentTicket student={student} />}
                     </div>
                 </div>

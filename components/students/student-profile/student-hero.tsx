@@ -1,4 +1,5 @@
-import { GraduationCap } from "lucide-react";
+import Link from "next/link";
+import { Eye, GraduationCap } from "lucide-react";
 import { ProfileHero } from "@/components/profile/profile-hero";
 import profile from "@/components/profile/profile.module.css";
 import { StatusPill } from "@/components/ui/feedback/status-pill";
@@ -14,7 +15,16 @@ export async function StudentHero({ student, exams }: { student: Student; exams:
     const active = exams.some(exam => exam.active);
 
     return (
-        <ProfileHero back={{ href: "/admin/students", label: t("profile.back") }} person={student}>
+        <ProfileHero
+            back={{ href: "/admin/students", label: t("profile.back") }}
+            person={student}
+            action={(
+                <Link className="btn btn-secondary" href={`/admin/students/${encodeURIComponent(student.id)}/view`} prefetch={false}>
+                    <Eye size={16} aria-hidden />
+                    {t("profile.view.open")}
+                </Link>
+            )}
+        >
             {(groups.length > 0 || active) && (
                 <>
                     {active && <StatusPill tone="ok">{t("home.examActive")}</StatusPill>}

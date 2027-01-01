@@ -4,6 +4,7 @@ import { studentKey, type Exam } from "@/lib/exams/exams";
 import { adminDb } from "@/lib/firebase/admin-db";
 import type { ExamActivity } from "@/types/exam-activity";
 import { toDate } from "@/utils/date/date";
+import { addDevice, readDevices, type StoredDevice } from "@/utils/devices/devices";
 import { normalizeEmail } from "@/utils/validation/exam-validation";
 
 /** Подколлекция экзамена. Документ студента переживает правку списка и переписывается при новом запуске. */
@@ -12,23 +13,27 @@ export const ACTIVITY = "activity";
 type RunningExam = Pick<Exam, "id" | "runId">;
 
 /**
- * Отмечает, что студент открыл страницу экзамена (enter) или билет (open). Пишется только
- * первый раз за проведение, поэтому за экзамен на студента приходится не больше двух записей.
+ * Отмечает, что студент открыл страницу экзамена (без device) или билет на этом устройстве.
+ * Пишется только первый раз за проведение и при каждом новом устройстве, поэтому
+ * за экзамен на студента обычно приходится не больше двух записей.
  */
-export async function recordActivity(exam: RunningExam, email: string, event: "enter" | "open") {
+export async function recordActivity(exam: RunningExam, email: string, device?: StoredDevice) {
     const db = adminDb();
     const ref = db.collection("exam").doc(exam.id).collection(ACTIVITY).doc(studentKey(email));
     try {
         await db.runTransaction(async (tx) => {
             const data = (await tx.get(ref)).data();
             const known = data?.runId === exam.runId ? data : undefined;
-            if (known?.enteredAt && (event === "enter" || known.openedAt)) return;
+            const devices: StoredDevice[] = known?.devices ?? [];
+            const changed = device ? addDevice(devices, device) : null;
+            if (known?.enteredAt && (!device || known.openedAt) && !changed) return;
             const now = FieldValue.serverTimestamp();
             tx.set(ref, {
                 email: normalizeEmail(email),
                 runId: exam.runId,
                 enteredAt: known?.enteredAt ?? now,
-                openedAt: known?.openedAt ?? (event === "open" ? now : null),
+                openedAt: known?.openedAt ?? (device ? now : null),
+                devices: changed ?? devices,
                 updatedAt: now,
             });
         });
@@ -44,6 +49,7 @@ function toActivity(data: DocumentData): ExamActivity {
         email: typeof data.email === "string" ? data.email : "",
         enteredAt: toDate(data.enteredAt)?.toISOString() ?? null,
         openedAt: toDate(data.openedAt)?.toISOString() ?? null,
+        devices: readDevices(data.devices),
     };
 }
 

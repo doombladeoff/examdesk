@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ProfileSkeleton } from "@/components/profile/profile-skeleton";
 import { StudentProfile } from "@/components/students/student-profile";
 import { getTranslator } from "@/i18n/server";
-import { requireAdmin } from "@/lib/auth/guards";
 import { listStudentGrades } from "@/lib/grades/grades";
 import { listGroups } from "@/lib/groups/groups";
 import { resolveGroup } from "@/utils/groups/groups";
 import { listLogins } from "@/lib/logins/logins";
 import { listExamsOfStudent } from "@/lib/students/student-exams";
 import { getStudentNote } from "@/lib/students/student-notes";
-import { getStudent } from "@/lib/students/students";
+import { requireStudent } from "@/lib/students/require-student";
 import { listStudentLeaveEvents } from "@/lib/tracking/leave-events";
 import { getUserAuthInfo } from "@/lib/auth/user-auth";
 
@@ -37,10 +35,7 @@ export default async function StudentPage({ params }: Props) {
 async function Student({ params }: Props) {
     const { id } = await params;
 
-    // Проверка прав и чтение документа идут параллельно
-    const [, student] = await Promise.all([requireAdmin(), getStudent(id)]);
-    if (!student) notFound();
-    if (student.isTeacher) redirect(`/admin/teachers/${encodeURIComponent(id)}`);
+    const student = await requireStudent(id);
 
     // Фото и дата первого входа сохраняются в документе при входе.
     // В Firebase Auth идём только за тем, чего там ещё нет (старые записи).

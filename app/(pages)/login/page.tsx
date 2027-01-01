@@ -4,7 +4,7 @@ import { LogoMark } from "@/components/ui/brand/logo-mark";
 import { Typography } from "@/components/ui/typography";
 import { Messages } from "@/i18n/messages-provider";
 import { getTranslator } from "@/i18n/server";
-import { getSession } from "@/lib/auth/session";
+import { getVerifiedSession } from "@/lib/auth/session";
 import { safeNextPath } from "@/utils/url/url";
 import styles from "./login.module.css";
 
@@ -15,7 +15,8 @@ type Props = {
 export default async function LoginPage({ searchParams }: Props) {
     const { next } = await searchParams;
     const target = safeNextPath(next, "/");
-    const session = await getSession();
+    // Проверка та же, что у страниц управления: иначе при сбое они и вход отправляли бы друг к другу
+    const session = await getVerifiedSession();
     if (session) redirect(target);
 
     const { t } = await getTranslator();

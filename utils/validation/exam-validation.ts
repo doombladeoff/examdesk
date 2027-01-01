@@ -21,6 +21,11 @@ export const MAX_GROUP_STUDENTS = 1000;
 export const MAX_GROUPS_IMPORT = 50;
 const DOC_ID = /^[a-zA-Z0-9_-]{1,128}$/;
 
+/** Почта в нормальном виде: строчными и без пробелов. */
+export function isEmail(email: string) {
+    return email.length <= MAX_EMAIL && EMAIL.test(email);
+}
+
 export function normalizeEmail(value: unknown) {
     return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
@@ -48,7 +53,7 @@ export function findStudentRowError(rows: readonly Answer[]): StudentRowError | 
     const seen = new Set<string>();
     for (const [index, row] of rows.entries()) {
         const email = normalizeEmail(row?.email);
-        if (email && (email.length > MAX_EMAIL || !EMAIL.test(email))) return { index, reason: "email" };
+        if (email && !isEmail(email)) return { index, reason: "email" };
         if (email && seen.has(email)) return { index, reason: "duplicate" };
         if (email) seen.add(email);
 

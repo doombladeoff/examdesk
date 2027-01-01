@@ -43,6 +43,7 @@ import { getRunReport, saveRunReport } from "./run-report";
 const at = "2026-12-29T10:00:00.000Z";
 const exam = { id: "math", name: "Math", active: false, runId: "run1", schedule: { date: "2026-12-29", start: null, end: null }, ticketUrl: "https://example.com/t.pdf", startedAt: null, finishedAt: at };
 const student = (n: number) => ({ name: `Student ${n}`, email: `S${n}@Example.com`, group: "A-1", ticketNumber: n });
+const device = { browser: "Chrome", system: "Windows", ip: "1.1.1.1", at };
 const reports = () => [...store.keys()].filter(key => key.startsWith("examRunReports/")).sort();
 
 beforeEach(() => {
@@ -50,7 +51,7 @@ beforeEach(() => {
     store.set("exam/math", exam);
     store.set("examRuns/run1", { examId: "math", name: "Math", finishedAt: at });
     state.students = [student(2), student(1)];
-    state.activity = [{ email: "s1@example.com", enteredAt: at, openedAt: null }];
+    state.activity = [{ email: "s1@example.com", enteredAt: at, openedAt: null, devices: [{ ...device }] }];
     state.fail = false;
 });
 
@@ -62,9 +63,15 @@ it("keeps the students and their activity after the exam is changed", async () =
     const report = await getRunReport("run1");
     expect(report).toMatchObject({ run: { id: "run1", name: "Math" }, ticketUrl: exam.ticketUrl, schedule: exam.schedule });
     expect(report?.students).toEqual([
-        { name: "Student 1", email: "s1@example.com", group: "A-1", ticketNumber: 1, enteredAt: at, openedAt: null },
-        { name: "Student 2", email: "s2@example.com", group: "A-1", ticketNumber: 2, enteredAt: null, openedAt: null },
+        { name: "Student 1", email: "s1@example.com", group: "A-1", ticketNumber: 1, enteredAt: at, openedAt: null, devices: [] },
+        { name: "Student 2", email: "s2@example.com", group: "A-1", ticketNumber: 2, enteredAt: null, openedAt: null, devices: [] },
     ]);
+});
+
+it("keeps the devices only when there are several", async () => {
+    state.activity = [{ email: "s1@example.com", enteredAt: at, openedAt: at, devices: [device, { ...device, system: "Android" }] }];
+    await saveRunReport("math");
+    expect((await getRunReport("run1"))?.students?.map(item => item.devices.length)).toEqual([2, 0]);
 });
 
 it("does not save a running exam and never rewrites a saved report", async () => {

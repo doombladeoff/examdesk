@@ -22,6 +22,8 @@ vi.mock("@/lib/firebase/admin-db", () => ({
 import { recordActivity } from "./exam-activity";
 
 const exam = { id: "exam", runId: "run1" };
+const phone = { id: "", browser: "Safari", system: "iPhone", ip: "1.1.1.1", at: "now" };
+const laptop = { ...phone, browser: "Chrome", system: "Windows" };
 
 beforeEach(() => {
     store.clear();
@@ -29,17 +31,26 @@ beforeEach(() => {
 });
 
 it("records the first entry and the first opening once", async () => {
-    await recordActivity(exam, "a@example.com", "enter");
-    await recordActivity(exam, "a@example.com", "enter");
+    await recordActivity(exam, "a@example.com");
+    await recordActivity(exam, "a@example.com");
     expect(store.get("a@example.com")).toMatchObject({ runId: "run1", enteredAt: "t0", openedAt: null });
-    await recordActivity(exam, "a@example.com", "open");
-    await recordActivity(exam, "a@example.com", "open");
+    await recordActivity(exam, "a@example.com", phone);
+    await recordActivity(exam, "a@example.com", phone);
     expect(store.get("a@example.com")).toMatchObject({ enteredAt: "t0", openedAt: "t1" });
     expect(state.writes).toBe(2);
 });
 
 it("starts over when the exam is started again", async () => {
-    await recordActivity(exam, "a@example.com", "open");
-    await recordActivity({ ...exam, runId: "run2" }, "a@example.com", "enter");
+    await recordActivity(exam, "a@example.com", phone);
+    await recordActivity({ ...exam, runId: "run2" }, "a@example.com");
     expect(store.get("a@example.com")).toMatchObject({ runId: "run2", enteredAt: "t1", openedAt: null });
+});
+
+it("writes again only when the ticket is opened on another device", async () => {
+    await recordActivity(exam, "a@example.com", phone);
+    await recordActivity(exam, "a@example.com", laptop);
+    await recordActivity(exam, "a@example.com", phone);
+    await recordActivity(exam, "a@example.com");
+    expect(store.get("a@example.com")).toMatchObject({ openedAt: "t0", devices: [phone, laptop] });
+    expect(state.writes).toBe(2);
 });

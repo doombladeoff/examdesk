@@ -27,7 +27,7 @@ export default async function StudentExamPage({ params }: { params: Promise<{ id
     const { exam, student } = assignment;
     const { t } = await getTranslator();
     // Кто ждал начала на этой странице, тоже попадает сюда: при запуске она обновляется сама
-    if (exam.active && !session.isAdmin) after(() => recordActivity(exam, student.email, "enter"));
+    if (exam.active && !session.isAdmin) after(() => recordActivity(exam, student.email));
 
     return (
         <Messages ns={["home", "profile"]}>

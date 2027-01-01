@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/actions/button";
 import styles from "./tabs.module.css";
 
@@ -17,6 +17,24 @@ type Props<T extends string> = {
 /** Переключатель разделов одной страницы. Стрелки переходят между вкладками. */
 export function Tabs<T extends string>({ label, items, value, onChange, id }: Props<T>) {
     const list = useRef<HTMLDivElement>(null);
+    const shown = useRef(value);
+
+    // Плашка новой вкладки начинает путь там, где сейчас видна прежняя, даже если та ещё в движении
+    useLayoutEffect(() => {
+        if (shown.current === value) return;
+        const thumbOf = (tab: T) => list.current?.querySelector<HTMLElement>(`[data-thumb="${tab}"]`);
+        const from = thumbOf(shown.current);
+        const to = thumbOf(value);
+        shown.current = value;
+        if (!from || !to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const start = from.getBoundingClientRect();
+        for (const thumb of [from, to]) thumb.getAnimations().forEach(animation => animation.cancel());
+        const end = to.getBoundingClientRect();
+        to.animate(
+            [{ left: `${start.left - end.left}px`, right: `${end.right - start.right}px` }, { left: "0px", right: "0px" }],
+            { duration: 300, easing: "cubic-bezier(0.16, 0.84, 0.3, 1)" }, // как у переключателя темы
+        );
+    }, [value]);
 
     const onKeyDown = (event: KeyboardEvent) => {
         const index = items.findIndex(item => item.value === value);
@@ -42,6 +60,7 @@ export function Tabs<T extends string>({ label, items, value, onChange, id }: Pr
                     className={styles.tab}
                     onClick={() => onChange(item.value)}
                 >
+                    <span className={styles.thumb} data-thumb={item.value} aria-hidden />
                     {item.label}
                     {item.count !== undefined && <span className={styles.count}>{item.count}</span>}
                 </Button>

@@ -46,11 +46,13 @@ flowchart LR
 | **Student groups** | Import a Moodle participants page, merge groups, edit the members, reuse them in any exam. |
 | **Random tickets** | No repeats within a group, or none in the whole list. Tickets already assigned can stay. |
 | **Check before starting** | Finds missing emails, missing or repeated tickets, and a PDF that does not open or is too short. Can give a random ticket to students who have none. |
-| **Live progress** | Shows who has entered the exam and who has opened their ticket. Grades can be entered while the exam is still running. |
+| **Live progress** | Shows who has entered the exam and who has opened their ticket. Grades can be entered while the exam is still running. Marks students who opened their ticket on different devices: a reason to check, not proof of cheating. |
 | **Overview** | Running and upcoming exams, exams that need attention, and the history of past ones. |
 | **Exam report** | For every finished exam: details, the student list with grades and a timeline of who entered and opened a ticket, and when. |
 | **Grades** | From 0 to 100, saved automatically. A student sees their grade only after the teacher shows it. |
 | **Grade table** | One for each exam held: semester scores, the exam grade and the total. More [below](#grade-table). |
+| **Student view** | Opens a student's cabinet from their profile the way they see it, read-only. |
+| **Access** | Lets in single emails and whole domains besides the university one. All sessions of a person can be ended from their profile. |
 
 ### Grade table
 
@@ -132,13 +134,7 @@ Sign in again to get the new rights. Add `remove` after the email to take them a
 
 **6. Let in another email (optional)**
 
-Only a verified `@nure.ua` email or an account with teacher rights can sign in. To let in a student with another address, have them try to sign in once, then run:
-
-```bash
-node --env-file=.env.local scripts/set-trusted.mjs person@example.com
-```
-
-This gives no teacher rights. `remove` after the email takes the permission away. The domain is set in [`utils/auth/allowed-email.ts`](utils/auth/allowed-email.ts).
+Only a verified `@nure.ua` email or an account with teacher rights can sign in. To let in a student with another address, add it on the **Access** page. A whole domain such as `@khnu.ua` can be allowed there too: everyone with an email on it can sign in. The account does not have to exist yet, and it gets no teacher rights. The university domain is set in [`utils/auth/allowed-email.ts`](utils/auth/allowed-email.ts).
 
 ## Preparing the files
 
@@ -190,7 +186,8 @@ types/        shared TypeScript types
 |---|---|
 | `users` | Accounts that have signed in, with their profile data |
 | `userLogins` | The last 10 sign-ins of each person: time, device, IP address and approximate place |
-| `exam` | Exams, with `students` and `activity` subcollections |
+| `trustedEmails` | Emails and domains besides `@nure.ua` that may sign in |
+| `exam` | Exams, with `students` and `activity` subcollections (when a student entered, when and on which devices they opened the ticket) |
 | `examRuns` | History of past exams |
 | `examRunReports` | Student lists and activity of past exams |
 | `examGrades` | Exam grades and whether the student can see them |
@@ -210,6 +207,8 @@ Leave tracking is off now. The switch is `LEAVE_TRACKING_ENABLED` in [`utils/tra
 - Every server action and API route checks the rights itself. Teacher rights are a Firebase Auth claim, not a database field.
 - The browser never talks to Firestore, so its security rules can deny all client access.
 - Every sign-in is stored with its time, device, IP address and approximate place. Only teachers see them, on the person's page.
+- For an opened ticket the device and IP address are stored, and only teachers see them too. A random mark in a cookie, set at sign-in, tells browsers apart.
+- When an email or a domain is no longer allowed, the open sessions of those people end. Teachers and people allowed in another way keep theirs.
 - The site asks search engines not to index it.
 
 ## Scripts

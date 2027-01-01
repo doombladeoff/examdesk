@@ -104,7 +104,7 @@
 
 .stage {
     display: flex;
-    align-items: center;
+    align-items: start;
     gap: 0.5rem;
     color: var(--muted);
 }
@@ -113,6 +113,7 @@
     flex: none;
     width: 0.5rem;
     height: 0.5rem;
+    margin-top: calc((1lh - 0.5rem) / 2); /* по центру первой строки: под ней бывают ещё */
     border: 1.5px solid var(--border-strong);
     border-radius: 50%;
     corner-shape: round;
